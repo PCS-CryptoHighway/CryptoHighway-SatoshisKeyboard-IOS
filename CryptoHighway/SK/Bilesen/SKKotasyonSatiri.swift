@@ -38,26 +38,64 @@ struct SKKotasyonSatiri<Ek: View>: View {
 
     var body: some View {
         if etiketSarar || ortamSarar {
+            // #445 / #446 ek (AX1 EN P17 «ALL ROUNDS» harf harf ezildi): değer uzun bir sözse («6 called · 5 scored · 3 right»)
+            // doğal eninde bütün satırı alıyor, etiket 0 ene ezilip harf harf kırılıyordu. Yan yana diziliş yalnız etiket en az
+            // `etiketAsgari` alacaksa; sığmazsa ÜST ÜSTE: etiket üstte, değer altta sağda, ikisi de sarar. Kesme / küçültme yok.
+            ViewThatFits(in: .horizontal) {
+                yanYana
+                ustUste
+            }
+        } else {
+            tekSatir
+        }
+    }
+
+    /// Etiketin yan yana dizilişte alacağı en dar en (altında üst üste dizilişe geçilir).
+    static var etiketAsgari: CGFloat { 64 }
+
+    private var ustUste: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
                 Text(verbatim: etiket)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSoluk)
                     .skSatirSarar()
-                    .layoutPriority(1)
                 if let bilgi {
                     SKBilgiDugmesi(kimlik: bilgi)
                 }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
                 Spacer(minLength: normalize(8))
                 ek().fixedSize()
                 Text(verbatim: deger)
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(Self.gorunenRenk(deger: deger, renk: degerRengi))
-                    .lineLimit(1)
-                    .fixedSize()
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-        } else {
-            tekSatir
+        }
+    }
+
+    private var yanYana: some View {
+        HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
+            Text(verbatim: etiket)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .skSatirSarar()
+                .frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari), maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+            if let bilgi {
+                SKBilgiDugmesi(kimlik: bilgi)
+            }
+            Spacer(minLength: normalize(8))
+            ek().fixedSize()
+            Text(verbatim: deger)
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(Self.gorunenRenk(deger: deger, renk: degerRengi))
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 
@@ -152,22 +190,87 @@ struct SKBirimListesi: View {
 // SK-BIRIM-LISTESI:SON
 
 // SK-DEFTER-IZGARASI:BAS
-/// #446 ek (TF 2017 son tarama 8 AX1 EN P18 «N SHARE» bitişik): pilot `.defter` ızgarası (P15 / P16 karne, P18 piyasa
-/// tablosu — tek rol). Önce sayı sütunları SABİT genişlikteydi (40 / 48 / 64 / 84 pt); AX1'de başlık sütundan taşıp
+/// #446 ek (TF 2017 son tarama 8 AX1 EN P18 «N SHARE» bitişik): pilot `.defter` ızgarası (P04 bölge · P10 korelasyon ·
+/// P15 / P16 / P17 karne, P16 son itkiler, P18 piyasa tablosu — tek rol). Önce sayı sütunları SABİT genişlikteydi (40 / 48 / 64 / 84 pt); AX1'de başlık sütundan taşıp
 /// komşusuna yapışıyor ya da 0,76'ya küçülüyordu. Şimdi tek `Grid`: sayı sütunları DOĞAL eninde, sağa dayalı, sütun arası
 /// 12 pt (P03 üçlüsü kalıbı); ilk sütun kalan eni alır ve SARAR. Başlık satırı da aynı sütunlarda. Kesme / küçültme yok.
+/// #445 / #446 denetci-3 RET ek (AX1 EN P17 kare: beş doğal sütun ekrana sığmayınca esnek BÖLGE sütunu 0 ene ezildi):
+/// ızgara yalnız esnek sütun en az `esnekAsgari` alacaksa çizilir (`ViewThatFits`, esnek sütunun ideal eni = asgari);
+/// sığmazsa YIĞIN: her satır kendi bloğu — ilk hücre satır başı, öteki hücreler «BAŞLIK … değer» satırları. İki diziliş
+/// aynı hücreler, aynı roller; kesme / küçültme / ezilme yok.
 struct SKDefterIzgarasi: View {
     struct Hucre {
         let metin: String
         let renk: Color
+        /// P10 korelasyon tablosu: sunucunun `veri` hücresi yarı kalın (pilot `.tablo b`).
+        var kalin: Bool = false
+        /// P04 bölge karnesi: hücre rozet olarak çizilir (bölge adı `.dolgu`, sonuç `.cerceve`); metin sözü aynı.
+        var rozet: SKRozet.Bicim? = nil
     }
 
     let basliklar: [String]
     let satirlar: [[Hucre]]
     /// Satır hücrelerinin rolü; `nil` → pilot `.defter` (ilk sütun `.etiket`, sayılar `.satirMetni`). P16 son itkiler `.satir`.
     var satirRolu: RDLYaziRolu? = nil
+    /// Kalan eni alıp SARAN sütunlar (pilot `1fr`). Varsayılan ilk sütun; P11 / P12 defterinde `#` dar, BRÜT / NET esnek.
+    var esnek: Set<Int> = [0]
+    /// Sola dayalı sütunlar (pilot `.r` olmayanlar). Esnek ilk sütun her zaman solda; öteki sütunlar sağa dayalı.
+    var solaDayali: Set<Int> = []
+
+    /// Esnek sütunun ızgarada alacağı en dar en (altında yığına geçilir).
+    static let esnekAsgari: CGFloat = 64
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            izgara
+            yigin
+        }
+    }
+
+    /// Yığın dizilişi (ızgara sığmadığında): satır başı + «BAŞLIK … değer» satırları; satırlar arası ince çizgi.
+    private var yigin: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            ForEach(Array(satirlar.enumerated()), id: \.offset) { n, s in
+                if n > 0 { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                    ForEach(Array(s.enumerated()), id: \.offset) { i, c in
+                        if i == 0 {
+                            yiginDegeri(c, rol: satirRolu ?? .etiket)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                                if i < basliklar.count, !basliklar[i].isEmpty {
+                                    Text(verbatim: basliklar[i])
+                                        .rdlYazi(.etiket)
+                                        .foregroundStyle(Color.rdlSoluk)
+                                        .skSatirSarar()
+                                }
+                                Spacer(minLength: normalizeWidth(8))
+                                yiginDegeri(c, rol: satirRolu ?? .satirMetni)
+                            }
+                        }
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func yiginDegeri(_ c: Hucre, rol: RDLYaziRolu) -> some View {
+        if let b = c.rozet {
+            SKRozet(metin: c.metin, renk: c.renk, bicim: b)
+        } else {
+            Text(verbatim: c.metin)
+                .rdlYazi(rol)
+                .fontWeight(c.kalin ? .semibold : nil)
+                .monospacedDigit()
+                .foregroundStyle(c.renk)
+                .skSatirSarar()
+        }
+    }
+
+    private var izgara: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(12), verticalSpacing: normalizeHeight(4)) {
             GridRow {
                 ForEach(Array(basliklar.enumerated()), id: \.offset) { i, m in
@@ -178,7 +281,14 @@ struct SKDefterIzgarasi: View {
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
                 GridRow {
                     ForEach(Array(s.enumerated()), id: \.offset) { i, c in
-                        hucre(c.metin, c.renk, i: i, rol: satirRolu ?? (i == 0 ? .etiket : .satirMetni))
+                        if let b = c.rozet {
+                            SKRozet(metin: c.metin, renk: c.renk, bicim: b)
+                                .frame(minWidth: esnek.contains(i) ? 0 : nil, idealWidth: esnek.contains(i) ? normalizeWidth(Self.esnekAsgari) : nil,
+                                       maxWidth: esnek.contains(i) ? .infinity : nil, alignment: hiza(i) == .leading ? .leading : .trailing)
+                                .gridColumnAlignment(hiza(i))
+                        } else {
+                            hucre(c.metin, c.renk, i: i, rol: satirRolu ?? (i == 0 ? .etiket : .satirMetni), kalin: c.kalin)
+                        }
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -186,23 +296,30 @@ struct SKDefterIzgarasi: View {
         }
     }
 
+    private func hiza(_ i: Int) -> HorizontalAlignment {
+        (i == 0 && esnek.contains(0)) || solaDayali.contains(i) ? .leading : .trailing
+    }
+
     @ViewBuilder
-    private func hucre(_ m: String, _ renk: Color, i: Int, rol: RDLYaziRolu) -> some View {
-        if i == 0 {
+    private func hucre(_ m: String, _ renk: Color, i: Int, rol: RDLYaziRolu, kalin: Bool = false) -> some View {
+        if esnek.contains(i) {
             Text(verbatim: m)
                 .rdlYazi(rol)
+                .fontWeight(kalin ? .semibold : nil)
                 .monospacedDigit()
                 .foregroundStyle(renk)
                 .skSatirSarar()
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: 0, idealWidth: normalizeWidth(Self.esnekAsgari), maxWidth: .infinity, alignment: hiza(i) == .leading ? .leading : .trailing)
+                .gridColumnAlignment(hiza(i))
         } else {
             Text(verbatim: m)
                 .rdlYazi(rol)
+                .fontWeight(kalin ? .semibold : nil)
                 .monospacedDigit()
                 .foregroundStyle(renk)
                 .skTekSatir()
                 .fixedSize()   // doğal en: ölçek tabanına hiç inmez, komşu sütuna yapışmaz
-                .gridColumnAlignment(.trailing)
+                .gridColumnAlignment(hiza(i))
         }
     }
 }

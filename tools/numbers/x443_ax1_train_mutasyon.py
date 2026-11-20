@@ -31,7 +31,13 @@ TURD = U / "SK/Train/SKTurDurumu.swift"
 P15K = U / "SK/Train/SKP15Karnesi.swift"
 P16K = U / "SK/Train/SKP16Karnesi.swift"
 P16P = U / "SK/Train/SKP16Parcalari.swift"
-KORUNAN = [P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+P10K = U / "SK/Train/SKP10Karnesi.swift"
+P11K = U / "SK/Train/SKP11Karnesi.swift"
+P12K = U / "SK/Train/SKP12Karnesi.swift"
+P17K = U / "SK/Train/SKP17Karnesi.swift"
+P14K = U / "SK/Train/SKP14Kosu.swift"
+BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
+KORUNAN = [P10K, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -41,7 +47,7 @@ SARAR = "        self.multilineTextAlignment(.leading)\n            .fixedSize(h
 P03ET = ".skTekSatir()\n                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez\n                .frame(minWidth: normalizeWidth(36), alignment: .leading)"
 P03SOZ = ".foregroundStyle(sozRengi)\n                    .skSatirSarar()"
 P03DEG = ".foregroundStyle(degerRengi)\n                    .lineLimit(1)\n                    .fixedSize()"
-KOTET = ".foregroundStyle(Color.rdlSoluk)\n                    .skSatirSarar()"
+KOTET = ".foregroundStyle(Color.rdlSoluk)\n                .skSatirSarar()\n                .frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari)"
 LFASUB = "            .multilineTextAlignment(.center)\n            .fixedSize(horizontal: false, vertical: true)\n"
 
 MUT = [
@@ -63,7 +69,11 @@ MUT = [
     ("M16 P03 değer küçülür", P03, P03DEG, ".foregroundStyle(degerRengi)\n                    .skTekSatir()", "R1"),
     ("M17 P03 ızgara HStack'e döner", P03, "Grid(alignment: .leadingFirstTextBaseline", "VStack(alignment: .leading", "R1"),
     ("M18 almadığın satırı sarmaz", CAGRI, "etiketSarar: true) { // #443", "etiketSarar: false) { // #443", "R2"),
-    ("M19 kotasyon sarma dalı tek satır", KOT, KOTET, ".foregroundStyle(Color.rdlSoluk)\n                    .skTekSatir()", "R2"),
+    ("M19 kotasyon sarma dalı tek satır", KOT, KOTET, ".foregroundStyle(Color.rdlSoluk)\n                .skTekSatir()\n                .frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari)", "R2"),
+    ("M77 kotasyon üst üste dizilişi yok", KOT, "            ViewThatFits(in: .horizontal) {\n                yanYana\n                ustUste\n            }", "            yanYana", "R2"),
+    ("M78 kotasyon etiketi asgarisiz (ezilir)", KOT, ".frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari), maxWidth: .infinity, alignment: .leading)\n", "", "R2"),
+    ("M79 üst üste değer tek satır", KOT, "                    .multilineTextAlignment(.trailing)\n                    .fixedSize(horizontal: false, vertical: true)",
+     "                    .lineLimit(1)\n                    .fixedSize()", "R2"),
     ("M20 LFA alt yazı tek satır", LFA, LFASUB, "            .lineLimit(1)\n            .minimumScaleFactor(0.85)\n", "L1"),
     ("M21 LFA hap sabit yükseklik", LFA, ".frame(width: normalizeWidth(Self.rayHapGenislik))\n            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)",
      ".frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))", "L1"),
@@ -107,13 +117,35 @@ MUT = [
     ("M53 ızgara sütun arası 6", KOT, "horizontalSpacing: normalizeWidth(12), verticalSpacing", "horizontalSpacing: normalizeWidth(6), verticalSpacing", "R10"),
     ("M54 ızgara sayı sütunu sabit en", KOT, "                .fixedSize()   // doğal en: ölçek tabanına hiç inmez, komşu sütuna",
      "                .frame(width: normalizeWidth(64))   // doğal en: ölçek tabanına hiç inmez, komşu sütuna", "R10"),
-    ("M55 ızgara ilk sütun sarmaz", KOT, "                .skSatirSarar()\n                .frame(maxWidth: .infinity, alignment: .leading)\n        } else {",
-     "                .skTekSatir()\n                .frame(maxWidth: .infinity, alignment: .leading)\n        } else {", "R10"),
+    ("M55 ızgara esnek sütun sarmaz", KOT, "                .skSatirSarar()\n                .frame(minWidth: 0, idealWidth: normalizeWidth(Self.esnekAsgari), maxWidth: .infinity",
+     "                .skTekSatir()\n                .frame(minWidth: 0, idealWidth: normalizeWidth(Self.esnekAsgari), maxWidth: .infinity", "R10"),
+    ("M74 ızgara yığına geçmez", KOT, "        ViewThatFits(in: .horizontal) {\n            izgara\n            yigin\n        }", "        izgara", "R10"),
+    ("M75 esnek sütun ideal eni doğal (asgari yok)", KOT, ".frame(minWidth: 0, idealWidth: normalizeWidth(Self.esnekAsgari), maxWidth: .infinity",
+     ".frame(maxWidth: .infinity", "R10"),
+    ("M76 yığın satırı tek satır (kesik)", KOT, "                                        .foregroundStyle(Color.rdlSoluk)\n                                        .skSatirSarar()",
+     "                                        .foregroundStyle(Color.rdlSoluk)\n                                        .skTekSatir()", "R10"),
     ("M56 P18 tablosu eski satır", P18T, "SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p18.tablo.okuma\"", "SKEskiTablo(basliklar: [AppLocale.t(\"sk.train.p18.tablo.okuma\"", "R10"),
     ("M57 P16 sabit sütun", P16K, "        SKDefterIzgarasi(basliklar: basliklar,", "        HStack { Text(verbatim: \"\").frame(width: i == 0 ? nil : normalizeWidth(64)) }\n        SKDefterIzgarasi(basliklar: basliklar,", "R10"),
     ("M58 P15 ızgarasız", P15K, "        SKDefterIzgarasi(basliklar: basliklar,", "        SKEskiTablo(basliklar: basliklar,", "R10"),
     ("M59 P16 son itkiler sabit mum sütunu", P16P, "            }, satirRolu: .satir)", "            }, satirRolu: .satir)\n            Text(\"\").frame(width: normalizeWidth(56), alignment: .trailing)", "R10"),
     ("M60 P16 son itki birimi bölünür", P16P, "SKOkumaBirimi.bir(SKP09Sunum.saat(i.mumMs)", "(SKP09Sunum.saat(i.mumMs)", "R10"),
+    ("M61 P10 ızgarasız", P10K, "SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\"", "SKEskiTablo(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\"", "R11"),
+    ("M62 P10 sabit 44 pt sütun geri", P10K, "            SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\"",
+     "            Text(verbatim: \"\").skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)\n            SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\"", "R11"),
+    ("M63 P10 veri kalın değil", P10K, "kalin: $0.rol == .veri", "kalin: false", "R11"),
+    ("M64 P17 ızgarasız", P17K, "        SKDefterIzgarasi(basliklar: baslik.map", "        SKEskiTablo(basliklar: baslik.map", "R11"),
+    ("M65 P17 elle GridRow", P17K, "        SKDefterIzgarasi(basliklar: baslik.map", "        GridRow { }\n        SKDefterIzgarasi(basliklar: baslik.map", "R11"),
+    ("M66 P11 eski defter satırı", P11K, "            SKDefterIzgarasi(basliklar: Self.basliklar,", "            SKP11DefterSatiri(basliklar: Self.basliklar,", "R11"),
+    ("M67 P12 eski defter satırı", P12K, "            SKDefterIzgarasi(basliklar: Self.basliklar,", "            SKP12DefterSatiri(basliklar: Self.basliklar,", "R11"),
+    ("M68 P12 sabit sütun (sabit en + tek satır)", P12K, ".rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n            // #446 ek",
+     ".rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n                .frame(width: normalizeWidth(54), alignment: .trailing)\n            // #446 ek", "R11"),
+    ("M69 P04 ızgarasız", BOLGE, "SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "SKEskiTablo(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "R11"),
+    ("M70 P04 elle Grid", BOLGE, "                SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"",
+     "                Grid { GridRow { } }\n                SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "R11"),
+    ("M71 başka Train karnesinde sabit sütun (tarama)", P14K, "value: \"FILL LOG\"))\n                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()",
+     "value: \"FILL LOG\"))\n                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(40))", "R11"),
+    ("M72 ızgara sayıları sola dayalı", KOT, "solaDayali.contains(i) ? .leading : .trailing", "solaDayali.contains(i) ? .leading : .leading", "R10"),
+    ("M73 ızgara esnek varsayılanı yok", KOT, "var esnek: Set<Int> = [0]", "var esnek: Set<Int> = []", "R10"),
     ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
 ]
 

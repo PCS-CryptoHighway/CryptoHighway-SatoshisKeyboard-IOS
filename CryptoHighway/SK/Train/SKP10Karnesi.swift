@@ -440,36 +440,17 @@ struct SKP10Tablosu: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("sk.train.p10.tablo.baslik", value: "Your correlation table"))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-            satir(AppLocale.t("sk.train.p10.tablo.cift", value: "PAIR"),
-                  Self.basliklar.map { SKP10KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
-            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
-                satir(s.cift, s.degerler, baslik: false)
-            }
+            // #446 ek (rol kuralı): pilot `.defter` ızgarası `SKDefterIzgarasi` — sabit 44 pt sütun yok, P15 / P16 / P18 ile tek rol.
+            SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p10.tablo.cift", value: "PAIR")] + Self.basliklar,
+                             satirlar: satirlar.map { s in
+                                 [SKDefterIzgarasi.Hucre(metin: s.cift, renk: .rdlMetin)]
+                                     + s.degerler.map { SKDefterIzgarasi.Hucre(metin: $0.metin, renk: SKP10Karnesi.renk($0.rol), kalin: $0.rol == .veri) }
+                             },
+                             satirRolu: .satirMetni)
             if let bos {
                 Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             }
         }
-    }
-
-    private func satir(_ cift: String, _ hucreler: [SKP10KarneSunum.Hucre], baslik: Bool) -> some View {
-        HStack(spacing: normalizeWidth(6)) {
-            Text(verbatim: cift)
-                .rdlYazi(baslik ? .etiket : .satirMetni)
-                .foregroundStyle(baslik ? Color.rdlSoluk : Color.rdlMetin)
-                .skTekSatir()
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ForEach(Array(hucreler.enumerated()), id: \.offset) { _, h in
-                Text(verbatim: h.metin)
-                    .rdlYazi(baslik ? .etiket : .satirMetni)
-                    .fontWeight(!baslik && h.rol == .veri ? .semibold : nil)
-                    .monospacedDigit()
-                    .foregroundStyle(SKP10Karnesi.renk(h.rol))
-                    .skTekSatir()
-                    .frame(width: normalizeWidth(44), alignment: .trailing)
-            }
-        }
-        // Satır tek VoiceOver öğesi (P09 Z5 emsali).
-        .accessibilityElement(children: .combine)
     }
 }
 

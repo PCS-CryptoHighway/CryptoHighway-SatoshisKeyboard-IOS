@@ -20,6 +20,8 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      `minimumScaleFactor` yok (hiçbir yazı küçülmez → tek punto).
   R2 P03 ALMADIĞIN SEÇENEKLER — satır `etiketSarar: true`; `SKKotasyonSatiri` sarma dalı etiketi `skSatirSarar`, değeri
      doğal eninde tek satır çizer, sarma dalında küçültme yok.
+     #445 / #446 ek: sarma dalı `ViewThatFits` — yan yana (etiketin ideal eni `etiketAsgari` 64) sığmazsa ÜST ÜSTE (etiket
+     üstte, değer altta sağda, ikisi sarar): uzun değer etiketi harf harf ezmez (AX1 EN P17 «ALL ROUNDS»).
   R3 TRAIN KOTASYON SATIRLARI (rol kuralı, alfa kararı 2026-11-20) — Train yığınındaki HER `SKKotasyonSatiri` (P01–P18
      canlı kart gövdeleri, karneler, defter) sarar: ortam anahtarı `skKotasyonEtiketiSarar` (varsayılan `false`) bileşenin
      sarma dalını açar; `SKDunyaSekmesi` onu `dunya == .train` kurar; P16/P17/P18 vitrin kökleri `true`. Train'de hiçbir
@@ -39,6 +41,14 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
   R10 DEFTER IZGARASI (#446 ek, AX1 EN P18 «N SHARE» bitişik) — P15 / P16 karne ve P18 piyasa tablosu TEK bileşen
      `SKDefterIzgarasi`: tek `Grid`, sütun arası 12, sayı sütunları doğal eninde (`skTekSatir` + `fixedSize`) sağa dayalı,
      ilk sütun sarar; P16 son itkiler de (`satirRolu: .satir`, «hh:mm BTC ↑» birim); SABİT sütun eni (`frame(width: i == 0 ? nil`) yok.
+     Hizalama `hiza(i)`: esnek ilk sütun solda, `solaDayali` dışındaki sütunlar sağa dayalı; esnek sütun (`esnek`, varsayılan
+     `[0]`) kalan eni alıp sarar, ideal eni `esnekAsgari` (64). Doğal sütunlar + asgari sığmazsa (AX1 EN P17: BÖLGE 0 ene
+     ezildi) `ViewThatFits` YIĞIN dizilişine geçer: satır başı + «BAŞLIK … değer» satırları, sarar, satır tek VoiceOver öğesi.
+  R11 KARNE TABLOSU = `SKDefterIzgarasi` (#445 / #446 denetci-3 RET, rol kuralı) — P04 bölge · P10 korelasyon · P11 / P12
+     defter · P17 okumalar tablosu da ortak ızgarada; eski satır yapıları (`SKP11DefterSatiri` · `SKP12DefterSatiri` ·
+     P10 `satir(_ cift:` · P17 / P04 elle `GridRow`) yok; P10 `veri` hücresi yarı kalın. TARAMA: Train yığınında
+     (`SK/Train/**`) `skTekSatir` ile SABİT `frame(width:` yan yana gelen hücre yok (karne sütunu geri gelirse kırmızı);
+     istisna yalnız başka rol: P05 ölçer satırı (çubuklu gösterge, denetci-3).
   L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
      (`fixedSize(horizontal: false, vertical: true)`, ortalı); üç hap `minHeight: rayHapYuksekligi` (56, L aynı), sabit
      `height: normalizeWidth(56)` yok; ray `HStack`i dikeyde `fixedSize` (üç hap aynı boy).
@@ -71,7 +81,12 @@ TURD = U / "SK/Train/SKTurDurumu.swift"
 P15K = U / "SK/Train/SKP15Karnesi.swift"
 P16K = U / "SK/Train/SKP16Karnesi.swift"
 P16P = U / "SK/Train/SKP16Parcalari.swift"
-DOSYALAR = [P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+P10K = U / "SK/Train/SKP10Karnesi.swift"
+P11K = U / "SK/Train/SKP11Karnesi.swift"
+P12K = U / "SK/Train/SKP12Karnesi.swift"
+P17K = U / "SK/Train/SKP17Karnesi.swift"
+BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
+DOSYALAR = [P10K, P11K, P12K, P17K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
@@ -137,7 +152,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "L1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "L1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -230,12 +245,21 @@ def main() -> int:
     elif "etiketSarar: true" not in al:
         yasa["R2"].append("almadığın satırı etiketi sarmıyor (`etiketSarar: true` yok; AX1 «SOLUSDT · NO CHOICE · NO…»)")
     kt = t[KOT]
-    sd = blok(kt, "if etiketSarar || ortamSarar {", "} else {")
-    if sd is None:
-        yasa["V1"].append("SKKotasyonSatiri: sarma dalı yok")
+    dal = blok(kt, "if etiketSarar || ortamSarar {", "} else {")
+    sd = blok(kt, "private var yanYana: some View {", "private var tekSatir: some View {")
+    uu = blok(kt, "private var ustUste: some View {", "private var yanYana: some View {")
+    if dal is None or sd is None or uu is None:
+        yasa["V1"].append("SKKotasyonSatiri: sarma dalı / yanYana / ustUste yok")
     else:
-        if not re.search(r"Text\(verbatim: etiket\)\s*\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skSatirSarar\(\)\s*\.layoutPriority\(1\)", sd):
-            yasa["R2"].append("sarma dalında etiket `skSatirSarar` değil")
+        # #445 / #446 ek (AX1 EN P17 «ALL ROUNDS» harf harf): uzun değer etiketi ezmez → sığmazsa üst üste.
+        if not re.search(r"ViewThatFits\(in: \.horizontal\) \{\s*yanYana\s*ustUste\s*\}", dal):
+            yasa["R2"].append("sarma dalında üst üste dizilişe geçiş yok (uzun değer etiketi harf harf ezer)")
+        if not re.search(r"Text\(verbatim: etiket\)\s*\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skSatirSarar\(\)\s*"
+                         r"\.frame\(minWidth: 0, idealWidth: normalize\(Self\.etiketAsgari\), maxWidth: \.infinity, alignment: \.leading\)\s*\.layoutPriority\(1\)", sd):
+            yasa["R2"].append("sarma dalında etiket `skSatirSarar` + asgari ideal en değil")
+        if "Text(verbatim: etiket)" not in uu or ".skSatirSarar()" not in uu or ".fixedSize(horizontal: false, vertical: true)" not in uu \
+                or ".skTekSatir()" in uu or ".lineLimit(" in uu or ".minimumScaleFactor(" in uu:
+            yasa["R2"].append("üst üste dizilişte etiket / değer sarmıyor")
         if not re.search(r"Text\(verbatim: deger\)\s*\.rdlYazi\(\.satirMetni\)\s*\.monospacedDigit\(\)\s*"
                          r"\.foregroundStyle\(Self\.gorunenRenk\(deger: deger, renk: degerRengi\)\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)", sd):
             yasa["R2"].append("sarma dalında değer doğal eninde tek satır değil")
@@ -369,10 +393,21 @@ def main() -> int:
         g = yorumsuz(dz)
         if "Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(12)" not in g:
             yasa["R10"].append("defter ızgarası tek `Grid` + sütun arası 12 değil («N SHARE» bitişir)")
-        if not re.search(r"\.skTekSatir\(\)\s*\.fixedSize\(\)\s*\.gridColumnAlignment\(\.trailing\)", g):
-            yasa["R10"].append("sayı sütunu doğal eninde / sağa dayalı değil")
-        if not re.search(r"\.skSatirSarar\(\)\s*\.frame\(maxWidth: \.infinity, alignment: \.leading\)", g):
-            yasa["R10"].append("ilk sütun kalan eni alıp sarmıyor")
+        if not re.search(r"\.skTekSatir\(\)\s*\.fixedSize\(\)\s*\.gridColumnAlignment\(hiza\(i\)\)", g):
+            yasa["R10"].append("sayı sütunu doğal eninde değil")
+        if "(i == 0 && esnek.contains(0)) || solaDayali.contains(i) ? .leading : .trailing" not in g \
+                or "var esnek: Set<Int> = [0]" not in g:
+            yasa["R10"].append("sayı sütunu sağa dayalı / ilk sütun esnek varsayılanı değil")
+        if not re.search(r"if esnek\.contains\(i\) \{\s*Text\(verbatim: m\)[^}]*?\.skSatirSarar\(\)\s*"
+                         r"\.frame\(minWidth: 0, idealWidth: normalizeWidth\(Self\.esnekAsgari\), maxWidth: \.infinity, alignment:", g):
+            yasa["R10"].append("esnek sütun kalan eni alıp sarmıyor / ideal eni asgari değil (sığmayan ızgara yığına geçemez)")
+        # AX1 EN P17 (denetci-3 RET ek): doğal sütunlar ekrana sığmazsa esnek sütun 0 ene ezilmez → yığın dizilişi.
+        if not re.search(r"ViewThatFits\(in: \.horizontal\) \{\s*izgara\s*yigin\s*\}", g) \
+                or "static let esnekAsgari: CGFloat = 64" not in g:
+            yasa["R10"].append("sığmayan ızgaranın yığın dizilişi yok (AX1'de esnek sütun ezilir)")
+        yg = g[g.find("private var yigin: some View"):g.find("private var izgara: some View")]
+        if "basliklar[i]" not in yg or ".skSatirSarar()" not in yg or ".skTekSatir()" in yg or ".accessibilityElement(children: .combine)" not in yg:
+            yasa["R10"].append("yığın dizilişi «BAŞLIK … değer» satırı sarmıyor / satır tek VoiceOver öğesi değil")
         if "frame(width:" in g or ".minimumScaleFactor(" in g:
             yasa["R10"].append("defter ızgarasında sabit sütun eni / küçültme")
     si = blok(t[P16P], "struct SKP16SonItkiler: View", "\n}")
@@ -389,6 +424,41 @@ def main() -> int:
             yasa["R10"].append(f"{ad} tablosu `SKDefterIzgarasi` değil (tek rol)")
         if "frame(width: i == 0 ? nil" in kod:
             yasa["R10"].append(f"{ad}: sabit sütun eni duruyor (AX1 «N SHARE» bitişik)")
+
+    # R11 — karne tablosu = SKDefterIzgarasi (rol kuralı) + Train taraması
+    for p, ad, eski in ((P10K, "P10 korelasyon", "func satir(_ cift:"), (P11K, "P11 defter", "SKP11DefterSatiri"),
+                        (P12K, "P12 defter", "SKP12DefterSatiri"), (P17K, "P17 okumalar", "GridRow"),
+                        (BOLGE, "P04 bölge karnesi", None)):
+        kod = t[p]
+        if "SKDefterIzgarasi(basliklar:" not in kod:
+            yasa["R11"].append(f"{ad} tablosu `SKDefterIzgarasi` değil (karne tablosu tek rol)")
+        if eski and eski in kod:
+            yasa["R11"].append(f"{ad}: eski tablo yapısı `{eski}` duruyor")
+    bk = blok(t[BOLGE], "struct SKBolgeKarnesi: View", "private struct Satir")
+    if bk is None:
+        yasa["V1"].append("SKKalipBolge: SKBolgeKarnesi yok")
+    elif "GridRow" in bk or "Grid(" in bk:
+        yasa["R11"].append("P04 bölge karnesi elle `Grid` / `GridRow` (ızgara dışı ikinci kalıp)")
+    if ".fontWeight(kalin ? .semibold : nil)" not in t[KOT] or "kalin: $0.rol == .veri" not in t[P10K]:
+        yasa["R11"].append("P10 `veri` hücresi yarı kalın değil (pilot `.tablo b`)")
+    sabit_istisna = {TRAIN / "SKP05Parcalari.swift"}   # ölçer satırı: çubuklu gösterge, karne tablosu değil
+    sabit = (re.compile(r"\.skTekSatir\(\)\s*\.frame\(width:"), re.compile(r"\.frame\(width:[^\n]*\)\s*\.skTekSatir\(\)"))
+    sabit_say = 0
+    for tp in sorted(TRAIN.rglob("*.swift")):
+        if tp in sabit_istisna:
+            continue
+        try:
+            kod = yorumsuz(tp.read_text(encoding="utf-8"))
+        except OSError as e:
+            yasa["V1"].append(f"{tp.name} okunamadı: {e}")
+            continue
+        sabit_say += 1
+        for rx in sabit:
+            for m in rx.finditer(kod):
+                yasa["R11"].append(f"{tp.relative_to(U)}:{kod[:m.start()].count(chr(10)) + 1}: sabit sütun eni + `skTekSatir` "
+                                   "(karne sütunu AX1'de küçülüp kesilir → `SKDefterIzgarasi`)")
+    if sabit_say < 60:
+        yasa["V1"].append(f"R11 taraması {sabit_say} Train dosyası gördü (< 60) — tarama daraldı")
 
     # L1 — LFA ray alt yazısı
     lf = t[LFA]
@@ -419,7 +489,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 P03 üçlü · R9 meta satırı · R10 defter ızgarası · L1 LFA ray alt yazısı sarar, hap ≥ 56")
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 P03 üçlü · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · L1 LFA ray alt yazısı sarar, hap ≥ 56")
     return 0
 
 

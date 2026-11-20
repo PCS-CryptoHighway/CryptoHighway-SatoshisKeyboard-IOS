@@ -689,38 +689,27 @@ struct SKBolgeKarnesi: View {
         if !satirlar.isEmpty {
             let dil = AppLocale.paraDili
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                Grid(alignment: .leading, horizontalSpacing: normalizeWidth(6), verticalSpacing: normalizeHeight(6)) {
-                    GridRow {
-                        baslik("sk.train.p04.tablo.bolge", "ZONE")
-                        baslik("sk.train.p04.tablo.boy", "TALL")
-                        baslik("sk.train.p04.tablo.ara", "GAP")
-                        baslik("sk.train.p04.tablo.donus", "TURNS").gridColumnAlignment(.trailing)
-                        baslik("sk.train.p04.tablo.sonuc", "RESULT").gridColumnAlignment(.trailing)
-                    }
-                    ForEach(satirlar) { s in
-                        GridRow {
-                            SKRozet(metin: s.ad, renk: SKKalipBolge.tarafRengi(s.side), bicim: .dolgu)
-                            hucre(s.wAtr.map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—")
-                            hucre(s.dAtr.map { SKSayi.sayi($0, hane: 1, dil: dil) } ?? "—")
-                            hucre(SKSayi.sayi(Double(s.turns), hane: 0, dil: dil))
-                            SKRozet(metin: SKKalipBolge.durumMetni(s.st), renk: SKKalipBolge.durumRengi(s.st))
-                        }
-                    }
-                }
+                // #446 ek (rol kuralı): pilot `.defter` ızgarası `SKDefterIzgarasi` — her hücre `skTekSatir` değil; sayılar doğal
+                // eninde sağa dayalı, sütun arası 12 (P10 / P15 / P16 / P17 / P18 ile tek bileşen). BÖLGE ve SONUÇ rozet kalır.
+                SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p04.tablo.bolge", value: "ZONE"),
+                                             AppLocale.t("sk.train.p04.tablo.boy", value: "TALL"),
+                                             AppLocale.t("sk.train.p04.tablo.ara", value: "GAP"),
+                                             AppLocale.t("sk.train.p04.tablo.donus", value: "TURNS"),
+                                             AppLocale.t("sk.train.p04.tablo.sonuc", value: "RESULT")],
+                                 satirlar: satirlar.map { s in
+                                     [SKDefterIzgarasi.Hucre(metin: s.ad, renk: SKKalipBolge.tarafRengi(s.side), rozet: .dolgu),
+                                      SKDefterIzgarasi.Hucre(metin: s.wAtr.map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—", renk: .rdlMetin),
+                                      SKDefterIzgarasi.Hucre(metin: s.dAtr.map { SKSayi.sayi($0, hane: 1, dil: dil) } ?? "—", renk: .rdlMetin),
+                                      SKDefterIzgarasi.Hucre(metin: SKSayi.sayi(Double(s.turns), hane: 0, dil: dil), renk: .rdlMetin),
+                                      SKDefterIzgarasi.Hucre(metin: SKKalipBolge.durumMetni(s.st), renk: SKKalipBolge.durumRengi(s.st), rozet: .cerceve)]
+                                 },
+                                 satirRolu: .satirMetni)
                 Text(AppLocale.t("sk.train.p04.tablo.not", value: "TALL · GAP IN ATR AT LOCK"))
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
         }
-    }
-
-    private func baslik(_ anahtar: String, _ en: String) -> some View {
-        Text(AppLocale.t(anahtar, value: en)).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-    }
-
-    private func hucre(_ m: String) -> some View {
-        Text(verbatim: m).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
     }
 
     /// `bolgeTurKarnesi.bolgeler[]` satırı — şekli tutmazsa atlanır; boy/ara yoksa «—».

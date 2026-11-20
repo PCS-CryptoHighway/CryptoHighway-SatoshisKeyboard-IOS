@@ -80,7 +80,7 @@ MUTANTLAR = [
     ("M39 NEXT ROUND yerine START A NEW CAMPAIGN", OY, '                                    : ders.kart.kalip == .ikili\n                                    ? AppLocale.t("sk.train.p10.sonrakiTur", value: "NEXT ROUND")\n', ""),
     ("M40 P10 paralı sayılır (defter kartı)", MK, "        case .ikili: return false", "        case .ikili: return true"),
     ("M41 ödül kazandi'ye bağlanır (KARAR 148)", K10, "            if let gold {\n                HStack {", "            if let gold, k.kazandi?.rol == .kazanc {\n                HStack {"),
-    ("M42 tablo sütunu daralır", K10, ".frame(width: normalizeWidth(44), alignment: .trailing)", ".frame(width: normalizeWidth(36), alignment: .trailing)"),
+    ("M42 tablo ızgarasız (sabit sütun geri)", K10, "SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\"", "SKEskiTablo(basliklar: [AppLocale.t(\"sk.train.p10.tablo.cift\""),
     ("M43 saf blokta AppLocale", K10, "static let enCokSatir = 6", "static let enCokSatir = 6\n    static var dilX: String { AppLocale.t(\"x\", value: \"\") }"),
     ("M44 gömülü HIT sözü", K10, 'case .mantik(true)?: return Hucre(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: .kazanc)', 'case .mantik(true)?: return Hucre(metin: "HIT", rol: .kazanc)'),
     # ── kart satırı ──

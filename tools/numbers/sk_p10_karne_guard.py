@@ -21,7 +21,7 @@
      tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 3 (+K14 rozet), SKKarne'de
      tam 1 · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61; tek istisna oranın % birimine
      çevrilmesi `o * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
-     rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6) ·
+     rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo ortak `SKDefterIzgarasi` (#445 / #446 AX1: pilot NOT-6 sabit 44 pt sütun kalktı, sayılar doğal eninde) ·
      `SKDersKarti.sureMetni` `tahmin` dalı mum/tur dallarından ÖNCE, `sk.train.kart.tahmin` çoğulu («— CANDLES» yok).
      Z1: «Your guesses» karnede yalnız biten seferde (sürerken oyun yüzeyinin). Sözlükte kart.tahmin EN one/other ayrı, TR one = other (Blok 166), ikisi de Server kataloğuyla birebir.
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de ve Server `train` kataloğunda (iOS'ta doğan yok, A4).
@@ -399,10 +399,16 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     if not re.search(r'if let gold \{\s*HStack \{\s*Spacer\(minLength: 0\)\s*SKParaCipi\(deger: "\+\\\(gold\)", birim: \.gold\)', gor) \
             or re.search(r"kazandi[^\n]*gold|gold[^\n]*kazandi", gor):
         yasa["K"].append("ödül çipi `kazandi`ye bağlı ya da yok (KARAR 148: kazanılan ve kaybedilen turda aynı)")
-    if gor.count(".accessibilityElement(children: .combine)") < 4:
+    # Tablo satırının tek VoiceOver öğesi ortak ızgarada (`SKDefterIzgarasi` GridRow `.combine`, x443 R10); burada defter /
+    # büyük değer satırları.
+    kot = yorumsuz(oku(UYG / "SK/Bilesen/SKKotasyonSatiri.swift", yasa))
+    izg = kot[kot.find("struct SKDefterIzgarasi"):kot.find("// SK-DEFTER-IZGARASI:SON")]
+    if gor.count(".accessibilityElement(children: .combine)") < 3 or izg.count(".accessibilityElement(children: .combine)") < 2:
         yasa["K"].append("tablo/defter/büyük değer satırı tek VoiceOver öğesi değil")
-    if "normalizeWidth(44)" not in gor:
-        yasa["K"].append("tablo ölçüm sütunu 44 pt değil (pilot NOT-6: 6 sütun × 44 px, 375'te sığar)")
+    # #445 / #446 (TF 2017 AX1, denetci-3 RET): pilot NOT-6'nın sabit 44 pt sütunu AX1'de 0,76'ya küçülüp kesiyordu →
+    # tablo ortak `SKDefterIzgarasi` (sayılar doğal eninde, sağa dayalı; x443 R11). Sabit 44 pt geri gelmez.
+    if "SKDefterIzgarasi(basliklar:" not in gor or "normalizeWidth(44)" in gor:
+        yasa["K"].append("tablo ortak `SKDefterIzgarasi` değil ya da sabit 44 pt sütun duruyor (#446 AX1)")
     if gor.count("buyukHarf(.dil)") < 2:
         yasa["K"].append("rozet uygulama diliyle büyümüyor")
     # K24: karne defterinin «bugün»ü uygulama saatinden (SKTrainZaman), cihaz saat diliminde.

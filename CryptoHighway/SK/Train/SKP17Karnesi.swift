@@ -338,32 +338,17 @@ struct SKP17Karnesi: View {
     }
 }
 
-/// Beş sütunlu tablo. `Grid` sütun genişliğini en geniş hücreden alır: satırlar hizalı, sabit genişlik yok (TR sözler uzun).
+/// Beş sütunlu tablo → pilot `.defter` ızgarası `SKDefterIzgarasi` (#446 ek, rol kuralı: P15 / P16 / P18 ile tek bileşen).
+/// Önce her hücre `skTekSatir` idi (AX1'de 0,76'ya küçülüp kesiliyordu); şimdi SONUÇ sütunu («NO REACTION») kalan eni
+/// alır ve sarar (eski kalıpta da esnek olan sütun), BÖLGE · OKUMA · FİTİL · işaret doğal eninde; sütun arası 12. Sığmazsa
+/// ızgaranın yığın dizilişi. Kesme / küçültme yok.
 private struct SKP17Tablo: View {
     let baslik: [SKP17KarneSunum.Hucre]
     let satirlar: [[SKP17KarneSunum.Hucre]]
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: normalizeWidth(6), verticalSpacing: normalizeHeight(4)) {
-            satir(baslik, baslik: true)
-            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in satir(s, baslik: false) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func satir(_ h: [SKP17KarneSunum.Hucre], baslik: Bool) -> some View {
-        GridRow {
-            ForEach(Array(h.enumerated()), id: \.offset) { i, c in
-                Text(verbatim: c.metin)
-                    .rdlYazi(baslik ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(baslik ? Color.rdlSoluk : SKP17Karnesi.renk(c.rol))
-                    .skTekSatir()
-                    // SONUÇ sütunu kalan yeri alır: doğru/yanlış kartın sağ kenarına dayanır (öteki karne değerleri gibi).
-                    .frame(maxWidth: i == 3 ? .infinity : nil, alignment: .leading)
-                    .gridColumnAlignment(i == 2 || i == 4 ? .trailing : .leading)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        SKDefterIzgarasi(basliklar: baslik.map(\.metin),
+                         satirlar: satirlar.map { $0.map { SKDefterIzgarasi.Hucre(metin: $0.metin, renk: SKP17Karnesi.renk($0.rol)) } },
+                         satirRolu: .satirMetni, esnek: [3], solaDayali: [0, 1, 3])
     }
 }

@@ -317,10 +317,11 @@ struct SKP11Karnesi: View {
                 Spacer(minLength: 0)
                 SKRozet(metin: k.rozet, renk: .rdlSoluk)
             }
-            SKP11DefterSatiri(hucreler: Self.basliklar.map { SKP11KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
-            ForEach(Array(k.defter.enumerated()), id: \.offset) { _, s in
-                SKP11DefterSatiri(hucreler: s.hucreler, baslik: false)
-            }
+            // #446 ek (rol kuralı): defter `SKDefterIzgarasi` — pilot `.dft` sabit sütunları (16 · 28 · 50 · 40 · 22 px) yok,
+            // sütunlar doğal eninde; BRÜT / NET esnek ve sağa dayalı (pilot `1fr .r`), # · M · ⇥ solda. Kesme / küçültme yok.
+            SKDefterIzgarasi(basliklar: Self.basliklar,
+                             satirlar: k.defter.map { $0.hucreler.map { SKDefterIzgarasi.Hucre(metin: $0.metin, renk: Self.renk($0.rol)) } },
+                             satirRolu: .satirMetni, esnek: [5, 6], solaDayali: [0, 1, 4])
             if let alt = k.altSatir {
                 Text(verbatim: alt).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -365,34 +366,6 @@ struct SKP11Karnesi: View {
         case .vurgu: return .rdlVurgu
         case .amber: return .rdlAmber
         }
-    }
-}
-
-/// Defter satırı (pilot `.dft`: `16px 28px 50px 40px 22px 1fr 1fr`, gap 7 → ritim alfabesinin 6sı, `kap_dili` K4): # ve ⇥ dar, BRÜT/NET esnek sağa dayalı.
-private struct SKP11DefterSatiri: View {
-    let hucreler: [SKP11KarneSunum.Hucre]
-    let baslik: Bool
-
-    /// Pilot sütun genişlikleri (px → pt, `normalizeWidth`); `nil` = esnek.
-    private static let genislikler: [CGFloat?] = [16, 28, 50, 40, 22, nil, nil]
-    /// Sağa dayalı sütunlar (pilot `.r`): STOP · Ü÷R · BRÜT · NET.
-    private static let saga: Set<Int> = [2, 3, 5, 6]
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-            ForEach(Array(hucreler.enumerated()), id: \.offset) { i, h in
-                let w = i < Self.genislikler.count ? Self.genislikler[i] : nil
-                Text(verbatim: h.metin)
-                    .rdlYazi(baslik ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(SKP11Karnesi.renk(h.rol))
-                    .skTekSatir()
-                    .frame(width: w.map(normalizeWidth), alignment: Self.saga.contains(i) ? .trailing : .leading)
-                    .frame(maxWidth: w == nil ? .infinity : nil, alignment: Self.saga.contains(i) ? .trailing : .leading)
-            }
-        }
-        // Satır tek VoiceOver öğesi (P09 Z5 emsali).
-        .accessibilityElement(children: .combine)
     }
 }
 

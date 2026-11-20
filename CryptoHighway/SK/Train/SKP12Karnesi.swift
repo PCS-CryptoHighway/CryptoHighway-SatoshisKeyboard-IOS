@@ -348,10 +348,11 @@ struct SKP12Karnesi: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-            SKP12DefterSatiri(hucreler: Self.basliklar.map { SKP12KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
-            ForEach(Array(d.satirlar.enumerated()), id: \.offset) { _, s in
-                SKP12DefterSatiri(hucreler: s.hucreler, baslik: false)
-            }
+            // #446 ek (rol kuralı): defter `SKDefterIzgarasi` — pilot `.dft` sabit sütunları (16 · 44 · 54 · 44 px) yok,
+            // sütunlar doğal eninde; NET esnek ve sağa dayalı (pilot `1fr .r`), # · ⇥ solda. Kesme / küçültme yok.
+            SKDefterIzgarasi(basliklar: Self.basliklar,
+                             satirlar: d.satirlar.map { $0.hucreler.map { SKDefterIzgarasi.Hucre(metin: $0.metin, renk: Self.renk($0.rol)) } },
+                             satirRolu: .satirMetni, esnek: [3], solaDayali: [0, 1])
             if let alt = d.altSatir {
                 Text(verbatim: alt).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -430,32 +431,6 @@ struct SKP12Aynasi: View {
 
     private func satir(_ etiket: String, _ h: SKP12KarneSunum.Hucre) -> some View {
         SKKotasyonSatiri(etiket: etiket, deger: h.metin, degerRengi: SKP12Karnesi.renk(h.rol))
-    }
-}
-
-/// Defter satırı (pilot `.dft`: `16px 44px 54px 1fr 44px`, gap 7 → ritim alfabesinin 6sı, `kap_dili` K4).
-private struct SKP12DefterSatiri: View {
-    let hucreler: [SKP12KarneSunum.Hucre]
-    let baslik: Bool
-
-    private static let genislikler: [CGFloat?] = [16, 44, 54, nil, 44]
-    /// Sağa dayalı (pilot `.r`): TUTMA · NET · SONRA.
-    private static let saga: Set<Int> = [2, 3, 4]
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-            ForEach(Array(hucreler.enumerated()), id: \.offset) { i, h in
-                let w = i < Self.genislikler.count ? Self.genislikler[i] : nil
-                Text(verbatim: h.metin)
-                    .rdlYazi(baslik ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(SKP12Karnesi.renk(h.rol))
-                    .skTekSatir()
-                    .frame(width: w.map(normalizeWidth), alignment: Self.saga.contains(i) ? .trailing : .leading)
-                    .frame(maxWidth: w == nil ? .infinity : nil, alignment: Self.saga.contains(i) ? .trailing : .leading)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
