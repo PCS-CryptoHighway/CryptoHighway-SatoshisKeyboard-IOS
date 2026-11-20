@@ -92,6 +92,15 @@ final class AppCoordinator: Coordinator {
         }
         #if DEBUG
         if SKOrsProbu.kur(window) { return }   // M2 I3-a: `-sk_ors` kare kökü (SKOrsPaneli.swift)
+        // #455 — `-sk_p10_375` de P11 ölçümü gibi oturumsuz kökte: kabuk overlay'i hesapsız simde tanıtım ekranının
+        // arkasında kalıyor, ölçüm hiç başlamıyordu (fikstür, ağ/yazım/hesap yok).
+        if SKP10GenislikOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP10GenislikOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P11b — `-sk_p11_375`: 375 pt sığma ölçümü oturumsuz kökte (yalıtım; fikstür, ağ/yazım/hesap yok). Kabuktaki
         // overlay girişten sonra çizilir: hesapsız simde giriş ekranında, hesaplı simde canlı oturumla takılıyordu.
         if SKP11GenislikOlcumu.acik {
