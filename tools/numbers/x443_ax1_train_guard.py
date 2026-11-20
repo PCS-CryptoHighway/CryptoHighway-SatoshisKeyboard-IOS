@@ -35,7 +35,7 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
   R7 TUR BAŞLIĞI (P01–P18 tek bileşen `SKTurDurumu`) — sayaç + etiket TEK `Text` (`baslikMetni`), tek rol `.satirMetni`,
      iki birim `SKOkumaBirimi.bir`, `skSatirSarar`; blokta `skTekSatir` / `.etiket` rolü yok; geri sayım + rozet `fixedSize`.
   R8 BÜYÜK DEĞER ÜÇLÜSÜ (pilot `.uc`) — TEK bileşen `SKBuyukUclu` (`SK-BUYUK-UCLU`): `ViewThatFits`: üç sütun doğal
-     eninde (aralık 12) ya da üçü birden satıra iner; etiket sarar, değer doğal eninde; `minimumScaleFactor` yok (AX1
+     eninde (aralık 24 = sözcük arasının ≥ 2 katı) ya da üçü birden satıra iner; etiket sarar, değer doğal eninde; `minimumScaleFactor` yok (AX1
      «ARALIK TEP…»). #451: P03 aralık · fiyat + tur sonu, P10 sayaç + karne, P15 + P16 karne aynı bileşende (AX1 TR
      «TEMBEL İS…» kesik, EN «YOUR HITS LAZY HITS» bitişik). TARAMA: Train'de elle üçlü sütunu (etiket `skTekSatir` +
      `.buyukDeger` + `frame(maxWidth: .infinity, alignment: .leading)`) yok.
@@ -366,8 +366,8 @@ def main() -> int:
         yasa["V1"].append("SKKotasyonSatiri: SK-BUYUK-UCLU bloğu yok")
     else:
         g = yorumsuz(uc)
-        if "ViewThatFits(in: .horizontal) {" not in g or "HStack(alignment: .top, spacing: normalizeWidth(12))" not in g:
-            yasa["R8"].append("üçlü sığmazsa satırlara inmiyor (`ViewThatFits`) ya da sütun arası 12 değil")
+        if "ViewThatFits(in: .horizontal) {" not in g or "HStack(alignment: .top, spacing: normalizeWidth(24))" not in g:
+            yasa["R8"].append("üçlü sığmazsa satırlara inmiyor (`ViewThatFits`) ya da sütun arası 24 değil (AX1 EN «YOUR HITS LAZY HITS»)")
         if "Self.etiket(k.etiket).fixedSize()" not in g or "Self.etiket(k.etiket).layoutPriority(1)" not in g \
                 or not re.search(r"\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skSatirSarar\(\)", g):
             yasa["R8"].append("üçlü etiketi doğal eninde / sararak çizilmiyor")

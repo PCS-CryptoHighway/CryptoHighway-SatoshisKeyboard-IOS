@@ -192,7 +192,9 @@ struct SKBirimListesi: View {
 // SK-BUYUK-UCLU:BAS
 /// #451 (AX1 TR P16 «TEMBEL İS…» kesik · EN «YOUR HITS LAZY HITS» bitişik): pilot `.uc` büyük değer üçlüsünün TEK bileşeni
 /// (P03 aralık · fiyat, P03 tur sonu, P10 sayaç, P10 / P15 / P16 karne). x443 R8 kalıbı: üç sütun yalnız DOĞAL eninde
-/// sığarsa yan yana (etiket + değer tam, sütun arası 12 pt); sığmazsa ÜÇÜ BİRDEN «etiket … değer» satırlarına iner.
+/// sığarsa yan yana (etiket + değer tam); sığmazsa ÜÇÜ BİRDEN «etiket … değer» satırlarına iner. Sütun arası 24 pt: AX1 EN
+/// karesinde 12 pt'lik ara, aralıklı `.etiket` yazısının sözcük arasıyla aynı göründü («YOUR HITS LAZY HITS» tek söz gibi);
+/// ara sözcük arasının en az iki katı olmalı.
 /// Etiket sarar, değer doğal eninde; hiçbir yazı kesilmez, küçülmez (tek punto). Sütun / satır tek VoiceOver öğesi.
 struct SKBuyukUclu: View {
     struct Kolon {
@@ -205,7 +207,7 @@ struct SKBuyukUclu: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: normalizeWidth(12)) {
+            HStack(alignment: .top, spacing: normalizeWidth(24)) {
                 ForEach(Array(kolonlar.enumerated()), id: \.offset) { _, k in
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         Self.etiket(k.etiket).fixedSize()

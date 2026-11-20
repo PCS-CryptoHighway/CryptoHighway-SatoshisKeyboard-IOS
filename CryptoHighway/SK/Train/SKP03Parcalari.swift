@@ -468,7 +468,7 @@ struct SKP03FiyatUclusu: View {
 
     // P03-UCLU:BAS
     /// #446 (TF 2017 son tarama 8 AX1 TR «ARALIK TEP…»): üç sütun yalnız DOĞAL eninde sığarsa (etiket + değer tam,
-    /// sütun arası 12 pt — EN «RANGE HIGH PRICE» bitişik okunmasın); sığmazsa ÜÇÜ BİRDEN etiket solda / değer sağda
+    /// sütun arası 24 pt — EN «RANGE HIGH PRICE» bitişik okunmasın); sığmazsa ÜÇÜ BİRDEN etiket solda / değer sağda
     /// satırlara iner. #451: kalıp ortak `SKBuyukUclu` (P03 tur sonu · P10 · P15 · P16 ile tek bileşen).
     var body: some View {
         let dil = AppLocale.paraDili
