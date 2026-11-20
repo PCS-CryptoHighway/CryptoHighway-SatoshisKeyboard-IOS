@@ -1,3 +1,11 @@
+## 2026-11-20 · iOS #422 · P03 çağrı kartı karar anında şart + ücret satırı (Server #423 aynası) · dal `sk-422-cagri` ← origin/sk 2fbb2a609 · **push yok, iniş Server #423 ile İKİLİ**
+
+- **Ayna:** `SK_SUNUCU_WORKTREE=Server-422-ayna ayna.py --i18n` (Server origin/sk + 63839975) → EN + TR 3'er satır (`p03.sartSatiri.ust|alt` · `etiket.ucretTahmin`), `--dogrula` fark 0.
+- **Kart (`SKKalipCagri.kararAniSatirlari`):** aralık satırlarının altına, tuşların üstüne şart cümlesi + `SKKotasyonSatiri` ücret satırı (`SKUcretSatiri.etiket(oran: FEE)` · `−(SIZE × FEE)` giriş, ≈ çıkış). Oran ve boyut ders sabitlerinden; yoksa satır çizilmez. Seviye / tepe / dip / hacim satırları aynen (eksiltme yok).
+- **Nöbet** `x422_p03_cagri_guard` (K1 6 bayt · K2 sıra · K3 eksiltme · K4 oran sunucudan · K5 yön) · mutasyon **14/14** + kontrol · filo `✅ 688 NÖBET, KIRMIZI YOK` · `** TEST BUILD SUCCEEDED **`.
+- **Kare** (geçici XCUITest, commit yok; Train › LESSONS › P03 START + `-sk_549_p03_onizleme cagri`): `TF-2017-kanit/x422-p03-cagri-kare/p{402,375}-{en,tr}-{0,1}.png` · dördünde de ücret satırı («FEE · 0.1%» / «ÜCRET · %0,1») ve şart satırı VAR. 375 pt TR: şart iki satıra sarar, kesilme yok.
+- **Rol:** pilotta çağrı kartı P03 · P15 · P16 · P18; ücret satırı yalnız P03 + P15. Ürünün P15 yüzeyi (`SKKalipSikisma`) bugün iskelet: kart kurulurken aynı satırı taşımalı. M0'da P03 ekranı yok (grep 0).
+
 ## 2026-11-20 · iOS #418 iOS dilimi · ⓘ inkâr cümleleri olumlu (Server ddce6733 aynası) · dal `sk-418-ayna` ← origin/sk 2fbb2a609 · **push yok, iniş Server #418 ile İKİLİ**
 
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-418-ayna python3 tools/sk-bilgi/ayna.py --yaz` (dalsız ölçüm ağacı: Server ddce6733, origin/sk 61e8765b'yi içerir) → 26 ⓘ dosyası EN + TR + `AYNA.json`; `--dogrula` taze (38 aynalı + 1 yerli · 281 sayfa · TR 38 onaylı). Fark yalnız #418 (#332 aynası #417 ile tabanda).
