@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #415 aynası · ⓘ Terminal feed: jitter + 418/429 bekleyiş cümlesi (Server addba665) · dal `sk-ayna-415i` ← origin/sk 988e7d1e · worktree `IOS-ayna-415` · **push yok, iniş #182 + #415 Server ile ÜÇLÜ**
+
+- `SK_SUNUCU_WORKTREE=Server-415 python3 tools/sk-bilgi/ayna.py --yaz` → `terminal.icerik.json` + `terminal.icerik.tr.json` (`terminal.feed.nasil[2]`: «yaklaşık 5 saniye … aşağı yukarı iki katına … en çok 60 saniye. Binance bağlantıyı geçici olarak engellerse sunucu en az 60 saniye bekler; Binance daha uzun isterse o kadar, en çok 24 saat.» + EN eşi) + `AYNA.json` iki özet satırı. `cmp` Server ile bayt bayt aynı; `ayna.py --denetle` ✅ taze.
+- Debug ✓, pinler temiz · filo ✅ 687 (yeni nöbet yok). Kare `TF-2017-kanit/x415-ayna-ios-kare/{tr,en}-terminal-feed.png` (`-sk_bilgi terminal.feed`).
+- ⚠ Server #415 (ve tabanı #182) inmeden inerse `sk_bilgi` aynası kırmızı — üçlü iniş şart.
+
 ## 2026-11-20 · iOS #306 denetim şartları 1–3 · Classic EN + UITest + 10 sn izi · hüküm (b) yerinde · dal `sk-x253-classic-yigin` · **push yok**
 
 - **Ortam:** aynı uç (kod bbadec94), `build-for-testing` ✓ (`** TEST BUILD SUCCEEDED **`), klon `SK-egri-401` (oturumlu), uygulama plist'i `sk_kabuk = classic` (koşu öncesi okundu: zaten classic), yerel API 3000.
