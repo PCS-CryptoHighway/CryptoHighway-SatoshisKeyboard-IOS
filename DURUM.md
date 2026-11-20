@@ -1,3 +1,13 @@
+## 2026-11-20 · iOS #364 · P03 canlı kareleri (fikstür değil) · dal `sk-x364-p03-kare` ← origin/sk b8d0a839 · **push yok**
+
+- **Araç:** `CryptoHighwayUITests/P03Canli364Kare.swift` (5391d6e9; alfa «olur»): Train › DERSLER › P03 → oynatıcı; sefer yoksa START; sunucunun kırılım çağrısını bekler, kartı çeker + tuş çerçeveleri, `SK_SECIM` basar; `SK_YALNIZ_DURUM=1` basmadan çeker. Tetik: yerel `/market/klines` 15m son 20 kapanmış mum aralığına ≤ %0,15 yakınlık (scratchpad `p03izle.py`), sonra 25 dk özel kilit (alfa efa283c2; #137 başladı/bitti).
+- **1. pencere 04:08–04:32 · ölçülemedi:** yerel sunucu 04:20'de yeniden başlatıldı (iniş ajanı, parti 3); izleyici bellekte sıfırlanır.
+- **2. pencere 04:53:57–05:16:02 · ✅:** sunucu 04:53:51 ve 04:54:52'de P03 çağrısı açtı (`sk.train.tick.duration` `p03: 2`); sefer `cmwoa6g040001m6x588n4mmuh` (`POST /sk/train/dersler/P03/sefer 200` 04:35:31). Kareler `TF-2017-kanit/x364-p03-kare/`:
+  - `p03-tr-cagri.png` — çağrı kartı ETH SHORT · GİRİŞ SINIRI 0:05 · amber kenar + geri sayım çubuğu · **HEMEN GİR / BEKLE / GEÇ alt alta**; çerçeveler (402 pt): x=23 w=356 h=40, y 467 / 515 / 562 (48 pt adım) — tam genişlik, kesilme yok.
+  - `p03-tr-bekliyor-{1,2}.png` — BEKLE seçimi yazıldı: kart «SEÇİMİN BEKLE · PUANLANIYOR 0/5 MUM» (rozet AÇIK), izleme «ETH puanlanıyor ↓ BEKLE · TUR 2/5».
+  - `p03-en-durum-{1..4}.png` (05:22, ayrı kısa kilit, basmadan) — ETH TUR 1 OPEN «SELL $1,735.73 × 0.576126 · FEE $1.00» (BEKLE şartı tuttu, kapanıştan giriş) · BTC + SOL seçimsiz «NO CHOICE · NOT COUNTED», rozet WAITING, «CLOSE + VOLUME NOT MET».
+- **Pilot yan yana (`icerik/pilotlar/P03-T014-kirilim.html:26-29, 360-368`, metin kıyası):** aynı — üç tuş sütun, amber kenar, sayaç çubuğu, BEKLE saydam amber. **Fark:** pilot kartta şart satırı (`c-sart`) ve «ÜCRET · %0,1» satırı var, üründe yok; ürün kartında KIRILIM SEVİYESİ / ARALIK TEPESİ / DİBİ / ORT. HACİM var, pilotta yok. Bilinçli mi (535-a / 549) düzeltme mi → alfa hükmü. Pilot kare ölçülemedi (pilot da yalnız canlı kırılımda kart çizer).
+- **Kalan:** PATHS NOT TAKEN (ETH: kırılım mumu 05:00 kapanışı + 5 mum ≈ 06:15) TR + EN kısa kilitle. **Ölçülemedi:** çağrı kartı EN ve 375 pt (çağrı penceresi 60 sn, tek pencerede tek dil/genişlik); xctrace hang ölçümü (pencere kareye ayrıldı).
 ## 2026-11-20 · iOS #422 · P03 çağrı kartı karar anında şart + ücret satırı (Server #423 aynası) · dal `sk-422-cagri` ← origin/sk 2fbb2a609 · **push yok, iniş Server #423 ile İKİLİ**
 
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-422-ayna ayna.py --i18n` (Server origin/sk + 63839975) → EN + TR 3'er satır (`p03.sartSatiri.ust|alt` · `etiket.ucretTahmin`), `--dogrula` fark 0.
