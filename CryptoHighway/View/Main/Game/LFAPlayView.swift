@@ -231,9 +231,12 @@ struct LFAPlayView: View {
         let rol = RDLYaziRolu.rozet
         return Text(verbatim: metin)
             // #447: ray ölçeği (`rayOlcegi`) — rayın yazısı metin boyuyla `rayTavani`na kadar büyür, hap M0 kapsülü kalır.
-            .font(.rdlAile(rol.aile, normalize(rol.punto) * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
-            .tracking(rol.araliki * Self.rayOlcegi)
+            // #456: M0 `.lfab small` — alt yazı başlıktan KÜÇÜK (11 → 9 px, aralık 2 → 1,5) ve ikincil (opacity .8).
+            // Ad `eylem` 10 pt; alt yazı aynı oranla `rozet` × 9/11 (L ≈ 8,2 pt). AX1'de ray ölçeği ikisini birlikte büyütür.
+            .font(.rdlAile(rol.aile, normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
+            .tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
+            .opacity(Self.rayAltYaziOpakligi)
             // #443/#447: alt yazı kesilmez; sığmazsa sözcük arasından EN ÇOK iki satıra iner (ortalı), küçülmez.
             // Hap yüksekliği SABİT ve hesaplıdır (`rayHapBoyu`): esnek çerçeve yok (#447 ışık taşması).
             .multilineTextAlignment(.center)
@@ -253,6 +256,12 @@ struct LFAPlayView: View {
     static let rayHapAraligi: CGFloat = 8
     static let rayPlakaKenari: CGFloat = 16
     static let rayAltYaziIcBosluk: CGFloat = 8
+    /// #456 — M0 hap anatomisi: alt yazı / ad = 9 / 11 (`.lfab` 11 px, `.lfab small` 9 px), ikincil opaklık .8.
+    static let rayAltYaziOrani: CGFloat = 9.0 / 11.0
+    static let rayAltYaziOpakligi: Double = 0.8
+    /// #456 denetim: basılı hap SOLMAZ (yalnız küçülür) — `LFAPressStyle`ın 0,82 soluklaşması alt yazıyı 3,8–4,4:1'e
+    /// düşürüyordu (DOKUN / ONE basılı). Basış hissi ölçek + animasyonla kalır.
+    static let rayBasiliOpaklik: Double = 1.0
     /// Üç ray ikonunun ortak kutusu (TAP görselinin özgün 26×26 ölçüsü).
     static let rayIkonKutusu: CGFloat = 26
     /// Hapın L boyu (M0 `.lfab` kapsülü; bugünkü 56).
@@ -314,34 +323,79 @@ struct LFAPlayView: View {
     private var raySecimSirasi: CGFloat {
         switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }
     }
-    private var raySecimRengi: Color {
-        switch activeActionSlot {
-        case .left: return Color.brandAmber.opacity(0.30)
-        case .center: return Color.brandCyan.opacity(0.30)
-        case .right: return Color.brandPurple.opacity(0.32)
+    /// Yuvanın kendi seçim rengi (sol ULTI amber · orta TAP cyan · sağ ONE/OMEG mor).
+    private func raySecimRengi(_ yuva: Int) -> Color {
+        switch yuva {
+        case 0: return Color.brandAmber.opacity(0.30)
+        case 1: return Color.brandCyan.opacity(0.30)
+        default: return Color.brandPurple.opacity(0.32)
         }
     }
-    /// Rayın zemin katmanı (hapların ARKASINDA, içeriklerinin altında): üç hapın cam zemini sabit yuvalarında + TEK seçim
-    /// göstergesi. Gösterge hap boyunda bir kapsüldür ve yuvalar arasında `offset` ile KAYAR (ray `activeActionSlot`
-    /// yayıyla canlanır). Eski `matchedGeometryEffect` göstergesi her hapın kendi arka planındaydı; kayarken boyu ara
-    /// çerçeveye büyüyüp komşu hapın üstüne çizilebiliyordu (son tarama 8). Burada boy hep bir hap, yer hep bir yuva ya da
-    /// iki yuva arası; komşu hapın İÇİNE (içeriğinin üstüne) çizilmez — hapların hepsi bu katmanın önünde.
-    private var raySecimKatmani: some View {
+    /// #456 (TF 2017 son tarama 9 b6dfcdc5): #447'nin TEK kayan gösterge kapsülü rayın arka katmanındaydı. Çekirdeğe her
+    /// dokunuş ULTI penceresini açar (`LFAStore.openUltimateWindow`, 1,9 sn); pencere açılınca gösterge TAP → ULTI, 1,9 sn
+    /// sonra kapanınca ULTI → TAP kayar. Kayarken amber kapsül iki hapın arasından geçip DOKUN SALDIR'ın üstüne biniyordu
+    /// (tarama 9'un üç karesi: dokunuştan ≈ 1–2 sn sonra = pencerenin kapanış kayması). Ayrıca katman basılı hapın
+    /// `LFAPressStyle` ölçeğini almıyordu (hap küçülür, gösterge tam boy).
+    /// Şimdi her hap KENDİ zeminini çizer (cam + gösterge), zemin hapın kapsülüne KIRPILIR ve hapın etiketinin içindedir:
+    /// gösterge yine yuvadan yuvaya KAYAR (yer `(sıra − yuva) × (w + g)`, yay animasyonu), ama her hap kayan göstergeyi
+    /// yalnız kendi kapsülünde ve kendi renginde gösterir — ışık hiçbir anda komşu hapa çizilmez; basılınca zemin hapla
+    /// aynı ölçek ve aynı animasyonla küçülür.
+    private func rayHapZemini(_ yuva: Int) -> some View {
         let w = normalizeWidth(Self.rayHapGenislik)
         let h = normalizeWidth(Self.rayHapBoyu)
         let g = normalizeWidth(Self.rayHapAraligi)
-        return ZStack(alignment: .leading) {
-            ForEach(0..<3, id: \.self) { i in
-                Capsule().fill(.ultraThinMaterial)
-                    .frame(width: w, height: h)
-                    .offset(x: CGFloat(i) * (w + g))
-            }
-            Capsule().fill(raySecimRengi)
+        return ZStack {
+            Capsule().fill(.ultraThinMaterial)
+            Capsule().fill(raySecimRengi(yuva))
                 .frame(width: w, height: h)
-                .offset(x: raySecimSirasi * (w + g))
+                .offset(x: (raySecimSirasi - CGFloat(yuva)) * (w + g))
+                .animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)
         }
+        .frame(width: w, height: h)
+        .clipShape(Capsule())
         .allowsHitTesting(false)
     }
+    // LFA-RAY-ULTI-MUREKKEP:BAS
+    /// #456 denetim (denetci-3 RET, alfa kararı a): ULTI penceresi açıkken (1,9 sn) hapın zemini açık altın camdı
+    /// (amber %30 gösterge + cam + parıltı süpürmesi) ve üstündeki BEYAZ ad / alt yazı 2,2–2,8:1 kalıyordu; zemin
+    /// pikselleri koyu altından (L ≈ 0,08) kreme (L ≈ 0,47) uzandığı için tek bir mürekkep her noktada ≥ 4,5 olamıyordu.
+    /// M0'ın altın yüzey dili (`background: var(--amber); color: #412402` — altın DOLGU üstü KOYU mürekkep): ULTI açıkken
+    /// hap OPAK amber dolgu alır (renk aynı `brandAmber`, yalnız %30 cam yerine tam dolgu) ve yazı + ikon koyu mürekkebe
+    /// geçer (`inkOnGold` #020E14). Dolgu ve mürekkep AYNI koşula (`canUltimate`) bağlı ve ANİMASYONSUZ geçer: ara karede
+    /// koyu yazı koyu camın üstünde kalmaz. Açık temalarda amber koyuysa (Simple/Focus `4A4A4A`) mürekkep `rdlVurguUstu` (FFFFFF).
+    static func goreliParlaklik(hex: String) -> Double {
+        let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return 0 }
+        func lin(_ c: UInt32) -> Double { let x = Double(c) / 255; return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(v >> 16 & 0xFF) + 0.7152 * lin(v >> 8 & 0xFF) + 0.0722 * lin(v & 0xFF)
+    }
+    /// İki hex'in doğrusal karışımı (oran 0 → a, 1 → b), "RRGGBB".
+    static func karisim(_ a: String, _ b: String, _ oran: Double) -> String {
+        func kanal(_ s: String, _ k: Int) -> Double {
+            let h = s.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+            guard h.count == 6, let v = UInt32(h, radix: 16) else { return 0 }
+            return Double(v >> UInt32(16 - 8 * k) & 0xFF)
+        }
+        return (0..<3).map { String(format: "%02X", Int((kanal(a, $0) * (1 - oran) + kanal(b, $0) * oran).rounded())) }.joined()
+    }
+    /// AÇIK HAP (zincir penceresi açık: ULTI `canUltimate`, ONE/OMEG `canOmegatsu`): opak dolgu + mürekkep, ad ve alt
+    /// yazı her noktada ≥ 4,5:1. Dolgu kimlik rengidir; parlaklığı L ≥ 0,30 ise olduğu gibi kalır ve mürekkep koyu
+    /// `inkOnGold` (Pro amber F59E0B L 0,45 → 9,2:1). Koyuysa (L ≤ 0,12; Simple/Focus 4A4A4A / 3A3A3A) mürekkep tema rolü
+    /// `rdlVurguUstu`. Arada kalan renk (Pro menekşe 8B5CF6, L 0,18: beyaz 4,6 · koyu 4,2 — parıltı süpürmesiyle ikisi de
+    /// düşer) temanın metin rengine doğru açılır (M0 `--violet` #A78BFA, Pro 8B5CF6'dan açık) ta ki L ≥ 0,30 olana dek;
+    /// mürekkep koyu. Parıltı (plusLighter) zemini yalnız AÇAR → koyu mürekkebin oranı yalnız yükselir.
+    static func acikHap(_ hex: String) -> (dolgu: Color, murekkep: Color) {
+        let l = goreliParlaklik(hex: hex)
+        if l >= 0.30 { return (Color(hex: hex), Color.inkOnGold) }
+        let metin = TemaYonetici.palet.metin
+        if l <= 0.12 || goreliParlaklik(hex: metin) <= l { return (Color(hex: hex), Color.rdlVurguUstu) }
+        var oran = 0.0
+        while oran < 1, goreliParlaklik(hex: karisim(hex, metin, oran)) < 0.30 { oran += 0.05 }
+        return (Color(hex: karisim(hex, metin, min(oran, 1))), Color.inkOnGold)
+    }
+    static var ultiAcik: (dolgu: Color, murekkep: Color) { acikHap(Color.brandAmberHex) }
+    static var oneAcik: (dolgu: Color, murekkep: Color) { acikHap(Color.brandPurpleHex) }
+    // LFA-RAY-ULTI-MUREKKEP:SON
     // LFA-RAY-SECIM:SON
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
@@ -1637,8 +1691,6 @@ struct LFAPlayView: View {
         }
         // #447: rayın adları da ray ölçeğiyle (`skYaziOlcegi` → `rdlYazi` puntoyu ve aralığı çarpar); hap sabit boy.
         .environment(\.skYaziOlcegi, Self.rayOlcegi)
-        // #447 denetim: cam zemin + kayan seçim göstergesi hapların arkasında, tek katman.
-        .background(alignment: .leading) { raySecimKatmani }
         .padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))
         // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
         // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
@@ -1720,7 +1772,7 @@ struct LFAPlayView: View {
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
+                    // #456: cam zemin ve seçim göstergesi `rayHapZemini` (hapın kapsülüne kırpılı, aşağıda).
                     if isActive {
                         Capsule().stroke(Color.brandCyan.opacity(0.55), lineWidth: 0.6)
                     } else {
@@ -1728,9 +1780,11 @@ struct LFAPlayView: View {
                     }
                 }
             )
+            // #456: cam zemin + kırpılı seçim göstergesi hapın KENDİ etiketinde (basılınca hapla birlikte küçülür).
+            .background { rayHapZemini(1) }
             .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
-        .buttonStyle(LFAPressStyle())
+        .buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))
     }
 
     // MARK: - Ultimate Button (left) — combo'yu burn, P1X yield
@@ -1754,24 +1808,28 @@ struct LFAPlayView: View {
                     // (TAP görseli 26×26); glif yüksekliği farkı adları kaydırmaz.
                     .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
+                        lfaStore.canUltimate ? Self.ultiAcik.murekkep : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
                 // X60-548b — ROL KURALI: üç düğmenin adı aynı rol (`eylem`).
                 Text(AppLocale.t("etiket.ulti"))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)
+                        lfaStore.canUltimate ? Self.ultiAcik.murekkep : lfaDugmeYazisi(Color.brandAmber, active: false)
                     )
                     .rdlYazi(.eylem)
                 }
                 actionSubLabel("lfa.action.ulti.sub",
                                active: lfaStore.canUltimate,
-                               tint: lfaStore.canUltimate ? .white : Color.brandAmber)
+                               tint: lfaStore.canUltimate ? Self.ultiAcik.murekkep : Color.brandAmber)
             }
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
+                    // #456: cam zemin ve seçim göstergesi `rayHapZemini` (hapın kapsülüne kırpılı, aşağıda).
+                    // #456 denetim: ULTI açıkken OPAK amber dolgu (M0 altın yüzey) — koyu mürekkep `ultiAcikMurekkebi` bunun üstünde.
+                    if lfaStore.canUltimate {
+                        Capsule().fill(Self.ultiAcik.dolgu)
+                    }
                     if activeActionSlot == .left {
                         Capsule().stroke(Color.brandAmber.opacity(0.50), lineWidth: 0.6)
 
@@ -1792,9 +1850,13 @@ struct LFAPlayView: View {
                     }
                 }
             )
+            // #456: cam zemin + kırpılı seçim göstergesi hapın KENDİ etiketinde (basılınca hapla birlikte küçülür).
+            // #456 denetim: dolgu + mürekkep `canUltimate` ile ANİMASYONSUZ (ara karede koyu yazı koyu camda kalmaz).
+            .animation(nil, value: lfaStore.canUltimate)
+            .background { rayHapZemini(0) }
             .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
-        .buttonStyle(LFAPressStyle())
+        .buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))
         .disabled(!lfaStore.canUltimate)
         .overlay(alignment: .top) {
             chainHintLabel(text: AppLocale.t("lfa.hint.ultiNow"), color: Color.brandAmber, visible: showUltimateHint)
@@ -1835,13 +1897,13 @@ struct LFAPlayView: View {
                     // (TAP görseli 26×26); glif yüksekliği farkı adları kaydırmaz.
                     .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? Color.rdlMetin : Color.brandPurple.opacity(0.45)
+                        lfaStore.canOmegatsu ? Self.oneAcik.murekkep : Color.brandPurple.opacity(0.45)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canOmegatsu)
                 // X60-548b — ROL KURALI: üç düğmenin adı aynı rol (`eylem`).
                 Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandPurple, active: false)
+                        lfaStore.canOmegatsu ? Self.oneAcik.murekkep : lfaDugmeYazisi(Color.brandPurple, active: false)
                     )
                     .rdlYazi(.eylem)
                     .contentTransition(.identity)
@@ -1865,13 +1927,18 @@ struct LFAPlayView: View {
                         ? LFACost.omegatsuPhaseSecondsText
                         : LFACost.onegetsuP1XShort,
                     active: fazGercegi,
-                    tint: fazGercegi ? .white : Color.brandPurple
+                    // #456 denetim: OMEG penceresi açıkken (opak dolgu) koyu mürekkep; boss fazında (dolgu yok, koyu cam) beyaz.
+                    tint: lfaStore.canOmegatsu ? Self.oneAcik.murekkep : (fazGercegi ? Color.rdlMetin : Color.brandPurple)
                 )
             }
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
+                    // #456: cam zemin ve seçim göstergesi `rayHapZemini` (hapın kapsülüne kırpılı, aşağıda).
+                    // #456 denetim: OMEG açıkken OPAK dolgu (`oneAcik`) — mürekkep bunun üstünde ≥ 4,5:1.
+                    if lfaStore.canOmegatsu {
+                        Capsule().fill(Self.oneAcik.dolgu)
+                    }
                     if activeActionSlot == .right {
                         Capsule().stroke(Color.brandPurple.opacity(0.55), lineWidth: 0.6)
 
@@ -1892,9 +1959,12 @@ struct LFAPlayView: View {
                     }
                 }
             )
+            // #456: cam zemin + kırpılı seçim göstergesi hapın KENDİ etiketinde (basılınca hapla birlikte küçülür).
+            .animation(nil, value: lfaStore.canOmegatsu)
+            .background { rayHapZemini(2) }
             .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
-        .buttonStyle(LFAPressStyle())
+        .buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))
         .disabled(lfaStore.isOmegatsuActive)
         .overlay(alignment: .top) {
             chainHintLabel(text: AppLocale.t("lfa.hint.omegNow"), color: Color.brandPurple, visible: showOmegatsuHint)

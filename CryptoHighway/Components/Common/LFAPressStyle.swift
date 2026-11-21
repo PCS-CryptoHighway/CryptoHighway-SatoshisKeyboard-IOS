@@ -30,10 +30,13 @@
 import SwiftUI
 
 struct LFAPressStyle: ButtonStyle {
+    /// Basılıyken etiket opaklığı (varsayılan 0,82). #456: LFA rayı 1 verir (alt yazı kontrastı basılıyken de ≥ 4,5:1).
+    var basiliOpaklik: Double = 0.82
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1.0)
-            .opacity(configuration.isPressed ? 0.82 : 1.0)
+            .opacity(configuration.isPressed ? basiliOpaklik : 1.0)
             .animation(
                 configuration.isPressed
                     ? RDLMotion.tapIn
