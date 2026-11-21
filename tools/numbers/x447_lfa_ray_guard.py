@@ -32,11 +32,12 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
   A1 ALT YAZI — kesilmez, küçülmez: `minimumScaleFactor` yok, `.lineLimit(2)`, ortalı, dikey `fixedSize`.
   A2 ALT YAZI ROLÜ (#456, M0 `.lfab` 11 px / `.lfab small` 9 px, opacity .8) — alt yazı puntosu ve aralığı
      `rozet × rayAltYaziOrani (9/11)`, `rayAltYaziOpakligi` 0.8; ad `eylem` ile aynı tasarım puntosundan küçük kalır.
-  U1 ULTI AÇIK MÜREKKEBİ (#456 denetim, denetci-3 RET: ULTI açıkken beyaz yazı açık altın camda 2,2–2,8:1) — ULTI
-     hapında `if lfaStore.canUltimate { Capsule().fill(Color.brandAmber) }` (M0 altın yüzey: opak amber), ikon + ad +
-     alt yazı `canUltimate ? Self.ultiAcikMurekkebi`; `ultiAcikMurekkebi` = amber göreli parlaklığı > 0,18 ise `inkOnGold`,
-     değilse beyaz; dolgu + mürekkep `.animation(nil, value: lfaStore.canUltimate)` ile ANİMASYONSUZ; ULTI hapında
-     `Color.rdlMetin` / `.white` yazı rengi YOK.
+  U1 AÇIK HAP MÜREKKEBİ (#456 denetim, denetci-3 RET: ULTI açıkken beyaz yazı açık altın camda 2,2–2,8:1; ONE/OMEG
+     açıkken 2,5–3,4) — zincir penceresi açıkken hap OPAK dolgu (`Self.ultiAcik.dolgu` / `Self.oneAcik.dolgu`) alır,
+     ikon + ad + alt yazı `Self.<hap>Acik.murekkep`; `acikHap`: dolgu L ≥ 0,30 → `inkOnGold`, L ≤ 0,12 → `rdlVurguUstu`,
+     arada temanın metin rengine doğru L ≥ 0,30'a açılır; geçiş `.animation(nil, value: …)` ile ANİMASYONSUZ.
+  B1 BASILI HAP SOLMAZ — üç hap `LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik)`, `rayBasiliOpaklik` 1.0
+     (0,82 soluklaşma alt yazıyı 3,8–4,4:1'e düşürüyordu); `LFAPressStyle` opaklığı parametreden.
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x447_lfa_ray_guard.py · Mutasyon: `x447_lfa_ray_mutasyon.py`.
@@ -63,7 +64,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "B1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -142,7 +143,7 @@ def main() -> int:
 
     # P1
     for ad, n in (("normalButton", 1), ("ultimateButton", 0), ("rightButton", 2)):
-        hb = blok(ray, f"private var {ad}: some View", ".buttonStyle(LFAPressStyle())")
+        hb = blok(ray, f"private var {ad}: some View", ".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))")
         etiket = hb[hb.find("} label: {"):] if hb and "} label: {" in hb else ""
         if f".background {{ rayHapZemini({n}) }}" not in etiket:
             yasa["P1"].append(f"`{ad}`: zemin/gösterge Button etiketinde değil — basılınca hap küçülür, gösterge küçülmez")
@@ -203,24 +204,43 @@ def main() -> int:
         yasa["A2"].append("`rayAltYaziOpakligi` M0 opaklığı (0.8) değil")
 
     # U1
-    ub = blok(ray, "private var ultimateButton: some View", ".buttonStyle(LFAPressStyle())") or ""
+    ub = blok(ray, "private var ultimateButton: some View", ".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))") or ""
+    rb2 = blok(ray, "private var rightButton: some View", ".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))") or ""
     um = yorumsuz(blok(ham, "// LFA-RAY-ULTI-MUREKKEP:BAS", "// LFA-RAY-ULTI-MUREKKEP:SON") or "")
-    if not ub or not um:
-        yasa["V1"].append("ultimateButton / LFA-RAY-ULTI-MUREKKEP bulunamadı")
+    if not ub or not rb2 or not um:
+        yasa["V1"].append("ultimateButton / rightButton / LFA-RAY-ULTI-MUREKKEP bulunamadı")
     else:
-        if not re.search(r"if lfaStore\.canUltimate \{\s*Capsule\(\)\.fill\(Color\.brandAmber\)\s*\}", ub):
-            yasa["U1"].append("ULTI açıkken opak amber dolgu yok (koyu yazı açık altın camda / beyaz yazı açık camda < 4,5:1)")
-        n_m = ub.count("lfaStore.canUltimate ? Self.ultiAcikMurekkebi")
-        if n_m != 3:
-            yasa["U1"].append(f"ULTI açıkken ikon + ad + alt yazı koyu mürekkep almıyor ({n_m}/3 `Self.ultiAcikMurekkebi`)")
-        if "Color.rdlMetin" in ub or "? .white" in ub:
-            yasa["U1"].append("ULTI hapında beyaz / `rdlMetin` yazı rengi kaldı")
-        if ".animation(nil, value: lfaStore.canUltimate)" not in ub:
-            yasa["U1"].append("dolgu + mürekkep geçişi animasyonlu (ara karede koyu yazı koyu camda)")
-        if not re.search(r"goreliParlaklik\(hex: Color\.brandAmberHex\) > 0\.18 \? Color\.inkOnGold : Color\.white", um):
-            yasa["U1"].append("`ultiAcikMurekkebi`: açık amberde `inkOnGold`, koyu amberde beyaz değil")
+        for ad, hb, kos, ac in (("ULTI", ub, "lfaStore.canUltimate", "ultiAcik"), ("ONE/OMEG", rb2, "lfaStore.canOmegatsu", "oneAcik")):
+            if not re.search(r"if " + re.escape(kos) + r" \{\s*Capsule\(\)\.fill\(Self\." + ac + r"\.dolgu\)\s*\}", hb):
+                yasa["U1"].append(f"{ad} açıkken opak dolgu yok (yazı açık camda < 4,5:1)")
+            n_m = hb.count(f"{kos} ? Self.{ac}.murekkep")
+            if n_m != 3:
+                yasa["U1"].append(f"{ad} açıkken ikon + ad + alt yazı açık hap mürekkebini almıyor ({n_m}/3)")
+            if f".animation(nil, value: {kos})" not in hb:
+                yasa["U1"].append(f"{ad} dolgu + mürekkep geçişi animasyonlu (ara karede koyu yazı koyu camda)")
+        if "Color.rdlMetin" in ub or "? .white" in ub or "? .white" in rb2:
+            yasa["U1"].append("açık hapta beyaz / `rdlMetin` yazı rengi kaldı")
+        if "if l >= 0.30 { return (Color(hex: hex), Color.inkOnGold) }" not in um:
+            yasa["U1"].append("`acikHap`: açık dolguda (L ≥ 0,30) koyu `inkOnGold` değil")
+        if "if l <= 0.12 || goreliParlaklik(hex: metin) <= l { return (Color(hex: hex), Color.rdlVurguUstu) }" not in um:
+            yasa["U1"].append("`acikHap`: koyu dolguda (L ≤ 0,12) `rdlVurguUstu` değil")
+        if "while oran < 1, goreliParlaklik(hex: karisim(hex, metin, oran)) < 0.30 { oran += 0.05 }" not in um:
+            yasa["U1"].append("`acikHap`: ara parlaklıktaki dolgu L ≥ 0,30'a açılmıyor (menekşe 4,2–4,6:1 kalır)")
         if "0.2126 * lin(v >> 16 & 0xFF) + 0.7152 * lin(v >> 8 & 0xFF) + 0.0722 * lin(v & 0xFF)" not in um:
             yasa["U1"].append("`goreliParlaklik` WCAG göreli parlaklığı değil")
+        if "static var ultiAcik: (dolgu: Color, murekkep: Color) { acikHap(Color.brandAmberHex) }" not in um \
+                or "static var oneAcik: (dolgu: Color, murekkep: Color) { acikHap(Color.brandPurpleHex) }" not in um:
+            yasa["U1"].append("açık hap tarifleri kimlik renginden (amber / menekşe) türemiyor")
+    # B1
+    if ray.count(".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))") != 3:
+        yasa["B1"].append("üç hap basılı opaklığı `rayBasiliOpaklik` ile vermiyor")
+    if not re.search(r"static let rayBasiliOpaklik: Double = 1\.0\b", t):
+        yasa["B1"].append("basılı hap soluyor (`rayBasiliOpaklik` 1.0 değil) — alt yazı basılıyken < 4,5:1")
+    try:
+        if ".opacity(configuration.isPressed ? basiliOpaklik : 1.0)" not in ps:
+            yasa["B1"].append("`LFAPressStyle` basılı opaklığı parametreden almıyor")
+    except NameError:
+        yasa["V1"].append("LFAPressStyle okunamadı")
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -229,7 +249,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 ULTI açık: opak amber + koyu mürekkep")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 açık hap: opak dolgu + mürekkep · B1 basılı hap solmaz")
     return 0
 
 

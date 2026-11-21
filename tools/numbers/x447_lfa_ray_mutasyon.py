@@ -46,8 +46,8 @@ MUT = [
     ("M26 gösterge rengi hep seçili yuvanın (ULTI amberi DOKUN'da)", "Capsule().fill(raySecimRengi(yuva))", "Capsule().fill(raySecimRengi(Int(raySecimSirasi)))", "I1"),
     ("M27 zemin etiketin dışında (basılınca küçülmez)", [
         ("            .background { rayHapZemini(1) }\n            .shadow(color: isActive", "            .shadow(color: isActive"),
-        ("        .buttonStyle(LFAPressStyle())\n    }\n\n    // MARK: - Ultimate Button",
-         "        .buttonStyle(LFAPressStyle())\n        .background { rayHapZemini(1) }\n    }\n\n    // MARK: - Ultimate Button")], None, "P1"),
+        ("        .buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))\n    }\n\n    // MARK: - Ultimate Button",
+         "        .buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))\n        .background { rayHapZemini(1) }\n    }\n\n    // MARK: - Ultimate Button")], None, "P1"),
     ("M28 LFAPressStyle ölçeği yok", ".scaleEffect(configuration.isPressed ? 0.92 : 1.0)", ".scaleEffect(1.0)", "P1", PRESS),
     ("M29 göstergenin kendi yayı yok (canUltimate 0,25 sn ezer)", "                .animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)\n        }",
      "        }", "K1"),
@@ -56,14 +56,22 @@ MUT = [
     ("M32 alt yazı ikincil değil", "            .opacity(Self.rayAltYaziOpakligi)\n", "", "A2"),
     ("M33 oran 1 (M0 değil)", "static let rayAltYaziOrani: CGFloat = 9.0 / 11.0", "static let rayAltYaziOrani: CGFloat = 1.0", "A2"),
     ("M34 opaklık 1", "static let rayAltYaziOpakligi: Double = 0.8", "static let rayAltYaziOpakligi: Double = 1.0", "A2"),
-    # #456 denetim (denetci-3 RET) — ULTI açıkken kontrast
-    ("M35 ULTI açık dolgu yok", "                    if lfaStore.canUltimate {\n                        Capsule().fill(Color.brandAmber)\n                    }\n", "", "U1"),
-    ("M36 ULTI açık ad yine beyaz", "lfaStore.canUltimate ? Self.ultiAcikMurekkebi : lfaDugmeYazisi(Color.brandAmber, active: false)",
+    # #456 denetim (denetci-3 RET) — açık hap kontrastı + basılı hap
+    ("M35 ULTI açık dolgu yok", "                    if lfaStore.canUltimate {\n                        Capsule().fill(Self.ultiAcik.dolgu)\n                    }\n", "", "U1"),
+    ("M36 ULTI açık ad yine beyaz", "lfaStore.canUltimate ? Self.ultiAcik.murekkep : lfaDugmeYazisi(Color.brandAmber, active: false)",
      "lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)", "U1"),
-    ("M37 ULTI açık alt yazı beyaz", "tint: lfaStore.canUltimate ? Self.ultiAcikMurekkebi : Color.brandAmber)", "tint: lfaStore.canUltimate ? .white : Color.brandAmber)", "U1"),
-    ("M38 geçiş animasyonlu", "            .animation(nil, value: lfaStore.canUltimate)\n", "", "U1"),
-    ("M39 mürekkep eşiği ters", "> 0.18 ? Color.inkOnGold : Color.white", "> 0.18 ? Color.white : Color.inkOnGold", "U1"),
-    ("M40 dolgu yarı saydam cam", "Capsule().fill(Color.brandAmber)\n                    }", "Capsule().fill(Color.brandAmber.opacity(0.3))\n                    }", "U1"),
+    ("M37 ULTI açık alt yazı beyaz", "tint: lfaStore.canUltimate ? Self.ultiAcik.murekkep : Color.brandAmber)", "tint: lfaStore.canUltimate ? .white : Color.brandAmber)", "U1"),
+    ("M38 ULTI geçiş animasyonlu", "            .animation(nil, value: lfaStore.canUltimate)\n", "", "U1"),
+    ("M39 açık dolguda beyaz mürekkep", "if l >= 0.30 { return (Color(hex: hex), Color.inkOnGold) }", "if l >= 0.30 { return (Color(hex: hex), Color.rdlVurguUstu) }", "U1"),
+    ("M40 menekşe açılmaz (4,2–4,6:1)", "while oran < 1, goreliParlaklik(hex: karisim(hex, metin, oran)) < 0.30 { oran += 0.05 }", "", "U1"),
+    ("M41 OMEG açık dolgu yok", "                    if lfaStore.canOmegatsu {\n                        Capsule().fill(Self.oneAcik.dolgu)\n                    }\n", "", "U1"),
+    ("M42 OMEG adı beyaz", "lfaStore.canOmegatsu ? Self.oneAcik.murekkep : lfaDugmeYazisi(Color.brandPurple, active: false)",
+     "lfaStore.canOmegatsu ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandPurple, active: false)", "U1"),
+    ("M43 OMEG geçiş animasyonlu", "            .animation(nil, value: lfaStore.canOmegatsu)\n", "", "U1"),
+    ("M44 basılı hap yine solar", "static let rayBasiliOpaklik: Double = 1.0", "static let rayBasiliOpaklik: Double = 0.82", "B1"),
+    ("M45 bir hap varsayılan basış", ".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))\n        .disabled(!lfaStore.canUltimate)",
+     ".buttonStyle(LFAPressStyle())\n        .disabled(!lfaStore.canUltimate)", "B1"),
+    ("M46 LFAPressStyle parametreyi yok sayar", ".opacity(configuration.isPressed ? basiliOpaklik : 1.0)", ".opacity(configuration.isPressed ? 0.82 : 1.0)", "B1", PRESS),
 ]
 
 
