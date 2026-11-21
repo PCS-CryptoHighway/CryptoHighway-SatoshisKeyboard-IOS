@@ -211,7 +211,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("lfa.equip.failed"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] _ in
@@ -272,7 +272,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("lfa.unequip.failed"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] _ in
@@ -649,7 +649,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("lfa.equip.failed"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] _ in
@@ -703,7 +703,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("lfa.unequip.failed"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] _ in

@@ -83,7 +83,7 @@ final class ShowcaseViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Showcase Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
+                        userInfo: ["title": AppLocale.t("showcase.save.failTitle"), "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": RenkHex.hataMercan]
                     )
                 }
             } receiveValue: { [weak self] response in

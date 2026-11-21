@@ -507,7 +507,7 @@ final class RefinementViewModel: ObservableObject {
                         name: .showInAppToast,
                         object: nil,
                         userInfo: [
-                            "title": "Quantum Reforge Unavailable",
+                            "title": AppLocale.t("errors.refinement.unavailableTitle"),
                             "message": mapped,
                             "icon": "exclamationmark.triangle.fill",
                             "color": RenkHex.hataMercan,
