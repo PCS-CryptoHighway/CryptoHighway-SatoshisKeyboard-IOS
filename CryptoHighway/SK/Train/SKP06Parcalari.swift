@@ -154,7 +154,7 @@ struct SKIkiPlanTablosu: View {
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                 ForEach(Array(basliklar.enumerated()), id: \.offset) { _, b in
-                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skTekSatir()
+                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skSatirSarar(dogalEn: true)
                 }
             }
             if let secim {

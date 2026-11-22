@@ -132,10 +132,10 @@ struct SKUcanGold: View {
             let hedef = depo.sayacCercevesi
             Text(verbatim: "+\(n) " + AppLocale.t("sk.birim.gold", value: "gold"))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(Color.rdlVurguUstu)
                 .rdlTusIcBoslugu(.rozet, 8)
-                .frame(height: RDLOlcu.rozetYuksekligi)
+                .frame(minHeight: RDLOlcu.rozetYuksekligi)
                 .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(2)))
                 .scaleEffect(vardi ? 0.6 : 1)
                 .position(x: vardi ? hedef.midX : kalkis.midX, y: vardi ? hedef.midY : kalkis.midY)

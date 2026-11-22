@@ -47,7 +47,16 @@ P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
 P07K = U / "SK/Train/SKP07Karnesi.swift"
 P09K = U / "SK/Train/SKP09Karnesi.swift"
-KORUNAN = [ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+TKOK = U / "SK/Terminal/SKTerminalKoku.swift"
+FGRAF = U / "SK/Terminal/SKFiyatGrafigi.swift"
+AKISP = U / "SK/Terminal/SKAkisPaneli.swift"
+UYG = U / "SK/Uyanis/SKUyanisGold.swift"
+USTB = U / "SK/Kabuk/SKUstBar.swift"
+ARK = U / "SK/Ekranlar/Arcade/SKArcadeKoku.swift"
+P09P = U / "SK/Train/SKP09Parcalari.swift"
+COINA = U / "Components/CryptoMarket/CoinAction.swift"
+STRK = U / "SK/Ekranlar/SKStreakKoku.swift"
+KORUNAN = [TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -177,7 +186,7 @@ MUT = [
      "        HStack { }\n        SKEskiSatir(", "D1"),
     ("M95 funding tutarı küçülür", DEFTER, "                    .foregroundStyle(SKTrainPara.renk(tutar))\n                    .skSatirSarar(dogalEn: !sarar)",
      "                    .foregroundStyle(SKTrainPara.renk(tutar))\n                    .skSatirSarar(dogalEn: !sarar).minimumScaleFactor(0.76)", "D1"),
-    ("M96 durum cümlesi Train'de sarmaz", IKI, "        if sarar || trainSarar {", "        if sarar {", "D2"),
+    ("M96 durum cümlesi Train'de sarmaz", IKI, "        if sarar || trainSarar || yiginSarar {", "        if sarar || yiginSarar {", "D2"),
     ("M97 P11 ölçümü dikey sabitsiz", P11O, "                    .frame(width: w)\n                    .fixedSize(horizontal: false, vertical: true)\n",
      "                    .frame(width: w)\n", "D2"),
     ("M98 P11 ölçümü Train ortamsız", P11O, "                    .environment(\\.skKotasyonEtiketiSarar, true)\n", "", "D2"),
@@ -233,6 +242,28 @@ MUT = [
      "            .skTekSatir()\n            .foregroundStyle(Color.rdlVeri)", "R13"),
     ("M130 rozet çağrısı dıştan ölçeklenir", MANIP, "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu)",
      "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu).minimumScaleFactor(0.7)", "R13"),
+    # #469 — rozet puntosu küçülmez (R14) · Terminal satırı kesilmez (R15)
+    ("M131 Uyanış gold rozeti yeniden küçülür", UYG, "                .rdlYazi(.rozet)\n                .skSatirSarar(dogalEn: true)",
+     "                .rdlYazi(.rozet)\n                .skTekSatir()", "R14"),
+    ("M132 Uyanış gold rozeti yeniden sabit 18", UYG, ".frame(minHeight: RDLOlcu.rozetYuksekligi)", ".frame(height: RDLOlcu.rozetYuksekligi)", "R14"),
+    ("M133 üst bar REHBER rozeti küçülür", USTB, "        Text(AppLocale.t(\"sk.bar.guide\", value: \"GUIDE\"))\n            .rdlYazi(.rozet)\n            .skSatirSarar(dogalEn: true)",
+     "        Text(AppLocale.t(\"sk.bar.guide\", value: \"GUIDE\"))\n            .rdlYazi(.rozet)\n            .skTekSatir()", "R14"),
+    ("M134 Arcade filtresi sabit boy", ARK, ".frame(minHeight: RDLOlcu.rozetYuksekligi + normalize(6))", ".frame(height: RDLOlcu.rozetYuksekligi + normalize(6))", "R14"),
+    ("M135 P09 rozeti sözleşmesiz (düz Text)", P09P, "            .foregroundStyle(Self.renk(okuma))\n            .skSatirSarar(dogalEn: true)",
+     "            .foregroundStyle(Self.renk(okuma))", "R14"),
+    ("M136 Classic SIMULATED mührü lineLimit", COINA, "                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez",
+     "                    .lineLimit(1)", "R14"),
+    ("M137 sözleşme zincirin başına (rozetten önce) skTekSatir", STRK, "                    Text(verbatim: SKIlerlemeMetin.t(\"ilerleme.adimlar.dene\"))\n",
+     "                    Text(verbatim: SKIlerlemeMetin.t(\"ilerleme.adimlar.dene\"))\n                        .skTekSatir()\n", "R14"),
+    ("M138 Terminal durum cümlesi sarmaz", IKI, "        if sarar || trainSarar || yiginSarar {", "        if sarar || trainSarar {", "R15"),
+    ("M139 Terminal kökü sarma ortamı kurmaz", TKOK, "                .environment(\\.skDurumSarar, true)\n", "", "R15"),
+    ("M140 fiyat satırı yığın dalı yok", TKOK, "                            fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: true)",
+     "                            fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: false)", "R15"),
+    ("M141 grafik üstü satır yeniden tek satır", FGRAF, "SKYuzeyDurumu(metin: satir, sarar: true)", "SKYuzeyDurumu(metin: satir)", "R15"),
+    ("M142 grafik üstü zemin yeniden Capsule", FGRAF, "in: SKSarilanKapsul(kose: normalize(12)))", "in: Capsule())", "R15"),
+    ("M143 akış satırı sabit sütun eni", AKISP, "                .frame(minWidth: normalize(40), alignment: .leading)", "                .frame(width: normalize(40), alignment: .leading)", "R14"),
+    ("M144 akış satırı yeniden skTekSatir", AKISP, "                .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)\n                .skSatirSarar(dogalEn: !sarar)",
+     "                .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)\n                .skTekSatir()", "R15"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
@@ -274,7 +305,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 AX1 TRAIN MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 

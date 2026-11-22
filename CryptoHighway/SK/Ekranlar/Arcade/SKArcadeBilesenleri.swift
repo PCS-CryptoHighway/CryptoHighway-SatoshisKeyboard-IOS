@@ -81,7 +81,7 @@ struct SKSonucSeridi: View {
                 ForEach(Array(sonuclar.enumerated()), id: \.offset) { _, r in
                     Text(verbatim: r == "up" ? "▲" : (r == "down" ? "▼" : "■"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(SKArcadeYon.renk(r == "flat" || r == "void" ? nil : r))
                 }
             }
@@ -93,7 +93,7 @@ struct SKSonucSeridi: View {
                                         .replacingOccurrences(of: "x%@", with: "%@"),
                                       SKArcadeYon.ad(seri.side), SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)))
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .foregroundStyle(SKArcadeYon.renk(seri.side))
             }
         }
@@ -148,7 +148,7 @@ struct SKMiktarCipleri: View {
                 } label: {
                     Text(verbatim: SKStrikeBicim.dolar(m, dil: AppLocale.paraDili))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .monospacedDigit()
                         .foregroundStyle(s ? Color.rdlVurguUstu : Color.rdlVurgu)
                         .rdlTusIcBoslugu(.rozet, 8)

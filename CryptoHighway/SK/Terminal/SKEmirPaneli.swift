@@ -73,7 +73,7 @@ struct SKEmirPaneli: View {
                 .rdlYazi(.rozet)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
             SKBilgiDugmesi(kimlik: "terminal.leverage")
         }
     }
@@ -353,7 +353,7 @@ struct SKYuzdeCipi: View {
             Text(verbatim: etiket)
                 .rdlYazi(.rozet)
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .rdlTusIcBoslugu(.rozet, sikisik ? 8 : 4)
                 .frame(maxWidth: sikisik ? nil : .infinity, minHeight: 44)
                 .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))

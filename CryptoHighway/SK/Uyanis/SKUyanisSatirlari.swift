@@ -169,10 +169,10 @@ struct SKUyanisAISatiri: View {
                 HStack(alignment: .firstTextBaseline, spacing: normalize(12)) {
                     Text(verbatim: "SK·AI")
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlVeri.opacity(0.6))
                         .rdlTusIcBoslugu(.rozet, 6)
-                        .frame(height: RDLOlcu.rozetYuksekligi)
+                        .frame(minHeight: RDLOlcu.rozetYuksekligi)
                         .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
                     HStack(alignment: .firstTextBaseline, spacing: normalize(2)) {
                         Text(verbatim: String(metin.prefix(n)))

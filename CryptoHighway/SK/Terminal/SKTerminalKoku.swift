@@ -84,6 +84,8 @@ struct SKTerminalKoku: View {
                 }
                 .padding(.horizontal, normalize(16))
                 .padding(.bottom, normalize(16))
+                // #469 rol kuralı: Terminal'in her durum cümlesi (`SKYuzeyDurumu`) AX1'de «…» yerine sözcük arasından sarar.
+                .environment(\.skDurumSarar, true)
             }
             .scrollDismissesKeyboard(.interactively)
             // TEMİNAT · KÂR AL · ZARAR DURDUR · TRAILING: "Tamam" + dışarı dokunuş (grafik jesti yutsa da).
@@ -178,46 +180,67 @@ struct SKGrafikBasligi: View {
                         }
                     }
                 }
-                HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
-                    // X135: LAST TRADE'de büyük değer son işlemin fiyatıdır (soluk); yaşı yanındaki satırda.
-                    let sonIslemFiyati = durum == .sonIslem && tik != nil
-                    SKYuzeyDegeri(metin: durum == .canli || sonIslemFiyati ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—",
-                                  renk: sonIslemFiyati ? .rdlSoluk : .rdlVeri)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                    switch durum {
-                    case .cevrimdisi:
-                        if let tik, let yasMs {
-                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulen",
-                                                             SKSanalDolar.fiyat(tik.price, dil: AppLocale.paraDili), yasMs / 1000))
-                            SKIzKodu("FK6JTC1W")
-                        } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
-                            // KARAR 97: WS tiki yoksa grafiğin son gerçek noktası + yaşı.
-                            SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n))
-                            SKIzKodu("FK6JTC1W")
-                        } else {
-                            // Son görülen yok: iz kodu tek başına kalmaz, cümlesiyle durur.
-                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"))
-                            SKIzKodu("FK6JTC1W")
+                // #469 (denetci-3 AX1 TR: «son görülen … ·… FK6JTC1W» «…» ile kesik): fiyat satırı kesilmez, küçülmez.
+                // Sığarsa büyük değer + durum cümlesi + iz kodu tek satır (L'de bugünkü görünüm); sığmazsa büyük değer
+                // üstte, durum cümlesi altında SARAR (sözcük arasından), iz kodu cümlenin yanında.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
+                        fiyatDegeri(durum, tik: tik)
+                        fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: false)
+                    }
+                    VStack(alignment: .leading, spacing: normalize(4)) {
+                        fiyatDegeri(durum, tik: tik)
+                        HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
+                            fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: true)
                         }
-                    case .sonIslem:
-                        // X135: bağlı, akış canlı, bu sembolde son işlem > 5 s — OFFLINE
-                        // değil (iz kodu FK6JTC1W OFFLINE'ın izi, burada yok). Son işlem + yaşı.
-                        if tik != nil, let yasMs {
-                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000))
-                        } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
-                            SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n))
-                        }
-                    case .baglaniyor:
-                        SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.baglaniyor", value: "Connecting to live prices · up to 8 s"))
-                    case .canli:
-                        EmptyView()
                     }
                 }
             }
             .padding(RDLOlcu.yogunKartIcBosluk)
             .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
             .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        }
+    }
+
+    @ViewBuilder
+    private func fiyatDegeri(_ durum: SKBeslemeDurumu, tik: TickerData?) -> some View {
+        let sonIslemFiyati = durum == .sonIslem && tik != nil
+        SKYuzeyDegeri(metin: durum == .canli || sonIslemFiyati ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—",
+                      renk: sonIslemFiyati ? .rdlSoluk : .rdlVeri)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+    }
+
+    /// Fiyatın yanındaki durum cümlesi + iz kodu. `sarar`: yığın dalında cümle sözcük arasından sarar (#469).
+    @ViewBuilder
+    private func fiyatDurumu(_ durum: SKBeslemeDurumu, tik: TickerData?, yasMs: Int?, sarar: Bool) -> some View {
+        switch durum {
+        case .cevrimdisi:
+            if let tik, let yasMs {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulen",
+                                                 SKSanalDolar.fiyat(tik.price, dil: AppLocale.paraDili), yasMs / 1000), sarar: sarar)
+                SKIzKodu("FK6JTC1W")
+            } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
+                // KARAR 97: WS tiki yoksa grafiğin son gerçek noktası + yaşı.
+                SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n), sarar: sarar)
+                SKIzKodu("FK6JTC1W")
+            } else {
+                // Son görülen yok: iz kodu tek başına kalmaz, cümlesiyle durur.
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"), sarar: sarar)
+                SKIzKodu("FK6JTC1W")
+            }
+        case .sonIslem:
+            // X135: bağlı, akış canlı, bu sembolde son işlem > 5 s — OFFLINE
+            // değil (iz kodu FK6JTC1W OFFLINE'ın izi, burada yok). Son işlem + yaşı.
+            if tik != nil, let yasMs {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000), sarar: sarar)
+            } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
+                SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n), sarar: sarar)
+            }
+        case .baglaniyor:
+            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.baglaniyor", value: "Connecting to live prices · up to 8 s"), sarar: sarar)
+        case .canli:
+            EmptyView()
         }
     }
 }

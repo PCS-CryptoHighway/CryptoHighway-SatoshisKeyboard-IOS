@@ -136,7 +136,7 @@ private struct SKArcadeTurKarti: View {
                 } label: {
                     Text(verbatim: SKStrikeBicim.dolar(m, dil: AppLocale.paraDili))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .monospacedDigit()
                         .foregroundStyle(secili ? Color.rdlVurguUstu : Color.rdlVurgu)
                         .rdlTusIcBoslugu(.rozet, 8)
@@ -466,7 +466,7 @@ struct SKArcadeAlev: View {
                     .foregroundStyle(Color.rdlVurgu)
                     .accessibilityHidden(true)
                 Text(verbatim: String(format: SKUyanisMetin.t("uyanis.arcade.gun"), "\(gun)"))
-                    .rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlVurgu)
+                    .rdlYazi(.rozet).skSatirSarar(dogalEn: true).foregroundStyle(Color.rdlVurgu)
                     .shadow(color: Color.rdlVurgu.opacity(0.6), radius: normalize(4))
             }
             .position(merkez)

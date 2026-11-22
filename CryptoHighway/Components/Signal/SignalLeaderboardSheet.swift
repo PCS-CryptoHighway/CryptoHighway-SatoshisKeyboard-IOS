@@ -89,6 +89,9 @@ struct SignalLeaderboardSheet: View {
                 } label: {
                     Text(tab.baslik)
                         .rdlYazi(.rozet)
+                        // #469: sekme adı küçülmez; iki sekme eşit en kalır, sığmazsa sözcük arasından alt satır.
+                        .multilineTextAlignment(.center)
+                        .skSatirSarar()
                         .foregroundStyle(selectedTab == tab ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
@@ -97,7 +100,6 @@ struct SignalLeaderboardSheet: View {
                                 ? Capsule().fill(Color.rdlMetin.opacity(0.1))
                                 : Capsule().fill(.clear)
                         )
-                        .skTekSatir()
                 }
                 .buttonStyle(LFAPressStyle())   // 12.1 · merdiven
             }

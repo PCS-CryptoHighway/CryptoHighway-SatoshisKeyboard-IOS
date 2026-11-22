@@ -76,6 +76,7 @@ struct TruePositionCard: View {
                 if executeCount > 0 {
                     Text("\(executeCount)")
                         .rdlYazi(.rozet)
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .contentTransition(.numericText())
                 }

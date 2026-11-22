@@ -149,8 +149,9 @@ BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları ça
              "        let ad: String\n"
              "        let renk: Color\n"
              "    }\n")
+# #469: başlık rozeti küçülmez (`skSatirSarar(dogalEn: true)`); taban özetine dönerken eski `skTekSatir` satırına çevrilir.
 BASLIK_SATIRI = ("                ForEach(Array(basliklar.enumerated()), id: \\.offset) { _, b in\n"
-                 "                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skTekSatir()\n")
+                 "                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skSatirSarar(dogalEn: true)\n")
 BASLIK_SATIRI_TABAN = ("                ForEach(SKIkiPlan.allCases) { p in\n"
                        "                    Text(verbatim: p.ad).rdlYazi(.rozet).foregroundStyle(p.renk).skTekSatir()\n")
 # I-P14b ekleri (kare 3 PICK sütunu · kare 4 ek tam satırlar · grafik başlıkları): geri alınınca P06 tabanı.

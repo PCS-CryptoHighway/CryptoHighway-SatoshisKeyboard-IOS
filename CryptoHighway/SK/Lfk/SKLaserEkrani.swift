@@ -181,7 +181,7 @@ private struct SKLaserOyunAlani: View {
             if let a = vm.afis {
                 Text(verbatim: a.metin)
                     .rdlYazi(.rozet).foregroundStyle(a.renk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)   // #469: afiş kapsülü küçülmez, sözcük bölünmez (rozet_eksen R1)
                     .rdlTusIcBoslugu(.rozet, 8)
                     .padding(.vertical, normalizeHeight(4))
                     .background(Color.rdlZemin.opacity(0.85), in: Capsule())

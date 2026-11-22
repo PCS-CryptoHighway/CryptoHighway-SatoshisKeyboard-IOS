@@ -60,6 +60,7 @@ struct SearchAndFavoritesSheet: View {
                 //    gürültü olur ve okunmayan uyarı, olmayan uyarıdır.
                 Text(AppLocale.t("sim.badge"))
                     .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
+                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))

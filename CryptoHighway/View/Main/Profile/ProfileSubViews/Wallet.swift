@@ -561,7 +561,7 @@ struct Wallet: View {
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(Color.rdlMetin.opacity(0.10)))
                     .padding(.top, normalizeHeight(6))
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
 
                 // Compliance footnote — gameplay-only currency.
                 // K4 tekrar kapısı: cüzdan hero'su paranın EN BÜYÜK göründüğü

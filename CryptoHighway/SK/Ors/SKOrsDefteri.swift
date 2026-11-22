@@ -76,7 +76,7 @@ struct SKOrsDefteri: View {
             Spacer(minLength: normalize(8))
             Text(verbatim: s.success ? AppLocale.t("sk.ors.defter.oldu", value: "reforged")
                                      : AppLocale.t("sk.ors.defter.saglam", value: "item intact"))
-                .rdlYazi(.rozet).skTekSatir()
+                .rdlYazi(.rozet).skSatirSarar(dogalEn: true)
                 .foregroundStyle(s.success ? Color.rdlVeri : Color.rdlSoluk)
         }
         .padding(.vertical, normalize(4))

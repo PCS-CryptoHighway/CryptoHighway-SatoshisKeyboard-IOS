@@ -296,7 +296,7 @@ struct SKTrainGrafigi: View {
                         Text(verbatim: e + (yon == .ust ? " ↑" : " ↓"))
                             .rdlYazi(.rozet)
                             .foregroundStyle(Color(hex: b.renkHex))
-                            .skTekSatir()
+                            .skSatirSarar(dogalEn: true)
                             .padding(.leading, normalizeWidth(4))
                             .frame(maxHeight: .infinity, alignment: yon == .ust ? .top : .bottom)
                             // 545 d1 K2: alttaki etiket zaman ekseni satırına biniyordu → eksenin üstünde durur.

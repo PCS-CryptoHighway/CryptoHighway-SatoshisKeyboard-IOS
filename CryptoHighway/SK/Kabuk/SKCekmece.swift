@@ -363,13 +363,13 @@ private struct SKCekmeceGovdesi: View, Equatable {
                 } else if kapali {
                     Text(SKKabukMetin.t("kabuk.kapi.kapali"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlSoluk)
                 } else {
                     // "Henüz yok" bir ROZETTİR, bir sessizlik değil.
                     Text(AppLocale.t("sk.cekmece.bekliyor", value: "SOON"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlSoluk)
                 }
             }

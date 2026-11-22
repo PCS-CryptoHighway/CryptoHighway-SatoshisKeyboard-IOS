@@ -119,7 +119,7 @@ struct HistoryView: View {
                             Capsule()
                                 .strokeBorder(Color.rdlMetin.opacity(0.18), lineWidth: 0.5)
                         )
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))

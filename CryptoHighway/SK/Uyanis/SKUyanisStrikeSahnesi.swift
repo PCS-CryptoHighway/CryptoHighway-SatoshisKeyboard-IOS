@@ -73,10 +73,10 @@ struct SKUyanisStrikeCanli: View {
                     }
                 }
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(Color.rdlVurgu)
                 .rdlTusIcBoslugu(.rozet, 8)
-                .frame(height: RDLOlcu.rozetYuksekligi)
+                .frame(minHeight: RDLOlcu.rozetYuksekligi)
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu, lineWidth: 1))
                 SKBilgiDugmesi(kimlik: "strike.trial")
             }
@@ -132,7 +132,7 @@ private struct SKStrikeCanliKart: View {
             VStack(alignment: .leading, spacing: normalize(2)) {
                 Text(verbatim: (long ? "↑ " : "↓ ") + SKUyanisMetin.t(long ? "uyanis.strike.long" : "uyanis.strike.short") + " BTC")
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
                 Text(verbatim: SKUyanisMetin.t("uyanis.strike.giris") + " " + SKUyanisFiyat.metin(acilis.entryPrice, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni)
@@ -157,7 +157,7 @@ private struct SKStrikeCanliKart: View {
                         let p = SKSanalDolar.pnlYuzdesi(ham, tutar: c?.pnlNet ?? 0)
                         Text(verbatim: SKStrikeBicim.yuzde(p, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPnlRengi(p))
                     } else {
-                        Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlSoluk)
+                        Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skSatirSarar(dogalEn: true).foregroundStyle(Color.rdlSoluk)
                     }
                     SKBilgiDugmesi(kimlik: "strike.pnl")
                 }
@@ -165,7 +165,7 @@ private struct SKStrikeCanliKart: View {
                 // Kombo satırı yer tutar (prototip `h-5`): kart zıplamaz.
                 RDLCarpanliMetin(akis.kombo >= 3 ? SKUyanisMetin.t("uyanis.strike.kombo") + " " + SKSayi.carpan(Double(akis.kombo), dil: AppLocale.paraDili) : " ")
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .foregroundStyle(Color.rdlVurgu)
                     .id(akis.kombo)
                     .transition(.scale(scale: 1.7).combined(with: .opacity))
@@ -298,10 +298,10 @@ struct SKUyanisStrikeSonucKarti: View {
                 if sonuc.gold > 0 {
                     Text(verbatim: String(format: SKUyanisMetin.t("uyanis.sonuc.gold"), formattedQuantity(sonuc.gold, dil: AppLocale.paraDili)))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlVurgu)
                         .rdlTusIcBoslugu(.rozet, 8)
-                        .frame(height: RDLOlcu.rozetYuksekligi)
+                        .frame(minHeight: RDLOlcu.rozetYuksekligi)
                         .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu, lineWidth: 1))
                         // Uçan gold buradan kalkar (prototip `data-reward-gold`).
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { akis.goldRozetCercevesi = $0 }

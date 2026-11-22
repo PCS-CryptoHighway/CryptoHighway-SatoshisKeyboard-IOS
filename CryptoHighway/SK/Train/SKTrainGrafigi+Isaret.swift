@@ -99,7 +99,7 @@ struct SKTrainIsaretKatmani: View {
                 Text(verbatim: s.yukari ? "▲" : "▼")
                     .rdlYazi(.rozet)
                     .foregroundStyle(s.renk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .position(x: p.x, y: SKTrainIsaretSunum.isaretY(uc: p.y, yukari: s.yukari, pay: Self.pay,
                                                                     cizgiler: cizgiYleri.map(Double.init), etiket: Self.etiketYuksekligi))
                     .accessibilityHidden(true)

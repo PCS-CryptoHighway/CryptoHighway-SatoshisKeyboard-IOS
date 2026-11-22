@@ -429,17 +429,17 @@ struct SKUstBar: View {
                     (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
                         .rdlYazi(.rozet)
                         .monospacedDigit()
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                     (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)
                         .rdlYazi(.rozet)
                         .monospacedDigit()
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                 }
             } icerik: {
                 (baslik + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)
                     .rdlYazi(.rozet)
                     .monospacedDigit()   // X347b: rakamlar sabit genişlik — Inter'de m:ss saniyeden saniyeye oynamaz
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
             }
                 .foregroundStyle(d.bitiyor ? Color.rdlKor : Color.rdlAmber)
                 .opacity(d.bitiyor && (d.kalanMs / 1000) % 2 == 0 ? 0.55 : 1)
@@ -461,7 +461,7 @@ struct SKUstBar: View {
     private var rehberYazisi: some View {
         Text(AppLocale.t("sk.bar.guide", value: "GUIDE"))
             .rdlYazi(.rozet)
-            .skTekSatir()
+            .skSatirSarar(dogalEn: true)
             .foregroundStyle(Color.rdlSoluk)
             .rdlTusIcBoslugu(.rozet, 4)
             .padding(.vertical, normalize(2))
@@ -559,7 +559,7 @@ struct SKUstBar: View {
             Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))
                 .rdlYazi(.rozet)
                 .environment(\.skYaziOlcegi, rozetGlifOrani)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .fixedSize()
                 .monospacedDigit()
                 .foregroundStyle(Color.inkOnAccent)

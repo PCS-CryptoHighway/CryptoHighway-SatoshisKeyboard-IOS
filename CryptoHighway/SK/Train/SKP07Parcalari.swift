@@ -191,11 +191,11 @@ struct SKDefterMerdiveni: View {
                 }
                 if noktalar == nil && baglaniyor {
                     Text(verbatim: AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
-                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: true)
                         .padding(normalize(4))
                 } else if noktalar == nil {
                     Text(verbatim: AppLocale.t("sk.train.p07.cevrimdisiKisa", value: "OFFLINE"))
-                        .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skTekSatir()
+                        .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skSatirSarar(dogalEn: true)
                         .padding(normalize(4))
                 }
                 if let o = olcek {
@@ -282,7 +282,7 @@ struct SKTahminSutunu: View {
             SFXManager.shared.haptic(.light)
             if let b = SKP07Saf.adim(tahmin, yon: yon, merdiven) { sec(b) }
         } label: {
-            Text(verbatim: isaret).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skTekSatir()
+            Text(verbatim: isaret).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skSatirSarar(dogalEn: true)
                 .rdlTusIcBoslugu(.rozet, 6)
                 .frame(maxWidth: .infinity, minHeight: 32)
                 .overlay(kose.stroke(Color.rdlCizgi, lineWidth: 1))

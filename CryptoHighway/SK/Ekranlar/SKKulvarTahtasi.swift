@@ -217,7 +217,7 @@ private struct SKKulvarSatiri: View {
                     Text(verbatim: odul)
                         .rdlYazi(.rozet).monospacedDigit()
                         .foregroundStyle(Color.rdlVurgu)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                 }
             }
         }

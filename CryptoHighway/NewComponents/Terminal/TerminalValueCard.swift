@@ -132,11 +132,11 @@ struct TerminalValueCard: View {
                         Text(AppLocale.t("sim.badge"))
                     } else {
                         Text(quoteUnit.buyukHarf(.kod))
-                            .skTekSatir()
                     }
                 }
                     // X60: künye bir ROZETtir (rol tablosu `.rozet`) — ham 7 pt SE ölçeğinde 5,3 pt'ye iniyordu.
                     .rdlYazi(.rozet)
+                    .skSatirSarar(dogalEn: true)   // #469: künye küçülmez, sözcük bölünmez
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))

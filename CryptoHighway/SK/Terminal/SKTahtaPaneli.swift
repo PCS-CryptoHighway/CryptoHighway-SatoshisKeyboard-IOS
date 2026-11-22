@@ -168,7 +168,7 @@ private struct SKTahtaSatiri: View {
                      ?? AppLocale.t("sk.terminal.tahta.flat", value: "flat"))
                     .rdlYazi(.rozet)
                     .foregroundStyle(satir.marketId == nil ? Color.rdlSoluk : (SKTahtaSatiriBicim.short(satir) ? Color.rdlZarar : Color.rdlVeri))
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                 Text(verbatim: SKSanalDolar.yuzde(satir.pnlPct, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni).monospacedDigit()
                     .foregroundStyle(skYuzdeYonRengi(satir.pnlPct))

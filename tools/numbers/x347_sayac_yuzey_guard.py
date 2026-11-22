@@ -43,7 +43,8 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       `SKSayacTakvimi(CountdownSchedule(…))`) kapanış bloğunun içindedir — ya da satırın işlevi o blokta çağrılır (tek
       sekme: `sayacIcerigi` · `denemeCipi` · `serit` …). Dosyada herhangi bir `TimelineView(` yetmez. Bilerek durağan
       satırlar `DURAGAN`da, gerekçeli; onların biçimi (`TimeWindow.uzak`) ve sesli etiketi `DURAGAN_SATIR`da çivili.
-  L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
+  L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` / küçülmeyen
+      `.skSatirSarar(dogalEn: true)` (#469) (muafiyet `L_MUAF`, gerekçeli).
   E · VoiceOver: sayaç metni basan her `Text` zincirinde `[Ss]esli` okuyan `accessibilityLabel` / `Value`
       (borç `E_BORC` boş: 42 / 42).
   M · Sayaç rakamı SABİT GENİŞLİK (X347b · plan § 0.3 rol kuralı): sayaç metni basan her `Text` zinciri `.monospacedDigit()`
@@ -411,7 +412,7 @@ def main() -> int:
     # Çip YUVASI: genişlik `m:ss` hâlinden (gizli ölçü), görünen metin yuvanın üstünde basamaklarla sığar — iki biçimde de eski genişlik.
     # Onay 291 NOT-4: yuva İKİ biçimin geniş olanı (`m:ss` + uzak biçim; Inter'de uzak biçim 0,9 pt geniş) · B1: rolün büyük
     # harfi korunur (çipte `.textCase(nil)` yok).
-    _yz = r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.{}\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*\.rdlYazi\(\.rozet\)\s*\.monospacedDigit\(\)[^\n]*\s*\.skTekSatir\(\)'
+    _yz = r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.{}\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*\.rdlYazi\(\.rozet\)\s*\.monospacedDigit\(\)[^\n]*\s*\.(?:skTekSatir\(\)|skSatirSarar\(dogalEn: true\))'
     yuva = re.search(r'SKYuvaMetni \{\s*ZStack \{\s*' + _yz.format("sayacYuvasi") + r'\s*' + _yz.format("sayacUzakYuvasi") + r'\s*\}\s*\} icerik: \{\s*'
                      + _yz.format("sayacMetni"), ub)
     yasa("D", bool(yuva), "deneme çipi yuvası iki biçimin geniş olanı değil (`sayacYuvasi` m:ss + `sayacUzakYuvasi` uzak biçim, gizli ölçü + `SKYuvaMetni`)")
@@ -649,7 +650,8 @@ def main() -> int:
             # L
             muaf = next((g for (d, parca), g in L_MUAF.items() if d == rel and parca in s), None)
             if muaf is None:
-                yasa("L", ".skTekSatir()" in z or ".lineLimit(1)" in z, f"{yer}: sayaç metni tek satır sözleşmesi taşımıyor (iki satıra kırılabilir)")
+                # #469: `skSatirSarar(dogalEn: true)` = küçülmeyen tek satır (doğal en, kırılmaz, «…» yok).
+                yasa("L", ".skTekSatir()" in z or ".lineLimit(1)" in z or ".skSatirSarar(dogalEn: true)" in z, f"{yer}: sayaç metni tek satır sözleşmesi taşımıyor (iki satıra kırılabilir)")
             # E
             sesli = bool(re.search(r"\.accessibility(?:Label|Value)\([^\n]*(?:\n[^\n]*){0,3}?[Ss]esli", z))
             if rel == USTBAR and "SKDenemeKurali.sayacMetni(" in s:

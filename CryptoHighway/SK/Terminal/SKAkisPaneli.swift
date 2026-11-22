@@ -64,36 +64,39 @@ private struct SKAkisSatirKarti: View {
     var body: some View {
         let lik = satir.kind == "liquidation"
         let long = satir.side == "long"
-        HStack(spacing: normalize(6)) {
+        // #469 (AX1 kesme yok · küçültme yok): sabit sütun eni (40 / 36) + `skTekSatir` AX1'de «…» ile keser, küçültür.
+        // Ortak iki yanlı satır (`SKDefterIkiYan`, defter / TAPE emsali): sığarsa tek satır (L'de sütunlar aynı, en TABAN),
+        // sığmazsa sol grup (tür · piyasa · taraf) üstte, sağ grup (boyut · yaş) altında sağa dayalı; parçalar doğal en.
+        SKDefterIkiYan(sol: { sarar in
             Text(verbatim: AppLocale.t(lik ? "akis.kind.liq" : "akis.kind.open"))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(lik ? Color.rdlZarar : Color.rdlSoluk)
-                .frame(width: normalize(40), alignment: .leading)
+                .frame(minWidth: normalize(40), alignment: .leading)
             Text(verbatim: satir.marketId)
                 .rdlYazi(.satirMetni).bold()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(Color.rdlMetin)
-                .frame(width: normalize(36), alignment: .leading)
+                .frame(minWidth: normalize(36), alignment: .leading)
             // Anonim akış: taraf · piyasa · boyut · zaman (§4.2 `/flow`); kaldıraç ve kimlik YOK.
             Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short"))
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                .skTekSatir()
-            Spacer(minLength: normalize(4))
+                .skSatirSarar(dogalEn: !sarar)
+        }, sag: { sarar in
             Text(verbatim: SKSanalDolar.kisa(satir.sizeUsd, dil: AppLocale.paraDili))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
             // Blok 383: yaş saat sınırsız («31 SA 05 DK») — sütun en az 36, yaş kesilmez (KARAR 97).
             Text(verbatim: SKZamanYazisi.once(satir.at))
                 .rdlYazi(.etiket)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
-                .fixedSize(horizontal: true, vertical: false)
                 .frame(minWidth: normalize(36), alignment: .trailing)
-        }
+        }, bosluk: normalize(6))
         .padding(.horizontal, normalize(6))
         .frame(minHeight: normalize(24))
         .background(lik ? Color.rdlZarar.opacity(0.10) : Color.clear,
@@ -109,9 +112,9 @@ struct SKOyunIciRozeti: View {
             .rdlYazi(.rozet)
             .foregroundStyle(Color.rdlSoluk)
             .rdlTusIcBoslugu(.rozet, 6)
-            .frame(height: RDLOlcu.rozetYuksekligi)
+            .frame(minHeight: RDLOlcu.rozetYuksekligi)
             .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
-            .skTekSatir()
+            .skSatirSarar(dogalEn: true)
     }
 }
 
