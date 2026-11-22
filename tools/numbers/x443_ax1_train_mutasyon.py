@@ -274,6 +274,11 @@ MUT = [
      ".foregroundStyle(b.renk).skSatirSarar(dogalEn: true)", "R14"),
     ("M147 P07 sütunları hep yan yana", LIKP, "SKTahminSutunlari(semboller: g.sira) { s in", "HStack { ForEach(g.sira, id: \\.self) { s in", "R14"),
     ("M148 P07 durum sözü yuvası yok", P07P, "            .padding(normalize(4))\n            .hidden()\n", "            .padding(normalize(4))\n", "R14"),
+    ("M149 Arcade seri rozeti yeniden çift x", ARKB, "SKSayi.sayi(Double(seri.count), hane: 0...0, dil: AppLocale.paraDili)",
+     "SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)", "R16"),
+    ("M150 başka x'li dize çarpanla doldurulur", COINA, "                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez",
+     "                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez\n"
+     "                    .accessibilityValue(AppLocale.t(\"trial.taste.cta\", SKSayi.carpan(2, dil: .en)))", "R16"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]

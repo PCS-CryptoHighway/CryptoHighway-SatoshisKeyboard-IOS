@@ -86,12 +86,11 @@ struct SKSonucSeridi: View {
                 }
             }
             if let seri, seri.count >= 2 {
-                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. `sk.arcade.serix`
-                // Server aynası (`arcade.json` "{{p1}} x{{p2}}"); Server dizeyi
-                // "{{p1}} {{p2}}" yapana dek eski `x%@` süzülür. Kasa x'i büyütmez.
-                RDLCarpanliMetin(String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@")
-                                        .replacingOccurrences(of: "x%@", with: "%@"),
-                                      SKArcadeYon.ad(seri.side), SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)))
+                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. `sk.arcade.serix` Server aynası (`arcade.json` "{{p1}} {{p2}}x"):
+                // x'i DİZE ekler, sayı çıplak gelir. #469: eskiden `SKSayi.carpan` (zaten «3x») verilirdi → «YUKARI 3XX».
+                // Kasa x'i büyütmez (`RDLCarpanliMetin`).
+                RDLCarpanliMetin(String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@x"),
+                                        SKArcadeYon.ad(seri.side), SKSayi.sayi(Double(seri.count), hane: 0...0, dil: AppLocale.paraDili)))
                     .rdlYazi(.rozet)
                     .skSatirSarar(dogalEn: true)
                     .foregroundStyle(SKArcadeYon.renk(seri.side))
