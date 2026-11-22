@@ -73,6 +73,10 @@ struct SKYollar: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             if gorunur { Task { await veri.yukle() } }
         }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
+            if gorunur { Task { await veri.yukle() } }
+        }
 
         if kabukIcinde {
             ekran

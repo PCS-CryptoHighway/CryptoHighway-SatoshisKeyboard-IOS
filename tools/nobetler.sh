@@ -810,7 +810,9 @@ fi
 # 2026-11-21 · alfa 02924714 iniş ajanı birleştirme (parti 14): sk-445-ax1-kalan (#445 #446 #451, nöbet eklemedi; x443 genişledi) + sk-447-lfa-ray = 694 + x447_lfa_ray_guard = 695 (x443 L1 + M20–M23 x447'ye taşındı; x443 mutasyonu 84/84).
 # 2026-11-21 · iOS sk-459-lfa-uyari-tr (sk-orkestra #459 · TF 2017 son tarama 10 09b9ad0a: TR'de Classic LFA ONE reddi tost başlığı İngilizce «Action Rejected»): 695 + x459_tost_baslik_guard (T1 41 `.showInAppToast` gönderisinde sabit literal başlık 0 · T2 ad izlenir, fonksiyonda/çağıranda literal yok · T3 gövde literal 0 · T4 13 anahtar EN+TR bayt, Signal gövdesi sunucunun her dilde TR `message`ı değil · T5 `x459_onaysiz_tr.txt` özet eşit; istisna MantraVault [K-BLOK]; mutasyon `x459_tost_baslik_mutasyon.py` 13/13 + 2 kontrol) = 696.
 # 2026-11-22 · iOS sk-459-lfa-uyari-tr (alfa kararı 3): x459 genişledi, nöbet eklemedi — T6 her `RealizePayload(` (merkez kutlama yazısı) hero/subtitle/header literal 0, ad yolu demet literalinden gelmez (Signal «STREAK EXECUTED» … anahtarlandı; istisna FOUNDER OZEL KARAR 121 a · GOLD [K]; ComboTier [K] TÖREN DAMGASI dokunulmadı); mutasyon 17/17 + 2 kontrol = 696.
-NOBET_TABANI=696
+# 2026-11-22 · iOS sk-461-cevrimdisi-donus (sk-orkestra #461 · TF 2017 son tarama 10 09b9ad0a: «İnternet Bağlantısı Yok» perdesi ağ dönünce 19 dk kapanmadı): 695 + x461_cevrimdisi_donus_guard (D1 perde açıkken sunucu yoklaması · D2 kalkınca döngü biter · D3 kanıt bayrağı, «Tekrar dene» dahil · D4 yol bildirimi/öne geliş hemen dener, arkada askı · D5 geri çekilme 1→30 sn, swiftc 94 iddia · D6 «Tekrar dene» kalır · D7 tam sayfa tek yer · D8 öne gelişte tazeleyen 15 ekranın aynı gövdeli bağlantı dönüşü ikizi · D9 duyuru yalnız öndeyken · D10 prova yalnız DEBUG; mutasyon `x461_cevrimdisi_donus_mutasyon.py` 21/21 + 2 kontrol) = 696.
+# 2026-11-22 · alfa 02924714 iniş ajanı birleştirme (parti 16): sk-458 (nöbet eklemedi) + sk-459 x459_tost_baslik_guard + sk-461 x461_cevrimdisi_donus_guard = 697.
+NOBET_TABANI=697
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

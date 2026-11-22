@@ -87,6 +87,18 @@ struct SKStreakKoku: View {
                 }
             }
         }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
+            // İzin satırı da öne gelişte yeniden okunur (Blok 529-d1): Ayarlar'dan
+            // bildirime izin verip dönen oyuncu eski «kapalı» satırını görmesin.
+            if gorunur {
+                Task {
+                    async let izin = UNUserNotificationCenter.current().notificationSettings()
+                    await servis.yenile()
+                    bildirimIzni = await izin.authorizationStatus
+                }
+            }
+        }
     }
 
     // MARK: - Okunan seri (tek okuma noktası)

@@ -512,6 +512,11 @@ struct AccountInfo: View {
             guard gorunur, authVM.user?.isVerified == false else { return }
             dogrulamaDurumunuTazele()
         }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
+            guard gorunur, authVM.user?.isVerified == false else { return }
+            dogrulamaDurumunuTazele()
+        }
     }
 
     // MARK: - Sunum yuvası
