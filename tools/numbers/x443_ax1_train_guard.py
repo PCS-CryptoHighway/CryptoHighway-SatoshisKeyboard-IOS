@@ -56,7 +56,7 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      son başlık «NET…» kesik, BEKLE tutarı −$4,08 küçük; TR + EN). Kök: `SKKalipKarnesi` içindeki özel `SKKarneTabloSatiri`
      (HStack, sayı sütunu `frame(maxWidth: normalizeWidth(52))` + `skTekSatir`) ortak ızgaraya hiç geçmemişti; R11 taraması
      yalnız `frame(width:` arıyordu, `maxWidth: normalizeWidth(` kalıbını görmedi. Şimdi P03 SEÇİM · N · TUT · DÖN · NET
-     tablosu ve P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi(basliklar:` ile; `SKKarneTabloSatiri` yok. TARAMA (R11'in
+     tablosu ve P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi(basliklar:` ile, ad sütunu `birimli: [0]` (yalnız sözcük arasından sarar; AX1 TR ilk karede «SEÇİLMED / İ»); `SKKarneTabloSatiri` yok. TARAMA (R11'in
      kör noktası): Train yığınında `skTekSatir` ile yan yana SAYI tavanlı `frame(maxWidth: normalizeWidth(` / `frame(maxWidth:
      … ? … : normalizeWidth(` (sabit tavanlı sütun) yok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
@@ -539,6 +539,10 @@ def main() -> int:
             yasa["R12"].append("P03 «Kırılım defterin» tablosu `SKDefterIzgarasi` değil (AX1 «NET…» kesik, tutar küçülür)")
         if 'SKDefterIzgarasi(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"' not in p05:
             yasa["R12"].append("P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi` değil (karne tablosu tek rol)")
+        # AX1 TR (#458 kare): esnek ad sütunu sözcük ortasından bölündü («SEÇİLMED / İ») → ad sütunu okuma birimli.
+        for ad, b in (("P03", p03), ("P05", p05)):
+            if "birimli: [0])" not in b:
+                yasa["R12"].append(f"{ad} tablosu ad sütunu `birimli: [0]` değil (AX1 TR «SEÇİLMED / İ» harf bölünmesi)")
     if "SKKarneTabloSatiri" in kk:
         yasa["R12"].append("SKKalipKarnesi: eski `SKKarneTabloSatiri` (sabit 52 / 84 pt sütun + `skTekSatir`) duruyor")
     if ".minimumScaleFactor(" in kk:

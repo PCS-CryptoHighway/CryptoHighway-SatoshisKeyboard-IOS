@@ -304,7 +304,7 @@ private struct SKP05Karnesi: View {
                  h(Self.dolu(e) { KB.sayi($0.n("win")) }, .rdlKazanc), h(Self.dolu(l) { KB.sayi($0.n("win")) }, .rdlKazanc)],
                 [h(AppLocale.t("sk.train.p05.netROrt", value: "AVG NET R"), .rdlSoluk), h(Self.dolu(e, Self.r), .rdlMetin), h(Self.dolu(l, Self.r), .rdlMetin)],
                 [h(AppLocale.t("sk.train.p05.stopAtrOrt", value: "AVG STOP ATR"), .rdlSoluk), h(stop(e), .rdlMetin), h(stop(l), .rdlMetin)],
-            ])
+            ], birimli: [0])
         .padding(.top, normalizeHeight(4))
     }
 
@@ -373,12 +373,14 @@ private struct SKP03Karnesi: View {
                 .padding(.bottom, normalizeHeight(4))
             SKKarneBasligi(metin: AppLocale.t("sk.train.p03.defter", value: "Your breakout ledger"))
             // #458 (TF 2017 son tarama 10 · AX1 «NET…» kesik, BEKLE tutarı küçük): tablo ortak `SKDefterIzgarasi` — sayı
-            // sütunları doğal eninde; beş sütun sığmazsa her seçim kendi bloğu («BAŞLIK … değer»). Kesme / küçültme yok.
+            // sütunları doğal eninde; beş sütun sığmazsa her seçim kendi bloğu («BAŞLIK … değer»). Kesme / küçültme / harf bölünmesi yok.
             SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",
                                          AppLocale.t("sk.train.p03.tablo.tuttu", value: "HELD"),
                                          AppLocale.t("sk.train.p03.tablo.geriDondu", value: "BACK"),
                                          AppLocale.t("sk.train.p03.tablo.net", value: "NET P&L")],
-                             satirlar: Self.secimler.map { Self.satir($0.ad(), s[$0.id]?.nesneDegeri ?? [:]) })
+                             satirlar: Self.secimler.map { Self.satir($0.ad(), s[$0.id]?.nesneDegeri ?? [:]) },
+                             // Seçim adı yalnız sözcük arasından sarar (AX1 TR «SEÇİLMED / İ» harf bölünmesi); sığmazsa yığın.
+                             birimli: [0])
             SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: KB.ucretDegeri(islem ? k.n("ucretP1x") : nil),
                              degerRengi: KB.ucretRengi(islem ? k.n("ucretP1x") : nil))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.brutNet", value: "GROSS → NET"),

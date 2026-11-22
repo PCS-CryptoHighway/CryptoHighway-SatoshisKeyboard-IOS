@@ -7,7 +7,7 @@
 //  BEKLE tutarı küçük. P03 karnesi canlı sefer ister (dokunuşlu yol); bu görünüm `-sk_p03_karne_olcum` ile oturumsuz
 //  kökte açılır ve P03 karnesini GERÇEK bileşenlerle (`SKKalipKarnesi` · `SKDefterIzgarasi`) iki biçimde çizer:
 //   · ekranda, simin o anki yazı boyuyla (`simctl ui content_size`) — kare bu;
-//   · ImageRenderer'da 402 pt kart eninde L + AX1 (`dynamicTypeSize`), her tek satır yazının gereken ölçeği
+//   · ImageRenderer'da 402 pt kart eninde, simin yazı boyuyla, her tek satır yazının gereken ölçeği
 //     (`SKTekSatirOlcumu`) sayılır → erişilebilirlik etiketi `p03.karne.sonuc` «p03-karne|<dil>|kesik=n|olcekli=m|…».
 //  Rol kuralı: aynı dosyanın P05 YAKIN / KOVALAMA tablosu da (aynı eski satır yapısından ızgaraya geçti) ölçülür.
 //
@@ -64,12 +64,16 @@ struct SKP03KarneOlcumu: View {
         let w = alan.width - 2 * normalize(12) - 2 * RDLOlcu.kartIcBosluk
         var satirlar: [String] = []
         var kesik = 0, olcekli = 0, yazi = 0
-        for (boyAd, boy) in [("L", DynamicTypeSize.large), ("AX1", DynamicTypeSize.accessibility1)] {
+        // Yazı boyu simin kendi ayarından (`simctl ui content_size`): `rdlYazi` puntoyu uygulamanın içerik boyundan okur,
+        // `dynamicTypeSize` ortamı ImageRenderer'da puntoyu değiştirmiyor (ilk koşuda L ve AX1 kareleri bayt bayt aynıydı).
+        let boyAd = UIApplication.shared.preferredContentSizeCategory == .large ? "L"
+            : UIApplication.shared.preferredContentSizeCategory == .accessibilityMedium ? "AX1"
+            : UIApplication.shared.preferredContentSizeCategory.rawValue
+        do {
             for (ad, js) in [("P03", p03), ("P05", p05)] {
                 SKTekSatirOlcumu.basla()
                 let r = ImageRenderer(content: SKKalipKarnesi(dersId: ad, karne: cozumle(js))
                     .environment(\.skKotasyonEtiketiSarar, true)
-                    .environment(\.dynamicTypeSize, boy)
                     .frame(width: w)
                     .fixedSize(horizontal: false, vertical: true)
                     .background(Color.rdlZemin)
@@ -90,10 +94,10 @@ struct SKP03KarneOlcumu: View {
                 }
             }
         }
-        let s = ["p03-karne", dil == .tr ? "tr" : "en", "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", ""].joined(separator: "|")
+        let s = ["p03-karne", dil == .tr ? "tr" : "en", boyAd, "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", ""].joined(separator: "|")
             + "\n" + satirlar.joined(separator: "\n")
         if let dizin {
-            try? s.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(dil == .tr ? "tr" : "en")-sonuc.txt"), atomically: true, encoding: .utf8)
+            try? s.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(dil == .tr ? "tr" : "en")-\(boyAd)-sonuc.txt"), atomically: true, encoding: .utf8)
         }
         return s
     }

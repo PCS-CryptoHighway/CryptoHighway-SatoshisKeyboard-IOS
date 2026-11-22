@@ -215,6 +215,9 @@ MUT = [
      "            Text(verbatim: \"NET\").skTekSatir().frame(maxWidth: normalizeWidth(52), alignment: .trailing)\n", "R12"),
     ("M119 BEKLE tutarı küçülür", KALIPK, "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]",
      "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]\n        _ = Text(\"\").minimumScaleFactor(0.76)", "R12"),
+    ("M121 P03 ad sütunu harf bölünür", KALIPK, "nesneDegeri ?? [:]) },\n                             // Seçim adı yalnız sözcük arasından sarar (AX1 TR «SEÇİLMED / İ» harf bölünmesi); sığmazsa yığın.\n                             birimli: [0])",
+     "nesneDegeri ?? [:]) })", "R12"),
+    ("M122 P05 ad sütunu harf bölünür", KALIPK, "h(stop(l), .rdlMetin)],\n            ], birimli: [0])", "h(stop(l), .rdlMetin)],\n            ])", "R12"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
