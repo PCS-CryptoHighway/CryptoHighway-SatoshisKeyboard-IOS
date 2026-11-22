@@ -1,3 +1,20 @@
+## 2026-11-22 · iOS #467 · P03 biten çağrının kartı donmuş kalır (pilot kare 3), «−$X giriş, −$Y çıkış» canlı yolda · dal `sk-462-p03-vitrin` ← eafeba4d5 · **push yok**
+
+- **Pilot** `icerik/pilotlar/P03-T014-kirilim.html` `renderK3` :744-748 + `fillCall` :674-694. Canlı çağrı yokken VOID olmayan son kırılımın kartı donmuş çizilir ve yeni çağrı açılana dek kalır. Ücret satırı gerçek dolumlarla yazılır, geri sayım «—», alt satırda `hhmm · seçim · TUTTU/GERİ DÖNDÜ`.
+- **Kod** (`SKKalipCagri`, `SKKalipKarnesi.swift`e dokunulmadı): karar beklemeyen dalda kart `puanlanan ?? donmus`. `donmus` = `bitenler.first` (sonucu yazılmış en yeni çağrı, VOID hariç).
+  - Tek kapı `sonuclandi` (`bittiMi` ∧ `sonuc.tuttu`).
+  - Rozet TUTTU / GERİ DÖNDÜ (`bolgeSonucRengi`); kırılım anı sunucunun `sonuc.acildiMs`i (`SKP10KarneSunum.saatMetni`).
+  - «PUANLANIYOR n/5» satırı yalnız süren çağrıda.
+  - Ücret satırı #427'nin `secimUcreti`si, tutarlar `dolumlar[].ucretP1x`'ten. Yeni söz yok.
+  - Vitrine `-sk_p03_orta` (ortadan kaydırma) eklendi.
+- **Nöbet** `x467_p03_donmus_kart_guard` (K1–K8 + F) · mutasyon **14/14** + kontrol · filo `✅ 697 NÖBET, KIRMIZI YOK` (yeşil satırı sayı basar; `yesil_kapsami` 155/155)
+- **Build:** Debug + Release `** BUILD SUCCEEDED **`; Release .app'te `sk_p03_vitrin` · `SKP03Vitrini` · `sk_p03_orta` · `v01-gir-yukari` 0; paket pinleri temiz.
+  - Bağlı mutasyonlar: x427 18/18 · x422 14/14 · x432 37/37 · sk_p03_parcalari_549 48/48 · x443 110/110 · x347 86/86 · x462 18/18.
+  - `sk_train_rol_535a` 61/64: A9 · A15 · H2 çapaları `SKDersOynatici.swift`te. Bu dal o dosyaya dokunmadı, yani taban artığı.
+- **Kare** (402 pt, kendi klonu SK-467-p03, silindi): `TF-2017-kanit/x467-p03-donmus-kart/p03-cikti-<orta|ust|alt>-<L|AX1>-<tr|en>.png`. Orta karede donmuş kart görünür: TUTTU/HELD · «21 EYL 22:32» · «−$1,00 giriş, −$1,01 çıkış» / «−$1.00 in, −$1.01 out».
+- **Karne üçlüsü «—» (alfa notu):** #429'da tasarım gereği diye kapatılmış (`SKP03Parcalari.swift:236-242` X29 = pilot `renderK5` :835-847). Beşli tur bitmeden ara sayı gösterilmez. `cikti` hâli 1/5'te olduğu için «—» doğru, dokunulmadı.
+- **Kilit:** 16:11:19–16:13:47 · 16:18:53–16:20:33. Aradaki bekleme ≥ 300 sn; iki tutuş da #137'de.
+
 ## 2026-11-22 · iOS #462 · P03 Debug vitrini `-sk_p03_vitrin -sk_p03_hal <cagri|bekle|girildi|cikti|karne>` (TF 2017 ölçülebilirlik) · dal `sk-462-p03-vitrin` ← origin/sk 09b9ad0af · **push yok**
 
 - **Kod (yalnız `#if DEBUG`):** `SKP03Vitrini.swift` gerçek `SKKalipCagri` · `SKKarne` · `SKDefter` (oynatıcı sırası), AppCoordinator `#if DEBUG` kökünde ayrı dal; `-sk_p03_alt` alttan kaydırma. `cagri` hâlinde yalnız `sonKararMs` açılış + 45 sn'ye kayar. #458'in `-sk_p03_karne_olcum` köküne ve `SKKalipKarnesi.swift`e dokunulmadı.

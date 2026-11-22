@@ -132,11 +132,13 @@ def main() -> int:
                 hata.append(f"K8 `{a}` {ad} katalogda yok")
 
     # F
+    cikti_tur = 0
     try:
         f = json.loads(fj) if fj else {}
         c = f["seferler"]["cikti"]
         turlar = c["turlar"]
         son = turlar[-1]
+        cikti_tur = len(turlar)
         if not (c["durum"] == "ACIK" and all(t["durum"] not in ("BEKLIYOR", "ACIK") for t in turlar)
                 and son["durum"] == "KAPANDI" and len(son["dolumlar"]) == 2 and isinstance(son["sonuc"].get("tuttu"), bool)
                 and isinstance(son["sonuc"].get("acildiMs"), (int, float))):
@@ -149,9 +151,9 @@ def main() -> int:
         for h in hata:
             print("   " + h)
         return 1
-    print("✅ x467_p03_donmus_kart_guard — K1 karar beklemeyen dalda `puanlanan ?? donmus` · K2 son sonuçlanan (VOID hariç) · "
-          "K3 rozet TUTTU/GERİ DÖNDÜ · K4 puan satırı yalnız süren · K5 ücret sunucu dolumlarından, iki dolum gerçek · "
-          "K6 an `sonuc.acildiMs` · K7 tek kapı · K8 4 anahtar EN+TR · F vitrin `cikti` donmuş kart")
+    print(f"✅ x467_p03_donmus_kart_guard — K1 karar beklemeyen dalda `puanlanan ?? donmus` · K2 son sonuçlanan (VOID hariç) · "
+          f"K3 rozet TUTTU/GERİ DÖNDÜ · K4 puan satırı yalnız süren · K5 ücret sunucu dolumlarından, iki dolum gerçek · "
+          f"K6 an `sonuc.acildiMs` · K7 tek kapı · K8 {len(ANAHTARLAR)} anahtar × 2 dil · F vitrin `cikti` {cikti_tur} tur, donmuş kart")
     return 0
 
 
