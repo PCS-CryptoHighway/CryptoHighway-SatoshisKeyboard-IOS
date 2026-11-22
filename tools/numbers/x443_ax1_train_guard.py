@@ -803,6 +803,32 @@ def yasa_469(yasa: dict[str, list[str]]) -> None:
     if say < ASGARI_ROZET_ZINCIRI:
         yasa["V1"].append(f"R14 taraması {say} rozet zinciri gördü (< {ASGARI_ROZET_ZINCIRI}) — tarama daraldı")
 
+    # R14 yerleşimi: küçülmeyen rozet dar yuvada YER AÇAR (ref402 AX1 ölçümü: Arcade çipleri 503 > 356 · P06 380 > 356 ·
+    # P07 «BAĞLANIYO…») — çip satırı akar, P06 başlığı sözcük arasından sarar, P07 sütunları sığmazsa alt alta.
+    try:
+        ab = yorumsuz((U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift").read_text(encoding="utf-8"))
+        ua = yorumsuz((U / "SK/Uyanis/SKUyanisArcadeSahnesi.swift").read_text(encoding="utf-8"))
+        p06 = yorumsuz((U / "SK/Train/SKP06Parcalari.swift").read_text(encoding="utf-8"))
+        p07 = yorumsuz((U / "SK/Train/SKP07Parcalari.swift").read_text(encoding="utf-8"))
+        lik = yorumsuz((U / "SK/Train/Kalip/SKKalipLikidite.swift").read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R14 yerleşim dosyası okunamadı: {e}")
+    else:
+        mc = blok(ab, "struct SKMiktarCipleri: View", "\n}\n") or ""
+        if "SKAkisDuzeni(" not in mc or "HStack(" in mc:
+            yasa["R14"].append("Arcade miktar çipleri tek satır HStack — AX1'de beş çip kartı taşar (`SKAkisDuzeni` ile akmalı)")
+        um = blok(ua, "private func miktarCipleri(", "\n    }\n") or ""
+        if "SKAkisDuzeni(" not in um:
+            yasa["R14"].append("Uyanış Arcade miktar çipleri akmıyor (`SKAkisDuzeni`)")
+        if ".rdlYazi(.rozet).foregroundStyle(b.renk).multilineTextAlignment(.trailing).skSatirSarar()" not in p06:
+            yasa["R14"].append("P06 iki plan tablosu başlığı sözcük arasından sarmıyor — AX1'de tablo 380 > 356 pt taşar")
+        st = blok(p07, "struct SKTahminSutunlari<Sutun: View>: View", "\n}\n") or ""
+        if "ViewThatFits(in: .horizontal)" not in st or "VStack(" not in st or "SKTahminSutunlari(semboller: g.sira)" not in lik:
+            yasa["R14"].append("P07 sütunları sığmayınca alt alta dizilmiyor (`SKTahminSutunlari` ViewThatFits)")
+        dm = blok(p07, "struct SKDefterMerdiveni: View", "private var cizim: some View") or ""
+        if ".hidden()" not in dm or dm.count(".skSatirSarar(dogalEn: true)") < 2:
+            yasa["R14"].append("P07 çiziminde durum sözü yuvası yok — sütun kararı sözü görmez, «BAĞLANIYO…» kesilir")
+
     try:
         iki = yorumsuz(IKI.read_text(encoding="utf-8"))
         tk = yorumsuz((U / "SK/Terminal/SKTerminalKoku.swift").read_text(encoding="utf-8"))

@@ -56,7 +56,11 @@ ARK = U / "SK/Ekranlar/Arcade/SKArcadeKoku.swift"
 P09P = U / "SK/Train/SKP09Parcalari.swift"
 COINA = U / "Components/CryptoMarket/CoinAction.swift"
 STRK = U / "SK/Ekranlar/SKStreakKoku.swift"
-KORUNAN = [TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+ARKB = U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
+P06P = U / "SK/Train/SKP06Parcalari.swift"
+P07P = U / "SK/Train/SKP07Parcalari.swift"
+LIKP = U / "SK/Train/Kalip/SKKalipLikidite.swift"
+KORUNAN = [ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -264,6 +268,12 @@ MUT = [
     ("M143 akış satırı sabit sütun eni", AKISP, "                .frame(minWidth: normalize(40), alignment: .leading)", "                .frame(width: normalize(40), alignment: .leading)", "R14"),
     ("M144 akış satırı yeniden skTekSatir", AKISP, "                .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)\n                .skSatirSarar(dogalEn: !sarar)",
      "                .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)\n                .skTekSatir()", "R15"),
+    ("M145 Arcade çipleri yeniden HStack", ARKB, "        SKAkisDuzeni(aralik: normalizeWidth(6), satirAraligi: normalizeHeight(6)) {",
+     "        HStack(spacing: normalizeWidth(6)) {", "R14"),
+    ("M146 P06 başlığı yeniden tek satır doğal en", P06P, ".foregroundStyle(b.renk).multilineTextAlignment(.trailing).skSatirSarar()",
+     ".foregroundStyle(b.renk).skSatirSarar(dogalEn: true)", "R14"),
+    ("M147 P07 sütunları hep yan yana", LIKP, "SKTahminSutunlari(semboller: g.sira) { s in", "HStack { ForEach(g.sira, id: \\.self) { s in", "R14"),
+    ("M148 P07 durum sözü yuvası yok", P07P, "            .padding(normalize(4))\n            .hidden()\n", "            .padding(normalize(4))\n", "R14"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]

@@ -149,9 +149,9 @@ BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları ça
              "        let ad: String\n"
              "        let renk: Color\n"
              "    }\n")
-# #469: başlık rozeti küçülmez (`skSatirSarar(dogalEn: true)`); taban özetine dönerken eski `skTekSatir` satırına çevrilir.
+# #469: başlık rozeti küçülmez, sığmazsa sözcük arasından sarar (`skSatirSarar()`, sağa yaslı; ref402 AX1 tablo 380 > 356 pt); taban özetine dönerken eski `skTekSatir` satırına çevrilir.
 BASLIK_SATIRI = ("                ForEach(Array(basliklar.enumerated()), id: \\.offset) { _, b in\n"
-                 "                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skSatirSarar(dogalEn: true)\n")
+                 "                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).multilineTextAlignment(.trailing).skSatirSarar()\n")
 BASLIK_SATIRI_TABAN = ("                ForEach(SKIkiPlan.allCases) { p in\n"
                        "                    Text(verbatim: p.ad).rdlYazi(.rozet).foregroundStyle(p.renk).skTekSatir()\n")
 # I-P14b ekleri (kare 3 PICK sütunu · kare 4 ek tam satırlar · grafik başlıkları): geri alınınca P06 tabanı.
@@ -182,7 +182,7 @@ P14B_EKLER = [
     "            ForEach(Array(ekTamSatirlar.enumerated()), id: \\.offset) { _, t in\n"
     "                GridRow {\n"
     "                    Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)\n"
-    "                        .gridColumnAlignment(.leading).skTekSatir()\n"
+    "                        .gridColumnAlignment(.leading).skSatirSarar()\n"
     "                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()\n"
     "                        .gridCellColumns(2)\n"
     "                }\n"
@@ -194,7 +194,11 @@ P14B_EKLER = [
 P14B_YERINE = [("baslik: simdiBaslik ?? SKIkiPlan.now.ad))", "baslik: SKIkiPlan.now.ad))"),
                ("baslik: parcaliBaslik ?? AppLocale.t(", "baslik: AppLocale.t("),
                # #361 · KARAR 171 N2: seçim rozeti amber (cyan kâr/veri rolü); geri alınınca P06 tabanı.
-               ('value: "YOUR PICK"), renk: .rdlAmber)', 'value: "YOUR PICK"), renk: .rdlVurgu)')]
+               ('value: "YOUR PICK"), renk: .rdlAmber)', 'value: "YOUR PICK"), renk: .rdlVurgu)'),
+               # #469 (ref402 AX1 «AVG + FEE» %93'e küçülüyordu): satır etiketi küçülmez, sözcük arasından sarar; taban
+               # özetine dönerken iki taban satırı (tam satır + satır) eski `skTekSatir`e çevrilir.
+               (".gridColumnAlignment(.leading).skSatirSarar()", ".gridColumnAlignment(.leading).skTekSatir()"),
+               (".gridColumnAlignment(.leading).skSatirSarar()", ".gridColumnAlignment(.leading).skTekSatir()")]
 DAGITIMSIZ = "        if let k = SKYaymaKurulumu(baglam.ders.sabitler) {\n"
 
 

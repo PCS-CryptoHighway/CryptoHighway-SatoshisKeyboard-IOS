@@ -127,7 +127,8 @@ private struct SKArcadeTurKarti: View {
     let tur: SKArcadeTurDTO
 
     private func miktarCipleri(girdi: Bool) -> some View {
-        HStack(spacing: normalize(8)) {
+        // #469: miktar çipi küçülmez — sığmayan alt satıra akar (`SKAkisDuzeni`; L'de tek satır, görünüm aynı).
+        SKAkisDuzeni(aralik: normalize(8), satirAraligi: normalize(8)) {
             ForEach(tur.stakes, id: \.self) { m in
                 let secili = akis.arcadeMiktar == m
                 Button {

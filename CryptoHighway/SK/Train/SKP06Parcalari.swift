@@ -154,7 +154,7 @@ struct SKIkiPlanTablosu: View {
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                 ForEach(Array(basliklar.enumerated()), id: \.offset) { _, b in
-                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skSatirSarar(dogalEn: true)
+                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).multilineTextAlignment(.trailing).skSatirSarar()
                 }
             }
             if let secim {
@@ -192,7 +192,7 @@ struct SKIkiPlanTablosu: View {
             if let t = tamSatir {
                 GridRow {
                     Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
-                        .gridColumnAlignment(.leading).skTekSatir()
+                        .gridColumnAlignment(.leading).skSatirSarar()
                     Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
                         .gridCellColumns(2)
                 }
@@ -200,7 +200,7 @@ struct SKIkiPlanTablosu: View {
             ForEach(Array(ekTamSatirlar.enumerated()), id: \.offset) { _, t in
                 GridRow {
                     Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
-                        .gridColumnAlignment(.leading).skTekSatir()
+                        .gridColumnAlignment(.leading).skSatirSarar()
                     Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
                         .gridCellColumns(2)
                 }
@@ -211,7 +211,7 @@ struct SKIkiPlanTablosu: View {
     private func satir(_ s: Satir) -> some View {
         GridRow {
             Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
-                .gridColumnAlignment(.leading).skTekSatir()
+                .gridColumnAlignment(.leading).skSatirSarar()
             Text(verbatim: s.simdi).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.simdiRengi).skTekSatir()
             Text(verbatim: s.parcali).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.parcaliRengi).skTekSatir()
         }

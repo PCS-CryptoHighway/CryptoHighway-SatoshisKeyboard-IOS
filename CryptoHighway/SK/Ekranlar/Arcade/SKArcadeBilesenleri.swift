@@ -139,7 +139,9 @@ struct SKMiktarCipleri: View {
     let sec: (Double) -> Void
 
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        // #469 (ref402 AX1: beş çip 503 pt, kart 356 pt): çip küçülmez — sığmayan çip alt satıra akar (`SKAkisDuzeni`);
+        // L'de beşi tek satırda (görünüm aynı).
+        SKAkisDuzeni(aralik: normalizeWidth(6), satirAraligi: normalizeHeight(6)) {
             ForEach(miktarlar, id: \.self) { m in
                 let s = m == secili
                 Button {

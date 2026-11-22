@@ -64,11 +64,10 @@ struct SKX469RozetOlcumu: View {
                 .init(etiket: "NET P/L", simdi: SKSanalDolar.pnl(-163.95, dil: dil), parcali: SKSanalDolar.pnl(-54.92, dil: dil),
                       simdiRengi: .rdlZarar, parcaliRengi: .rdlZarar),
             ], secim: .spread))),
-            ("P07", kart / 3, AnyView(VStack(spacing: normalize(6)) {
-                SKTahminSutunu(sembol: "BTC", parite: nil, olcek: nil, merdiven: [0.5, 1, 2], tahmin: nil, acik: true,
-                               baglaniyor: true, sec: { _ in })
-                SKTahminSutunu(sembol: "ETH", parite: nil, olcek: nil, merdiven: [0.5, 1, 2], tahmin: nil, acik: true,
-                               baglaniyor: false, sec: { _ in })
+            // P07: gerçek sütun dizilişi (`SKTahminSutunlari`, SKKalipLikidite'nin kullandığı) — üç parite, BAĞLANIYOR / OFFLINE.
+            ("P07", kart, AnyView(SKTahminSutunlari(semboller: ["BTC", "ETH", "SOL"]) { s in
+                SKTahminSutunu(sembol: s, parite: nil, olcek: nil, merdiven: [0.5, 1, 2], tahmin: nil, acik: true,
+                               baglaniyor: s == "BTC", sec: { _ in })
             })),
         ]
     }
