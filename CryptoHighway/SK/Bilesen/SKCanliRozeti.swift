@@ -60,8 +60,7 @@ struct SKCanliRozeti: View {
                 Text(AppLocale.t("sk.rozet.canli", value: "LIVE"))
             }
             .rdlYazi(.rozet)
-            .lineLimit(1)
-            .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
+            .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez
             .foregroundStyle(Color.rdlVeri)
             .rdlTusIcBoslugu(.rozet, 6)
             .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
@@ -70,8 +69,7 @@ struct SKCanliRozeti: View {
         case .baglaniyor:
             Text(AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
                 .rdlYazi(.rozet)
-                .lineLimit(1)
-                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
+                .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.horizontal, normalize(6))
                 .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
@@ -81,8 +79,7 @@ struct SKCanliRozeti: View {
             // çerçeveli (VIRTUAL $ rozetiyle aynı sakin dil; alarm rengi yok).
             Text(AppLocale.t("terminal.price.lastKnown", value: "LAST TRADE"))
                 .rdlYazi(.rozet)
-                .lineLimit(1)
-                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
+                .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlTusIcBoslugu(.rozet, 6)
                 .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
@@ -91,8 +88,7 @@ struct SKCanliRozeti: View {
             Text(cevrimdisiSayisi.map { AppLocale.t("sk.rozet.cevrimdisiSayisi", SKSayi.sayi(Double($0), hane: 0, dil: AppLocale.paraDili)) }
                  ?? AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
                 .rdlYazi(.rozet)
-                .lineLimit(1)
-                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
+                .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlAmber)
                 .rdlTusIcBoslugu(.rozet, 6)
                 .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
@@ -114,8 +110,7 @@ struct SKSanalDolarRozeti: View {
     var body: some View {
         Text(AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"))
             .rdlYazi(.rozet)
-            .lineLimit(1)
-            .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
+            .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez
             .foregroundStyle(Color.rdlSoluk)
             .rdlTusIcBoslugu(.rozet, 6)
             .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür

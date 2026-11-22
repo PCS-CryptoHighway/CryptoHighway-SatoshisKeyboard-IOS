@@ -62,8 +62,8 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      yer sütunu `frame(width: 44)` + `skTekSatir`, ref402 AX1 «DEF…») ortak defter satırı `SKDefterIkiYan`; yer en az 44 pt, «SEN» vurgusu kalır.
   R13 ROZET KÜÇÜLMEZ (#458 ek, ref402 AX1 TAPE: «SEN» / «AD YOK» rozeti %87'ye küçülüyordu) — kök: `SKRozet` sabit boy
      `frame(height: rozetYuksekligi)` (18 pt) + yazıda `skTekSatir` (ölçek tabanı); AX1 puntosu 18 pt'ye sığmayınca yazı
-     küçülüyordu. Şimdi `SKRozet` yazısı `lineLimit(1)` + `fixedSize()` (doğal en, sözcük bölünmez), boy `frame(minHeight:)`
-     (L'de aynı 18 pt, AX1'de büyür); sembol `skTekSatir`sız. Aynı rol `SKCanliRozeti` (LIVE · CONNECTING · LAST TRADE ·
+     küçülüyordu. Şimdi `SKRozet` yazısı adlı sözleşme `skSatirSarar(dogalEn: true)` (doğal en, tek satır, sözcük bölünmez), boy `frame(minHeight:)`
+     (L'de aynı 18 pt, AX1'de büyür); sembol de aynı sözleşmeden. Aynı rol `SKCanliRozeti` (LIVE · CONNECTING · LAST TRADE ·
      OFFLINE) + `SKSanalDolarRozeti` de aynı. TARAMA: `SKRozet(` çağrısının zincirinde küçültme / sabit en / sabit boy yok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
@@ -586,14 +586,14 @@ def main() -> int:
     else:
         if ".skTekSatir()" in rg or ".minimumScaleFactor(" in rg:
             yasa["R13"].append("SKRozet: `skTekSatir` / `minimumScaleFactor` — rozet yazısı AX1'de küçülür")
-        if not re.search(r"RDLCarpanliMetin\(metin\)\s*\.rdlYazi\(\.rozet\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)", rg):
-            yasa["R13"].append("SKRozet yazısı tek satır doğal en değil (`lineLimit(1)` + `fixedSize()`)")
+        if not re.search(r"RDLCarpanliMetin\(metin\)\s*\.rdlYazi\(\.rozet\)\s*\.skSatirSarar\(dogalEn: true\)", rg):
+            yasa["R13"].append("SKRozet yazısı tek satır doğal en değil (`skSatirSarar(dogalEn: true)`)")
         if "frame(height: RDLOlcu.rozetYuksekligi)" in rg or "frame(minHeight: RDLOlcu.rozetYuksekligi)" not in rg:
             yasa["R13"].append("SKRozet boyu sabit (18 pt) — AX1'de yazı sığmaz, küçülür; `frame(minHeight:)` olmalı")
     if cz:
         if ".skTekSatir()" in cz or ".minimumScaleFactor(" in cz or "frame(height: RDLOlcu.rozetYuksekligi)" in cz:
             yasa["R13"].append("SKCanliRozeti / SKSanalDolarRozeti: rozet yazısı küçülür ya da boy sabit (aynı rol)")
-        if cz.count(".lineLimit(1)") < 5 or cz.count("frame(minHeight: RDLOlcu.rozetYuksekligi)") < 5:
+        if cz.count(".skSatirSarar(dogalEn: true)") < 5 or cz.count("frame(minHeight: RDLOlcu.rozetYuksekligi)") < 5:
             yasa["R13"].append("SKCanliRozeti / SKSanalDolarRozeti: beş rozet dalı doğal en + taban boy değil")
     rzsay = 0
     for tp in sorted((U).rglob("*.swift")):

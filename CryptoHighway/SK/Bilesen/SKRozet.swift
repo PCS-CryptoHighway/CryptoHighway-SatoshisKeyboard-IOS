@@ -51,17 +51,18 @@ struct SKRozet: View {
             if let sembol {
                 Image(systemName: sembol)
                     .rdlYazi(.rozet)
+                    .skSatirSarar(dogalEn: true)
                     .accessibilityHidden(true)
             }
             // Rozet çarpan taşıyabilir ("RARE 3x"): kasa x'i büyütmesin —
             // tek yol `RDLCarpanliMetin` (KARAR 62 b; çarpansız metinde aynı çıktı).
             if !metin.isEmpty || sembol == nil {
-                // #458 (AX1 ref402: «SEN» / «AD YOK» %87'ye küçülüyordu): tek satır, DOĞAL en; ölçek tabanı yok.
+                // #458 (AX1 ref402: «SEN» / «AD YOK» %87'ye küçülüyordu): adlı sözleşme `skSatirSarar(dogalEn: true)` —
+                // tek satır, DOĞAL en; ölçek tabanı yok.
                 // Rozet içinde sözcük bölünmez; sığmazsa rozet büyür (dış `fixedSize`), satırı sarmak çağıranın işi.
                 RDLCarpanliMetin(metin)
                     .rdlYazi(.rozet)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .skSatirSarar(dogalEn: true)
             }
         }
         .foregroundStyle(bicim == .dolgu ? murekkep : renk)
