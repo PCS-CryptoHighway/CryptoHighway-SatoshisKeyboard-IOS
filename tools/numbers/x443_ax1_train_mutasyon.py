@@ -40,12 +40,14 @@ BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
 DEFTER = U / "SK/Train/SKDefter.swift"
 KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
 MANIP = U / "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift"
+ROZET = U / "SK/Bilesen/SKRozet.swift"
+CANLI = U / "SK/Bilesen/SKCanliRozeti.swift"
 P18K = U / "SK/Train/SKP18Karnesi.swift"
 P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
 P07K = U / "SK/Train/SKP07Karnesi.swift"
 P09K = U / "SK/Train/SKP09Karnesi.swift"
-KORUNAN = [MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -225,6 +227,12 @@ MUT = [
     ("M125 TAPE fiyat küçülür", MANIP, ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skSatirSarar(dogalEn: !sarar)",
      ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skTekSatir()", "R12"),
     ("M126 TAPE SEN vurgusu silinir", MANIP, ".background(r.mine ? Color.rdlVurgu.opacity(0.08) : Color.clear, in: Capsule())", ".background(Color.clear)", "R12"),
+    ("M127 rozet yazısı yeniden küçülür", ROZET, "                    .lineLimit(1)\n                    .fixedSize()", "                    .skTekSatir()", "R13"),
+    ("M128 rozet boyu yeniden sabit 18", ROZET, ".frame(minHeight: RDLOlcu.rozetYuksekligi)", ".frame(height: RDLOlcu.rozetYuksekligi)", "R13"),
+    ("M129 LIVE rozeti küçülür", CANLI, "            .lineLimit(1)\n            .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez\n            .foregroundStyle(Color.rdlVeri)",
+     "            .skTekSatir()\n            .foregroundStyle(Color.rdlVeri)", "R13"),
+    ("M130 rozet çağrısı dıştan ölçeklenir", MANIP, "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu)",
+     "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu).minimumScaleFactor(0.7)", "R13"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]

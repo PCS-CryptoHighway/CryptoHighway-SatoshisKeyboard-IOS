@@ -60,38 +60,42 @@ struct SKCanliRozeti: View {
                 Text(AppLocale.t("sk.rozet.canli", value: "LIVE"))
             }
             .rdlYazi(.rozet)
-            .skTekSatir()
+            .lineLimit(1)
+            .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
             .foregroundStyle(Color.rdlVeri)
             .rdlTusIcBoslugu(.rozet, 6)
-            .frame(height: RDLOlcu.rozetYuksekligi)
+            .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
             .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
             .accessibilityLabel(AppLocale.t("sk.rozet.canli.a11y", value: "Live prices"))
         case .baglaniyor:
             Text(AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .lineLimit(1)
+                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.horizontal, normalize(6))
-                .frame(height: RDLOlcu.rozetYuksekligi)
+                .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
         case .sonIslem:
             // X135: bağlı, akış canlı, bu sembolde son işlem > 5 s — OFFLINE değil,
             // LIVE da değil. Onaylı CH sözü (`terminal.price.lastKnown`), soluk ve
             // çerçeveli (VIRTUAL $ rozetiyle aynı sakin dil; alarm rengi yok).
             Text(AppLocale.t("terminal.price.lastKnown", value: "LAST TRADE"))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .lineLimit(1)
+                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlTusIcBoslugu(.rozet, 6)
-                .frame(height: RDLOlcu.rozetYuksekligi)
+                .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
         case .cevrimdisi:
             Text(cevrimdisiSayisi.map { AppLocale.t("sk.rozet.cevrimdisiSayisi", SKSayi.sayi(Double($0), hane: 0, dil: AppLocale.paraDili)) }
                  ?? AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .lineLimit(1)
+                .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
                 .foregroundStyle(Color.rdlAmber)
                 .rdlTusIcBoslugu(.rozet, 6)
-                .frame(height: RDLOlcu.rozetYuksekligi)
+                .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlAmber.opacity(0.6), lineWidth: 1))
         }
     }
@@ -110,10 +114,11 @@ struct SKSanalDolarRozeti: View {
     var body: some View {
         Text(AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"))
             .rdlYazi(.rozet)
-            .skTekSatir()
+            .lineLimit(1)
+            .fixedSize()   // #458: rozet yazısı doğal eninde, küçülmez
             .foregroundStyle(Color.rdlSoluk)
             .rdlTusIcBoslugu(.rozet, 6)
-            .frame(height: RDLOlcu.rozetYuksekligi)
+            .frame(minHeight: RDLOlcu.rozetYuksekligi)   // #458: boy taban, AX1'de büyür
             .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
     }
 }

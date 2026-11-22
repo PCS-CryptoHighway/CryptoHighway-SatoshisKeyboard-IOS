@@ -221,12 +221,13 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
 
 
 # K (h) SKRozet `sembol` eki (Brif 548 · orkestra ONAY): sembol dalları çıkarılınca gövde a086315f'teki gövdeyle birebir.
+# #458 (AX1 rozet %87'ye küçülüyordu, «küçültme yok» kuralı): kanon güncellendi — yazı `lineLimit(1)` + `fixedSize()`
+# (ölçek tabanı yok), sembol `skTekSatir`sız, boy `frame(minHeight:)` (L'de bugünkü 18 pt aynı, AX1'de büyür).
 ROZET = UYG / "SK" / "Bilesen" / "SKRozet.swift"
 ROZET_SEMBOL_DALI = """
             if let sembol {
                 Image(systemName: sembol)
                     .rdlYazi(.rozet)
-                    .skTekSatir()
                     .accessibilityHidden(true)
             }"""
 ROZET_KANON = """
@@ -237,11 +238,12 @@ ROZET_KANON = """
             }
             RDLCarpanliMetin(metin)
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .lineLimit(1)
+                .fixedSize()
         }
         .foregroundStyle(bicim == .dolgu ? murekkep : renk)
         .rdlTusIcBoslugu(.rozet, 6)
-        .frame(height: RDLOlcu.rozetYuksekligi)
+        .frame(minHeight: RDLOlcu.rozetYuksekligi)
         .background(bicim == .dolgu ? renk : .clear,
                     in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
         .overlay {
@@ -266,7 +268,7 @@ def rozet(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("(h) SKRozet sembol dalı tablodaki biçimde değil")
         return
     g = g.replace(duz(ROZET_SEMBOL_DALI), "", 1)
-    m = re.search(r"if !metin\.isEmpty \|\| sembol == nil \{ (RDLCarpanliMetin\(metin\) \.rdlYazi\(\.rozet\) \.skTekSatir\(\)) \}", g)
+    m = re.search(r"if !metin\.isEmpty \|\| sembol == nil \{ (RDLCarpanliMetin\(metin\) \.rdlYazi\(\.rozet\) \.lineLimit\(1\) \.fixedSize\(\)) \}", g)
     if not m:
         yasa["K"].append("(h) SKRozet metni `sembol == nil` iken koşulsuz çizilmiyor")
         return

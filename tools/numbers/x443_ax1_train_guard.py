@@ -60,6 +60,11 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      kör noktası): Train yığınında `skTekSatir` ile yan yana SAYI tavanlı `frame(maxWidth: normalizeWidth(` / `frame(maxWidth:
      … ? … : normalizeWidth(` (sabit tavanlı sütun) yok. Rol kuralı (denetci-3): Manipulation TAPE satırı (`SKManipSeritKarti`,
      yer sütunu `frame(width: 44)` + `skTekSatir`, ref402 AX1 «DEF…») ortak defter satırı `SKDefterIkiYan`; yer en az 44 pt, «SEN» vurgusu kalır.
+  R13 ROZET KÜÇÜLMEZ (#458 ek, ref402 AX1 TAPE: «SEN» / «AD YOK» rozeti %87'ye küçülüyordu) — kök: `SKRozet` sabit boy
+     `frame(height: rozetYuksekligi)` (18 pt) + yazıda `skTekSatir` (ölçek tabanı); AX1 puntosu 18 pt'ye sığmayınca yazı
+     küçülüyordu. Şimdi `SKRozet` yazısı `lineLimit(1)` + `fixedSize()` (doğal en, sözcük bölünmez), boy `frame(minHeight:)`
+     (L'de aynı 18 pt, AX1'de büyür); sembol `skTekSatir`sız. Aynı rol `SKCanliRozeti` (LIVE · CONNECTING · LAST TRADE ·
+     OFFLINE) + `SKSanalDolarRozeti` de aynı. TARAMA: `SKRozet(` çağrısının zincirinde küçültme / sabit en / sabit boy yok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -117,6 +122,8 @@ ASGARI_KOTASYON = 150
 DEFTER = U / "SK/Train/SKDefter.swift"
 KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
 MANIP = U / "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift"
+ROZET = U / "SK/Bilesen/SKRozet.swift"
+CANLI = U / "SK/Bilesen/SKCanliRozeti.swift"
 P18K = U / "SK/Train/SKP18Karnesi.swift"
 P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
@@ -189,7 +196,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -566,6 +573,46 @@ def main() -> int:
             yasa["R12"].append("Manipulation TAPE: `skTekSatir` / küçültme / sabit sütun eni geri geldi (AX1 «DEF…»)")
         if "frame(minWidth: normalizeWidth(44), alignment: .trailing)" not in sk or "r.mine ? Color.rdlVurgu.opacity(0.08)" not in sk:
             yasa["R12"].append("Manipulation TAPE: yer sütunu en az 44 pt hizası ya da «SEN» satır vurgusu yok (eksiltme)")
+    # R13 — rozet küçülmez (SKRozet + SKCanliRozeti + çağrı zinciri taraması)
+    try:
+        rz = yorumsuz(ROZET.read_text(encoding="utf-8"))
+        cz = yorumsuz(CANLI.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"rozet dosyası okunamadı: {e}")
+        rz = cz = ""
+    rg = blok(rz, "struct SKRozet: View", "\n}") or ""
+    if not rg:
+        yasa["V1"].append("SKRozet gövdesi yok")
+    else:
+        if ".skTekSatir()" in rg or ".minimumScaleFactor(" in rg:
+            yasa["R13"].append("SKRozet: `skTekSatir` / `minimumScaleFactor` — rozet yazısı AX1'de küçülür")
+        if not re.search(r"RDLCarpanliMetin\(metin\)\s*\.rdlYazi\(\.rozet\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)", rg):
+            yasa["R13"].append("SKRozet yazısı tek satır doğal en değil (`lineLimit(1)` + `fixedSize()`)")
+        if "frame(height: RDLOlcu.rozetYuksekligi)" in rg or "frame(minHeight: RDLOlcu.rozetYuksekligi)" not in rg:
+            yasa["R13"].append("SKRozet boyu sabit (18 pt) — AX1'de yazı sığmaz, küçülür; `frame(minHeight:)` olmalı")
+    if cz:
+        if ".skTekSatir()" in cz or ".minimumScaleFactor(" in cz or "frame(height: RDLOlcu.rozetYuksekligi)" in cz:
+            yasa["R13"].append("SKCanliRozeti / SKSanalDolarRozeti: rozet yazısı küçülür ya da boy sabit (aynı rol)")
+        if cz.count(".lineLimit(1)") < 5 or cz.count("frame(minHeight: RDLOlcu.rozetYuksekligi)") < 5:
+            yasa["R13"].append("SKCanliRozeti / SKSanalDolarRozeti: beş rozet dalı doğal en + taban boy değil")
+    rzsay = 0
+    for tp in sorted((U).rglob("*.swift")):
+        try:
+            kod = tp.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        for m in re.finditer(r"SKRozet\(", kod):
+            i, d = m.end(), 1
+            while d and i < len(kod):
+                d += {"(": 1, ")": -1}.get(kod[i], 0)
+                i += 1
+            rzsay += 1
+            zm = re.match(r"(\s*\.[a-zA-Z]+\([^\n]*\))+", kod[i:i + 300])
+            if zm and re.search(r"minimumScaleFactor|skTekSatir|frame\((max)?[wW]idth|lineLimit|frame\(height", zm.group(0)):
+                yasa["R13"].append(f"{tp.relative_to(U)}:{kod[:m.start()].count(chr(10)) + 1}: SKRozet çağrısı dıştan küçültülüyor / sınırlanıyor")
+    if rzsay < 150:
+        yasa["V1"].append(f"R13 taraması {rzsay} SKRozet çağrısı gördü (< 150) — tarama daraldı")
+
     tavan = (re.compile(r"\.skTekSatir\(\)\s*\.frame\(maxWidth:[^\n]*normalizeWidth\("),
              re.compile(r"\.frame\(maxWidth:[^\n]*normalizeWidth\([^\n]*\)\s*\.skTekSatir\(\)"))
     for tp in sorted(TRAIN.rglob("*.swift")):
@@ -588,7 +635,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · "
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 

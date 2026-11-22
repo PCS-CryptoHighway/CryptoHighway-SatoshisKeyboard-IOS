@@ -51,20 +51,24 @@ struct SKRozet: View {
             if let sembol {
                 Image(systemName: sembol)
                     .rdlYazi(.rozet)
-                    .skTekSatir()
                     .accessibilityHidden(true)
             }
             // Rozet çarpan taşıyabilir ("RARE 3x"): kasa x'i büyütmesin —
             // tek yol `RDLCarpanliMetin` (KARAR 62 b; çarpansız metinde aynı çıktı).
             if !metin.isEmpty || sembol == nil {
+                // #458 (AX1 ref402: «SEN» / «AD YOK» %87'ye küçülüyordu): tek satır, DOĞAL en; ölçek tabanı yok.
+                // Rozet içinde sözcük bölünmez; sığmazsa rozet büyür (dış `fixedSize`), satırı sarmak çağıranın işi.
                 RDLCarpanliMetin(metin)
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
         .foregroundStyle(bicim == .dolgu ? murekkep : renk)
         .rdlTusIcBoslugu(.rozet, 6)
-        .frame(height: RDLOlcu.rozetYuksekligi)
+        // #458: boy TABAN (L'de 18 pt, bugünkü rozet aynı); AX1'de yazı 18 pt'ye sığmayınca sabit boy yazıyı
+        // küçültüyordu (`skTekSatir` ölçek tabanı) — şimdi rozet yazıyla büyür.
+        .frame(minHeight: RDLOlcu.rozetYuksekligi)
         // Dolgu KART MALZEMESİ değildir (`kap_zemini_guard` Z1 kart kabını
         // sayar); rozet rengin kendisini giyer — `background(_:in:)` idiomu.
         .background(bicim == .dolgu ? renk : .clear,

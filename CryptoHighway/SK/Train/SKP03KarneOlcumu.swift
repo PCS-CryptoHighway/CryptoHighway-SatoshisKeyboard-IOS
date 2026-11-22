@@ -12,6 +12,8 @@
 //  Rol kuralı: aynı dosyanın P05 YAKIN / KOVALAMA tablosu da (aynı eski satır yapısından ızgaraya geçti) ölçülür.
 //  denetci-3 (#458 RET ek): Train dışındaki tek sabit sütunlu defter adayı Manipulation TAPE (`SKManipSeritKarti`,
 //  yer sütunu `frame(width: 44)` + `skTekSatir`) de aynı ölçümde: «DEFTER» / «BOOK» · «EĞRİ» / «CURVE» kesiliyor mu?
+//  ROZET: ortak rozet rolü (`SKRozet` üç biçim + sembol, `SKCanliRozeti` dört hâl, `SKSanalDolarRozeti`) aynı ölçümde —
+//  AX1'de yazı 18 pt sabit boya sığmayıp küçülüyordu (#458 ek).
 //  Satırlar `SKSeritSatiriDTO` biçiminde (Server `tapeSatiri` alanları); fiyat / tutar en uzun haneli örnek.
 //
 //  Fikstür: P03 = tarama 10 test hesabının canlı karnesindeki sayılar (TR kare `w3-AX1-p03-karne-NET-kesik.png`:
@@ -37,6 +39,27 @@ struct SKP03KarneOlcumu: View {
         SKSeritSatiriDTO(at: "2026-11-21T05:40:31.000Z", side: "buy", kind: "trade", price: 0.0004276, tokens: 23_386_342, quoteUsd: 10_000, venue: "book", mine: false),
     ]
 
+    /// Rozet rolünün bütün biçimleri, gerçek sözlerle (en uzunları: «CONNECTING» · «LAST TRADE» · «NO NAMES»).
+    static var rozetler: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.sen", "YOU"), renk: .rdlVurgu, bicim: .dolgu)
+                SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.serit.adsiz", "NO NAMES"), renk: .rdlSoluk, bicim: .ciplak)
+                SKRozet(metin: AppLocale.t("sk.train.p02.seferBitti", value: "Campaign over"), renk: .rdlZarar)
+            }
+            HStack(spacing: normalizeWidth(6)) {
+                SKRozet(metin: "", renk: .rdlKazanc, sembol: "checkmark")
+                SKCanliRozeti(durum: .canli)
+                SKCanliRozeti(durum: .baglaniyor)
+                SKSanalDolarRozeti()
+            }
+            HStack(spacing: normalizeWidth(6)) {
+                SKCanliRozeti(durum: .sonIslem)
+                SKCanliRozeti(durum: .cevrimdisi)
+            }
+        }
+    }
+
     static func cozumle(_ js: String) -> [String: SKHamJSON] {
         (try? JSONDecoder().decode([String: SKHamJSON].self, from: Data(js.utf8))) ?? [:]
     }
@@ -51,6 +74,7 @@ struct SKP03KarneOlcumu: View {
                     SKKalipKarnesi(dersId: "P05", karne: Self.cozumle(Self.p05))
                 }
                 SKManipSeritKarti(rows: Self.serit)
+                Self.rozetler
                 Text(verbatim: sonuc)
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
@@ -80,13 +104,13 @@ struct SKP03KarneOlcumu: View {
             : UIApplication.shared.preferredContentSizeCategory == .accessibilityMedium ? "AX1"
             : UIApplication.shared.preferredContentSizeCategory.rawValue
         do {
-            for ad in ["P03", "P05", "TAPE"] {
+            for ad in ["P03", "P05", "TAPE", "ROZET"] {
                 SKTekSatirOlcumu.basla()
-                let govde: AnyView = ad == "TAPE"
-                    ? AnyView(SKManipSeritKarti(rows: serit))
+                let govde: AnyView = ad == "TAPE" ? AnyView(SKManipSeritKarti(rows: serit))
+                    : ad == "ROZET" ? AnyView(Self.rozetler)
                     : AnyView(SKKalipKarnesi(dersId: ad, karne: cozumle(ad == "P03" ? p03 : p05)))
                 // TAPE kendi kartını çizer, Manipulation kaydırması `padding(normalize(12))`; Train ortamı yok.
-                let gw = ad == "TAPE" ? alan.width - 2 * normalize(12) : w
+                let gw = ad == "TAPE" || ad == "ROZET" ? alan.width - 2 * normalize(12) : w
                 let r = ImageRenderer(content: govde
                     .environment(\.skKotasyonEtiketiSarar, ad != "TAPE")
                     .frame(width: gw)
