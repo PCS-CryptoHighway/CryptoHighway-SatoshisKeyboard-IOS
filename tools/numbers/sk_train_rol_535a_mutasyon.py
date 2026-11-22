@@ -87,8 +87,8 @@ MUTANTLAR = [
     ("B2 P03 sonuç tek renk", CAG, ".foregroundStyle(SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))", ".foregroundStyle(Color.rdlSoluk)"),
     ("B3 P04 held elle", T + "SKBolgeSunum.swift", "case .held: return SKTrainRolSunum.bolgeSonucRolu(tuttu: true)", "case .held: return .veri"),
     ("B3b P04 durumRengi elle", BOL, "        d.rol.renk\n", "        d == .held ? .rdlVeri : d.rol.renk\n"),
-    ("B4 karne tuttu kazanç (eski)", KAR, "renkler: [.rdlMetin, .rdlMetin, SKTrainRolSunum.bolgeSonucRengi(tuttu: true),",
-     "renkler: [.rdlMetin, .rdlMetin, .rdlKazanc,"),
+    ("B4 karne tuttu kazanç (eski)", KAR, "KB.sayi(r.n(\"tuttu\")) : \"—\", renk: SKTrainRolSunum.bolgeSonucRengi(tuttu: true)),",
+     "KB.sayi(r.n(\"tuttu\")) : \"—\", renk: .rdlKazanc),"),
     # ── A (ses çağıranı) ──
     ("A1 P02 çift basış sesi (eski)", SIN, "        // Blok 535-a rol 4:", "        SFXManager.shared.playEnhanced(ActionSound.action, haptic: .medium)\n        // Blok 535-a rol 4:"),
     ("A2 P02 successPop (eski)", SIN, "        if hata == nil { secilenKesme = nil }",

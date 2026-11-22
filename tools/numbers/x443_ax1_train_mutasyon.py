@@ -39,12 +39,15 @@ P14K = U / "SK/Train/SKP14Kosu.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
 DEFTER = U / "SK/Train/SKDefter.swift"
 KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
+MANIP = U / "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift"
+ROZET = U / "SK/Bilesen/SKRozet.swift"
+CANLI = U / "SK/Bilesen/SKCanliRozeti.swift"
 P18K = U / "SK/Train/SKP18Karnesi.swift"
 P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
 P07K = U / "SK/Train/SKP07Karnesi.swift"
 P09K = U / "SK/Train/SKP09Karnesi.swift"
-KORUNAN = [DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -204,6 +207,34 @@ MUT = [
      "                        } else if false {", "I1"),
     ("M114 birimli dal yok", KOT, "        if birimli.contains(i) {", "        if false {", "I1"),
     ("M80 P10 tahmin defteri eski satır", P10K, "                SKDefterIzgarasi(basliklar: [],\n", "                SKP10DefterSatiri(basliklar: [],\n", "R11"),
+    # #458 — P03 «Kırılım defterin» / P05 YAKIN-KOVALAMA ortak ızgarada; kesme / küçültme geri gelirse kırmızı.
+    ("M115 P03 kırılım tablosu ızgarasız", KALIPK, 'SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p03.tablo.secim"',
+     'SKEskiTablo(basliklar: [AppLocale.t("sk.train.p03.tablo.secim"', "R12"),
+    ("M116 P05 yakın/kovalama ızgarasız", KALIPK, 'return SKDefterIzgarasi(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"',
+     'return SKEskiTablo(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"', "R12"),
+    ("M117 eski tablo satırı geri", KALIPK, "// MARK: - P02\n", "private struct SKKarneTabloSatiri: View { var body: some View { EmptyView() } }\n// MARK: - P02\n", "R12"),
+    ("M118 P03 NET sütunu tavanlı (52 pt, «NET…»)", KALIPK, "            SKKarneBasligi(metin: AppLocale.t(\"sk.train.p03.defter\", value: \"Your breakout ledger\"))\n",
+     "            SKKarneBasligi(metin: AppLocale.t(\"sk.train.p03.defter\", value: \"Your breakout ledger\"))\n"
+     "            Text(verbatim: \"NET\").skTekSatir().frame(maxWidth: normalizeWidth(52), alignment: .trailing)\n", "R12"),
+    ("M119 BEKLE tutarı küçülür", KALIPK, "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]",
+     "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]\n        _ = Text(\"\").minimumScaleFactor(0.76)", "R12"),
+    ("M121 P03 ad sütunu harf bölünür", KALIPK, "nesneDegeri ?? [:]) },\n                             // Seçim adı yalnız sözcük arasından sarar (AX1 TR «SEÇİLMED / İ» harf bölünmesi); sığmazsa yığın.\n                             birimli: [0])",
+     "nesneDegeri ?? [:]) })", "R12"),
+    ("M122 P05 ad sütunu harf bölünür", KALIPK, "h(stop(l), .rdlMetin)],\n            ], birimli: [0])", "h(stop(l), .rdlMetin)],\n            ])", "R12"),
+    ("M123 TAPE yer sütunu yeniden sabit 44 + tek satır", MANIP, ".skSatirSarar(dogalEn: !sarar)\n                            .frame(minWidth: normalizeWidth(44), alignment: .trailing)",
+     ".skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)", "R12"),
+    ("M124 TAPE iki yan değil (tek HStack)", MANIP, "SKDefterIkiYan(sol: { sarar in", "SKEskiSerit(sol: { sarar in", "R12"),
+    ("M125 TAPE fiyat küçülür", MANIP, ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skSatirSarar(dogalEn: !sarar)",
+     ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skTekSatir()", "R12"),
+    ("M126 TAPE SEN vurgusu silinir", MANIP, ".background(r.mine ? Color.rdlVurgu.opacity(0.08) : Color.clear, in: Capsule())", ".background(Color.clear)", "R12"),
+    ("M127 rozet yazısı yeniden küçülür", ROZET, "RDLCarpanliMetin(metin)\n                    .rdlYazi(.rozet)\n                    .skSatirSarar(dogalEn: true)", "RDLCarpanliMetin(metin)\n                    .rdlYazi(.rozet)\n                    .skTekSatir()", "R13"),
+    ("M128 rozet boyu yeniden sabit 18", ROZET, ".frame(minHeight: RDLOlcu.rozetYuksekligi)", ".frame(height: RDLOlcu.rozetYuksekligi)", "R13"),
+    ("M129 LIVE rozeti küçülür", CANLI, "            .skSatirSarar(dogalEn: true)   // #458: rozet yazısı doğal eninde, küçülmez\n            .foregroundStyle(Color.rdlVeri)",
+     "            .skTekSatir()\n            .foregroundStyle(Color.rdlVeri)", "R13"),
+    ("M130 rozet çağrısı dıştan ölçeklenir", MANIP, "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu)",
+     "SKRozet(metin: SKPiyasaMetin.t(\"sk.m3.piyasa.sen\", \"YOU\"), renk: .rdlVurgu, bicim: .dolgu).minimumScaleFactor(0.7)", "R13"),
+    ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
+     "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
 
 
