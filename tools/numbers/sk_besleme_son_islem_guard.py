@@ -140,7 +140,8 @@ def main() -> int:
     # Y5 — grafik başlığı
     k = yorumsuz(KOKU.read_text(encoding="utf-8"))
     baslik = dal(k, "struct SKGrafikBasligi: View", r"\n\}\n")
-    kdal = dal(baslik, "case .sonIslem:", r"\n                    case \.")
+    # #469: fiyat satırı `fiyatDurumu(…)` yardımcısına taşındı (girinti değişti) — dal sonu girintiden bağımsız.
+    kdal = dal(baslik, "case .sonIslem:", r"\n\s*case \.")
     if not kdal:
         ihlal.append("Y5 `SKGrafikBasligi`nde `.sonIslem` dalı yok")
     else:
