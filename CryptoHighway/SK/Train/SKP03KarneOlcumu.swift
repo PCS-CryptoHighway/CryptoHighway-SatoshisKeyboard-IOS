@@ -10,6 +10,9 @@
 //   · ImageRenderer'da 402 pt kart eninde, simin yazı boyuyla, her tek satır yazının gereken ölçeği
 //     (`SKTekSatirOlcumu`) sayılır → erişilebilirlik etiketi `p03.karne.sonuc` «p03-karne|<dil>|kesik=n|olcekli=m|…».
 //  Rol kuralı: aynı dosyanın P05 YAKIN / KOVALAMA tablosu da (aynı eski satır yapısından ızgaraya geçti) ölçülür.
+//  denetci-3 (#458 RET ek): Train dışındaki tek sabit sütunlu defter adayı Manipulation TAPE (`SKManipSeritKarti`,
+//  yer sütunu `frame(width: 44)` + `skTekSatir`) de aynı ölçümde: «DEFTER» / «BOOK» · «EĞRİ» / «CURVE» kesiliyor mu?
+//  Satırlar `SKSeritSatiriDTO` biçiminde (Server `tapeSatiri` alanları); fiyat / tutar en uzun haneli örnek.
 //
 //  Fikstür: P03 = tarama 10 test hesabının canlı karnesindeki sayılar (TR kare `w3-AX1-p03-karne-NET-kesik.png`:
 //  BEKLE 1 · 0 · 1 · −$4,08 · SEÇİLMEDİ 18 · 9 · 9 · ÜCRET −$2,00 · BRÜT → NET −$2,08 → −$4,08 · GEÇTİKLERİN 18 /
@@ -28,6 +31,12 @@ struct SKP03KarneOlcumu: View {
     static let p03 = #"{"secimler":{"GIR":{"n":0,"tuttu":0,"geriDondu":0,"islem":0,"brutP1x":null,"netP1x":null,"ucretP1x":0},"BEKLE":{"n":1,"tuttu":0,"geriDondu":1,"islem":1,"brutP1x":-208,"netP1x":-408,"ucretP1x":200},"GEC":{"n":0,"tuttu":0,"geriDondu":0,"islem":0,"brutP1x":null,"netP1x":null,"ucretP1x":0},"YOK":{"n":18,"tuttu":9,"geriDondu":9,"islem":0,"brutP1x":null,"netP1x":null,"ucretP1x":0}},"kirilim":null,"tuttu":null,"geriDondu":null,"brutP1x":-208,"ucretP1x":200,"netP1x":-408,"bekleEngel":{"n":0,"geriDondu":0},"birakilan":{"n":18,"tuttu":9,"karsiOlguNetP1x":1457},"void":{"n":1,"ucretP1x":0}}"#
     static let p05 = #"{"n":4,"past":1.3215353319850902,"delay":167.749,"stop":3.82153533198509,"brutP1x":-438,"ucretP1x":799,"netP1x":-1237,"basaBas":null,"early":{"n":2,"win":2,"R":0.2543564458377448,"stop":2.7483998064080954},"late":{"n":2,"win":0,"R":-0.5455415626492731,"stop":4.894670857562085}}"#
 
+    static let serit: [SKSeritSatiriDTO] = [
+        SKSeritSatiriDTO(at: "2026-11-21T05:41:07.000Z", side: "buy", kind: "trade", price: 0.0004321, tokens: 1_157_134, quoteUsd: 500, venue: "book", mine: true),
+        SKSeritSatiriDTO(at: "2026-11-21T05:40:52.000Z", side: "sell", kind: "trade", price: 0.0004298, tokens: 2_326_663, quoteUsd: 1_000, venue: "curve", mine: false),
+        SKSeritSatiriDTO(at: "2026-11-21T05:40:31.000Z", side: "buy", kind: "trade", price: 0.0004276, tokens: 23_386_342, quoteUsd: 10_000, venue: "book", mine: false),
+    ]
+
     static func cozumle(_ js: String) -> [String: SKHamJSON] {
         (try? JSONDecoder().decode([String: SKHamJSON].self, from: Data(js.utf8))) ?? [:]
     }
@@ -41,6 +50,7 @@ struct SKP03KarneOlcumu: View {
                 SKYuzeyKarti(baslik: "P05 · #458") {
                     SKKalipKarnesi(dersId: "P05", karne: Self.cozumle(Self.p05))
                 }
+                SKManipSeritKarti(rows: Self.serit)
                 Text(verbatim: sonuc)
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
@@ -70,15 +80,20 @@ struct SKP03KarneOlcumu: View {
             : UIApplication.shared.preferredContentSizeCategory == .accessibilityMedium ? "AX1"
             : UIApplication.shared.preferredContentSizeCategory.rawValue
         do {
-            for (ad, js) in [("P03", p03), ("P05", p05)] {
+            for ad in ["P03", "P05", "TAPE"] {
                 SKTekSatirOlcumu.basla()
-                let r = ImageRenderer(content: SKKalipKarnesi(dersId: ad, karne: cozumle(js))
-                    .environment(\.skKotasyonEtiketiSarar, true)
-                    .frame(width: w)
+                let govde: AnyView = ad == "TAPE"
+                    ? AnyView(SKManipSeritKarti(rows: serit))
+                    : AnyView(SKKalipKarnesi(dersId: ad, karne: cozumle(ad == "P03" ? p03 : p05)))
+                // TAPE kendi kartını çizer, Manipulation kaydırması `padding(normalize(12))`; Train ortamı yok.
+                let gw = ad == "TAPE" ? alan.width - 2 * normalize(12) : w
+                let r = ImageRenderer(content: govde
+                    .environment(\.skKotasyonEtiketiSarar, ad != "TAPE")
+                    .frame(width: gw)
                     .fixedSize(horizontal: false, vertical: true)
                     .background(Color.rdlZemin)
                     .environment(\.colorScheme, .dark))
-                r.proposedSize = ProposedViewSize(width: w, height: nil)
+                r.proposedSize = ProposedViewSize(width: gw, height: nil)
                 r.scale = 3
                 let resim = r.uiImage
                 let kayitlar = SKTekSatirOlcumu.bitir()
