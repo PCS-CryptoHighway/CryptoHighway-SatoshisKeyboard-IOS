@@ -946,11 +946,11 @@
 "signal.execute.failTitle" = "Signal didn't execute";
 "signal.execute.soldAll.title" = "Positions Closed";
 "signal.execute.soldAll.body" = "All signal positions have been closed.";
-"signal.execute.alreadyApplied.title" = "Already Following";
-"signal.execute.alreadyApplied.body" = "You are already following this signal.";
+"signal.execute.alreadyApplied.title" = "Already Applied";
+"signal.execute.alreadyApplied.body" = "You've already applied this signal.";
 "signal.execute.following.title" = "Following";
 "signal.execute.following.body" = "You are following the current signal.";
-"signal.execute.done.title" = "Signal Execute";
+"signal.execute.done.title" = "Signal Executed";
 "signal.execute.done.body" = "Signal action completed.";
 "signal.pop.applied.hero" = "STREAK EXECUTED";
 "signal.pop.applied.sub" = "POSITIONS OPENED";

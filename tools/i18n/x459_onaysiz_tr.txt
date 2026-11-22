@@ -1,5 +1,6 @@
 # 459 onaysız satırlar — sk-orkestra #459 (TF 2017 son tarama 10): Classic tost başlıkları + Signal tost gövdeleri anahtarlandı; onayı bağımsız okur açar (KARAR 81 c, yazan kendini onaylamaz).
 # Ek (alfa kararı 3): Signal kutlama pop'u 7 satır — mühür yoktu; STREAK özel ad (KARAR 121 a), söz: «Onayla ve Uygula» · «Pozisyonlar kapandı» · «Teminat» · «Bakiye» · «yeniden açılır» · «Sinyal».
+# Eş-anlam düzeltmesi (denetci-3 notu, onay sonrası): alreadyApplied.title/body + following.body TR baytı değişti — tek sinyal (sunucu `signal.id`), ALREADY_APPLIED = uygulama, FOLLOWING = takip; söz sunucu cümlesinden + «Güncel sinyal» (signal.current.unread). Bu üç satır yeniden onay ister.
 # Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). TR kaynağı: mevcut CH sözü (kuşan · Çıkar · Vitrin · «Sinyal uygulanamadı» kalıbı · «Özel Hamleler»); Signal gövdeleri sunucunun kendi TR cümlesi (mission.service.ts SOLD_ALL / NOOP_*).
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.action.rejected.title	tr	3bb42ca707f7	16
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.equip.failed	tr	958d8a056dda	21
@@ -8,10 +9,10 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	errors.refinement.unavai
 CryptoHighway/Localization/tr.lproj/Localizable.strings	showcase.save.failTitle	tr	4bca4bf7f011	20
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.soldAll.title	tr	2eb89ccc1219	20
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.soldAll.body	tr	62ec87ce4abb	38
-CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.alreadyApplied.title	tr	6e3f6d4e4ef0	16
-CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.alreadyApplied.body	tr	b215ba49e2c1	33
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.alreadyApplied.title	tr	f90eb6f28fd3	16
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.alreadyApplied.body	tr	069d87a0611a	33
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.following.title	tr	2317deec8630	10
-CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.following.body	tr	750942f5375c	27
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.following.body	tr	fcaf83a1f630	32
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.done.title	tr	b5ef89b488ba	17
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.done.body	tr	f07767cd861a	27
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.applied.hero	tr	0b733ef41cea	16

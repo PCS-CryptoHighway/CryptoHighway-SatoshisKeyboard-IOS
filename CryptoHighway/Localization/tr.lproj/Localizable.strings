@@ -960,10 +960,10 @@
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "signal.execute.soldAll.title" = "Pozisyonlar kapandı";
 "signal.execute.soldAll.body" = "Tüm sinyal pozisyonları kapatıldı.";
-"signal.execute.alreadyApplied.title" = "Zaten takiptesin";
-"signal.execute.alreadyApplied.body" = "Sinyalleri zaten uygulamışsın.";
+"signal.execute.alreadyApplied.title" = "Zaten uygulandı";
+"signal.execute.alreadyApplied.body" = "Bu sinyali zaten uygulamışsın.";
 "signal.execute.following.title" = "Takiptesin";
-"signal.execute.following.body" = "Sinyalleri takip ediyorsun.";
+"signal.execute.following.body" = "Güncel sinyali takip ediyorsun.";
 "signal.execute.done.title" = "Sinyal uygulandı";
 "signal.execute.done.body" = "Sinyal işlemi tamamlandı.";
 "signal.pop.applied.hero" = "STREAK UYGULANDI";
