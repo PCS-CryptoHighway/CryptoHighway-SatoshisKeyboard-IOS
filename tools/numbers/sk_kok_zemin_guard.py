@@ -92,6 +92,10 @@ def main() -> int:
                 tanim = (yol, m, metin)
                 break
         if tanim is None:
+            # #474: `SKMod(rawValue:)` gibi enum kurucusu kök değildir (dal koşulu, View değil).
+            if any(re.search(r"(?m)^(?:(?:private|fileprivate|public) )?enum " + ad + r"\b", t)
+                   for t in dosyalar.values()):
+                continue
             hata.append(f"{ad}: struct bulunamadı (yönlendirici çağırıyor)")
             continue
         yol, m, metin = tanim

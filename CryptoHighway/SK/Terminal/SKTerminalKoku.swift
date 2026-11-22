@@ -99,6 +99,15 @@ struct SKTerminalKoku: View {
                 t.disablesAnimations = true
                 withTransaction(t) { okuyucu.scrollTo(Self.tepe, anchor: .top) }
             }
+            .onChange(of: mod) { _, yeni in
+                // #474 · tek kök: mod değişince kök YENİDEN KURULMAZ (`SKDunyaKoku` tek dal). Yeni kökün
+                // doğuşta yaptığı iki şey burada aynen: SK·AI paneli Fun'da açık, Ranked'de kapalı;
+                // sayfa tepeden, ANİMASYONSUZ (pil o rayın KÖKÜNE gider, M0 `pill click`).
+                ajanAcik = yeni == .fun
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) { okuyucu.scrollTo(Self.tepe, anchor: .top) }
+            }
             .onChange(of: tekrarBasis) { _, _ in
                 Task { await SKTerminalServisi.ortak.yenile() }
             }

@@ -76,10 +76,14 @@ struct SKDunyaKoku: View {
             // dürüst iskelet; içini I3-c doldurur.
             SKEnvanterKoku()
         // CryptoTerminal (M1-D): iki mod tek kök, mod parametre (mimari notu §2).
-        case (.terminal, "fun"):
-            SKTerminalKoku(mod: .fun)
-        case (.terminal, "ranked"):
-            SKTerminalKoku(mod: .ranked)
+        // #474 (tarama 12, ölçüldü `TF-2017-kanit/474-kare/`): iki ayrı `case` iki ayrı
+        // yapısal kimlikti — FUN ↔ RANKED her basışta bütün terminal ağacı (grafik, paneller,
+        // `sk.terminal.canli` nabzı) sıfırdan kuruluyor, ana iş parçacığı geçiş başına ~1–3 sn (Debug)
+        // duruyordu; hızlı üç basışta duruşlar art arda bindi, fiyat akarken «ÇEVRİMDIŞI» ve
+        // seçilisiz hap göründü, nabız sürücüsü bir an iki kez kayıtlı kaldı. TEK dal = tek kök:
+        // mod yalnız parametre olarak değişir (`SKTerminalKoku` › `onChange(of: mod)`).
+        case (.terminal, let deger) where SKMod(rawValue: deger) != nil:
+            SKTerminalKoku(mod: SKMod(rawValue: deger) ?? .fun)
         // Signal › SK·AI (M1-D I-d): aynı ajan paneli tam ekran + LIVE FLOW + TOKEN REPORT.
         case (.signal, "ai"):
             SKAjanDunyasi()
