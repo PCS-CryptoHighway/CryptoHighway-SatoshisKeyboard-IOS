@@ -88,15 +88,13 @@ struct DailyChallengeActivityCard: View {
                 Text(verbatim: vm.challenge?.modifier.gosterilenAd ?? AppLocale.t("daily.card.title"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .skSatirSarar()   // #470: başlık küçülmez, sığmazsa sözcük arasından sarar
 
                 Text(verbatim: vm.challenge?.modifier.gosterilenAciklama
                      ?? AppLocale.t("daily.card.body"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .skSatirSarar()   // #470: açıklama iki satırda kesilmez, gerektiği kadar sarar
             }
 
             Spacer(minLength: 0)
@@ -120,11 +118,8 @@ struct DailyChallengeActivityCard: View {
     // MARK: - Footer: countdown pill + ENTER CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(8)) {
-            countdownPill
-            Spacer()
-            enterCTA
-        }
+        // #470: ortak alt satır (Piyasa Operasyonları ile aynı rol) — yan yana sığmazsa çip üstte, eylem altında.
+        ActivityKartAltSatiri { countdownPill } eylem: { enterCTA }
     }
 
     // MARK: - Hero glyph (Daily Challenge sayfasının ring+glyph mirror'ı)
@@ -173,6 +168,7 @@ struct DailyChallengeActivityCard: View {
         return RDLCarpanliMetin(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
             .foregroundStyle(bonusMu ? gold : Color.rdlMetin.opacity(0.65))
             .rdlYazi(.bolum)
+            .skSatirSarar(dogalEn: true)   // #470: çarpan çipi doğal eninde, sözcük bölünmez
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
             .brandChipBackground(accent: bonusMu ? gold : Color.rdlMetin.opacity(0.35))
@@ -204,12 +200,13 @@ struct DailyChallengeActivityCard: View {
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
                     .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında
-                    .skTekSatir()   // X347: hap içinde «23 sa 59 dk» iki satıra kırılmaz
+                    .skSatirSarar(dogalEn: true)   // X347: «23 sa 59 dk» iki satıra kırılmaz · #470: küçülmez de
                     .accessibilityLabel(vm.resetCountdownSesli ?? AppLocale.t("daily.card.syncing"))   // X347: VoiceOver kısaltmasız süre
             }
             Text("UTC")
                 .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.satir)
+                .skSatirSarar(dogalEn: true)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))

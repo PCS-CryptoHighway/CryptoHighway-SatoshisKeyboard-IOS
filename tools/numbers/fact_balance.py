@@ -146,10 +146,20 @@ def pnl_kod_denetle(kod: str, yol: str) -> list[tuple[str, int, str]]:
         bulgular.append(
             (yol, 0, "PnL çipinde kısaltma geri geldi (`formatToShortNumber`/`formatPnlShort`)")
         )
-    # Taşma çözümü: sayıyı kesmek değil, GÖRSEL ölçeklendirmek.
-    if "minimumScaleFactor" not in kod:
+    # Taşma çözümü: sayıyı kesmek değil. #470 (TF 2017 son tarama 11, AX1 rol kuralı «kesme yok · küçültme yok ·
+    # sığmazsa alt alta»): eski çözüm `minimumScaleFactor(0.5)` idi (görsel ölçek); artık değer DOĞAL eninde
+    # (`skSatirSarar(dogalEn: true)`) ve satır `ViewThatFits` ile dizilişini değiştirir (dönemler alt alta).
+    if "skSatirSarar(dogalEn: true)" not in kod:
         bulgular.append(
-            (yol, 0, "PnL çipinde `minimumScaleFactor` yok — tam sayı taşarsa kırpılır; TME: 'sayma yok, görsel ölçeklendirme var'")
+            (yol, 0, "PnL değeri doğal eninde değil (`skSatirSarar(dogalEn: true)` yok) — tam sayı taşarsa kırpılır")
+        )
+    if "ViewThatFits" not in kod:
+        bulgular.append(
+            (yol, 0, "PnL satırında `ViewThatFits` yok — sığmayan değer için alt alta diziliş yok (#470)")
+        )
+    if "minimumScaleFactor" in kod:
+        bulgular.append(
+            (yol, 0, "PnL çipinde `minimumScaleFactor` geri geldi — AX1'de değer küçülür (#470 rol kuralı: küçültme yok)")
         )
     return bulgular
 
@@ -196,9 +206,10 @@ def main() -> int:
     # İlk yazımda dolgu yorum satırıydı ve sentinel'in İYİ örneği yanlış alarm
     # verdi; yani "kötü örnek yakalandı" iddiası da YANLIŞ SEBEPLE geçiyordu.
     dolgu = "        let dolguDegeri = 0\n" * 30
-    govde = "struct X { @ViewBuilder func PnlValueView(value: Double) -> some View {\n" + dolgu
+    BAS = "struct X { @ViewBuilder func PnlValueView(value: Double) -> some View {\n" + dolgu
+    govde = BAS + "        ViewThatFits(in: .horizontal) { }\n"
     TAM = "        Text(P1XSymbol.dolar(value, dil: AppLocale.paraDili))\n"
-    OLCEK = "            .minimumScaleFactor(0.5)\n"
+    OLCEK = "            .skSatirSarar(dogalEn: true)\n"
     KISA = "        Text(formatToShortNumber(value))\n"
 
     # ⚠ HER VAKA TEK BİR KURALI İHLAL EDER. İlk yazımda tek bir "kötü örnek"
@@ -209,7 +220,9 @@ def main() -> int:
     vakalar = [
         ("kısaltma serbest kaldı", govde + KISA + TAM + OLCEK + "    } }"),
         ("tam sanal $ yok", govde + "        Text(String(v))\n" + OLCEK + "    } }"),
-        ("minimumScaleFactor yok", govde + TAM + "    } }"),
+        ("doğal en yok", govde + TAM + "    } }"),
+        ("ViewThatFits yok", BAS + TAM + OLCEK + "    } }"),
+        ("minimumScaleFactor geri geldi", govde + TAM + OLCEK + "            .minimumScaleFactor(0.5)\n" + "    } }"),
     ]
     for ad, ornek in vakalar:
         bulgu = pnl_kod_denetle(kodu_ayikla(ornek), "<sentinel>")

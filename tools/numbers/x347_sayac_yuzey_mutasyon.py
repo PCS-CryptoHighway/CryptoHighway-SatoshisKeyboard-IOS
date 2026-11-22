@@ -107,7 +107,7 @@ MUTANTLAR = [
     ("M17 Founder zirve kartı iki satıra kırılabilir", ZIRVE, "                    .skTekSatir()   // X347: «23 sa 59 dk KALDI» kırılmaz\n", "", "L"),
     ("M18 görev şeridi sayacı iki satıra kırılabilir", GOREV, "                    .lineLimit(1)\n                    .accessibilityLabel(DayClock.countdownSesli(from: context.date))\n",
      "                    .accessibilityLabel(DayClock.countdownSesli(from: context.date))\n", "L"),
-    ("M19 Günlük Operasyon hapı iki satıra kırılabilir", GUNLUK, "                    .skTekSatir()   // X347: hap içinde «23 sa 59 dk» iki satıra kırılmaz\n", "", "L"),
+    ("M19 Günlük Operasyon hapı iki satıra kırılabilir", GUNLUK, "                    .skSatirSarar(dogalEn: true)   // X347: «23 sa 59 dk» iki satıra kırılmaz · #470: küçülmez de\n", "", "L"),
     ("M20 seri sayfası sayacı iki satıra kırılabilir", SERI, "                    .skTekSatir()   // X347: «23 sa 59 dk» kırılmaz\n", "", "L"),
     ("M21 paylaşılan sayaç satırı tek satır değil", ETIKET, "                .skTekSatir()   // X347: sayaç satırı kırılmaz (tek satır sözleşmesi)\n", "", "L"),
     # E · VoiceOver

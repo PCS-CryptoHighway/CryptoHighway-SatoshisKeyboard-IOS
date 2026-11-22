@@ -132,14 +132,12 @@ struct LFAActivityCard: View {
                 Text(AppLocale.t("lfa.name"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .skSatirSarar()   // #470: başlık küçülmez, sığmazsa sözcük arasından sarar
 
                 Text(AppLocale.t("activity.lfa.desc"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .skSatirSarar()   // #470: açıklama iki satırda kesilmez, gerektiği kadar sarar
                 // LFA anlatısı ⓘ'de (Server `ch.activity.lfa`, iki katman §4).
                 SKBilgiDugmesi(kimlik: "ch.activity.lfa")
             }
@@ -153,11 +151,8 @@ struct LFAActivityCard: View {
     // MARK: - Footer: status pill + ENTER LFA CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(8)) {
-            statusPill
-            Spacer()
-            enterCTA
-        }
+        // #470: ortak alt satır (Piyasa Operasyonları ile aynı rol) — yan yana sığmazsa çip üstte, eylem altında.
+        ActivityKartAltSatiri { statusPill } eylem: { enterCTA }
     }
 
     // MARK: - Hero glyph (Daily/Crypto mirror, purple accent + target icon)
@@ -204,6 +199,7 @@ struct LFAActivityCard: View {
             Text(AppLocale.t("etiket.ready"))
                 .foregroundStyle(Color.brandCyan)
                 .rdlYazi(.satir)
+                .skSatirSarar(dogalEn: true)   // #470: rozet doğal eninde, sözcük bölünmez
         }
         .padding(.horizontal, normalizeWidth(6))
         .padding(.vertical, normalizeHeight(4))
@@ -223,6 +219,7 @@ struct LFAActivityCard: View {
             Text(AppLocale.t("activity.lfa.focusLoop"))
                 .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .rdlYazi(.satir)
+                .skSatirSarar()   // #470: çip yazısı sözcük ortasından bölünmez
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))

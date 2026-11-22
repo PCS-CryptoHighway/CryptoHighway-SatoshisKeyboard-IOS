@@ -60,7 +60,13 @@ ARKB = U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
 P06P = U / "SK/Train/SKP06Parcalari.swift"
 P07P = U / "SK/Train/SKP07Parcalari.swift"
 LIKP = U / "SK/Train/Kalip/SKKalipLikidite.swift"
-KORUNAN = [ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+ACT = U / "NewComponents/Activity"
+APNL = ACT / "ActivityPnl.swift"
+AMKT = ACT / "CryptoMarketActivityCard.swift"
+ADLY = ACT / "DailyChallengeActivityCard.swift"
+ALFA = ACT / "LFAActivityCard.swift"
+AALT = ACT / "ActivityKartAltSatiri.swift"
+KORUNAN = [APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -279,6 +285,25 @@ MUT = [
     ("M150 başka x'li dize çarpanla doldurulur", COINA, "                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez",
      "                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez\n"
      "                    .accessibilityValue(AppLocale.t(\"trial.taste.cta\", SKSayi.carpan(2, dil: .en)))", "R16"),
+    ("M151 PNL satırı yeniden tek HStack", APNL, "            ViewThatFits(in: .horizontal) {\n                HStack {\n                    baslik",
+     "            HStack {\n                HStack {\n                    baslik", "R17"),
+    ("M152 dönem etiketi doğal en değil (24s / a)", APNL,
+     "                .font(.inter(normalize(12), weight: .medium))\n                .skSatirSarar(dogalEn: true)\n            PnlValueView(value: deger)\n        }\n    }\n\n    /// En dar",
+     "                .font(.inter(normalize(12), weight: .medium))\n            PnlValueView(value: deger)\n        }\n    }\n\n    /// En dar", "R17"),
+    ("M153 PnL değeri yeniden küçülür", APNL, "                .skSatirSarar(dogalEn: true)\n                // VoiceOver",
+     "                .lineLimit(1)\n                .minimumScaleFactor(0.5)\n                // VoiceOver", "R17"),
+    ("M154 Piyasa alt satırı yeniden HStack", AMKT, "ActivityKartAltSatiri { openPositionsPill } eylem: { openMarketCTA }",
+     "HStack(spacing: normalizeWidth(8)) { openPositionsPill; Spacer(); openMarketCTA }", "R17"),
+    ("M155 HENÜZ DEĞİL çipi yeniden skTekSatir", AMKT,
+     "ZeroLaw.notYet))\n                    .foregroundStyle(Color.rdlMetin.opacity(0.5))\n                    .rdlYazi(.satir)\n                    .skSatirSarar()",
+     "ZeroLaw.notYet))\n                    .foregroundStyle(Color.rdlMetin.opacity(0.5))\n                    .rdlYazi(.satir)\n                    .skTekSatir()", "R17"),
+    ("M156 ortak alt satırda yığın dalı sağa dayalı değil", AALT, "                eylem()\n                    .frame(maxWidth: .infinity, alignment: .trailing)",
+     "                eylem()", "R17"),
+    ("M157 LFA başlığı yeniden küçülür", ALFA, ".skSatirSarar()   // #470: başlık küçülmez", ".minimumScaleFactor(0.7)   // #470: başlık küçülmez", "R17"),
+    ("M158 Günlük alt satırı yeniden HStack", ADLY, "ActivityKartAltSatiri { countdownPill } eylem: { enterCTA }",
+     "HStack(spacing: normalizeWidth(8)) { countdownPill; Spacer(); enterCTA }", "R17"),
+    ("M159 açıklama yeniden iki satırda kesilir", AMKT, ".skSatirSarar()   // #470: açıklama iki satırda kesilmez",
+     ".lineLimit(2)   // #470: açıklama iki satırda kesilmez", "R17"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
@@ -320,7 +345,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 

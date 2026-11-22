@@ -22,7 +22,7 @@ ve Signal XP hapı «HENÜZ DEĞİL XP» (EN «NOT YET XP»).
      `activity.market.openCount` EN «OPEN» / TR «AÇIK» değişmez.
   H2 ACTIVITY HAPI — `CryptoMarketActivityCard.openPositionsPill` sıfır dalı
      tek `Text(AppLocale.t("activity.market.openCount.none", ZeroLaw.notYet))`
-     ve etiketin satır rolü (`.rdlYazi(.satir)` · `.skTekSatir()`); hapta
+     ve etiketin satır rolü (`.rdlYazi(.satir)` · `.skTekSatir()` ya da #470'ten beri küçülmeyen `.skSatirSarar()`); hapta
      çıplak `ZeroLaw.notYet` (yanında ayrı ad `Text`i) yok.
   H3 XP HAPI — `SignalStreakBar.xpPill` sıfır dalı
      `AppLocale.t("signal.xp.none", ZeroLaw.notYet)`; `"\\(ZeroLaw.notYet) XP"` yok.
@@ -79,7 +79,7 @@ def main() -> int:
         kirmizi.append("H2 · `openPositionsPill` bulunamadı")
     else:
         m = re.search(r'Text\(AppLocale\.t\("activity\.market\.openCount\.none",\s*ZeroLaw\.notYet\)\)\s*'
-                      r'\.foregroundStyle\(Color\.rdlMetin\.opacity\(0\.5\)\)\s*\.rdlYazi\(\.satir\)\s*\.skTekSatir\(\)', hap)
+                      r'\.foregroundStyle\(Color\.rdlMetin\.opacity\(0\.5\)\)\s*\.rdlYazi\(\.satir\)\s*\.(?:skTekSatir|skSatirSarar)\(\)', hap)
         if not m:
             kirmizi.append("H2 · Activity hapı sıfır dalı `activity.market.openCount.none` + satır rolüyle basılmıyor")
         cipak = [x for x in re.finditer(r"ZeroLaw\.notYet", hap) if not hap[:x.start()].endswith('"activity.market.openCount.none", ')]

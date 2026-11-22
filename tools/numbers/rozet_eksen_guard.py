@@ -172,7 +172,8 @@ def main() -> int:
     else:
         kod = yorumsuz(MARKET.read_text(encoding="utf-8"))
         m = re.search(r"var gameplayOnlyChip: some View \{(.*?)\n    \}", kod, re.S)
-        if not m or "skTekSatir()" not in m.group(1):
+        # #470: küçülmeyen adı `skSatirSarar(dogalEn: true)` da tek satır sözleşmesidir (R1 ile aynı).
+        if not m or not re.search(r"skTekSatir\(\)|skSatirSarar\(dogalEn: true\)", m.group(1)):
             hata.append("R2 MARKET — `gameplayOnlyChip` tek satır sözleşmesinden geçmiyor")
         u = re.search(r"var topRow: some View \{(.*?)\n    \}", kod, re.S)
         if not u or "ViewThatFits" not in u.group(1) or u.group(1).count("gameplayOnlyChip") < 2:
