@@ -120,7 +120,7 @@ struct ToastMessageView: View {
                 accentColor: Color.brandCyan
             )
             ToastMessageView(
-                title: "Action Rejected",
+                title: AppLocale.t("lfa.action.rejected.title"),
                 message: "Not enough Virtual $ for Onegetsu",
                 icon: "exclamationmark.triangle",
                 accentColor: Color.rdlZararCH

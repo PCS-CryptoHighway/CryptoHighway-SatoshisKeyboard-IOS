@@ -300,6 +300,7 @@
 "errors.refinement.copyScrollInsufficient" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
 "errors.refinement.insufficientItem" = "Reforge için yeterli eşya yok.";
+"errors.refinement.unavailableTitle" = "Quantum Reforge yapılamadı";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Geçersiz istek";
@@ -957,6 +958,21 @@
 "orders.mine.cancel.a11y" = "Bu emri geri çek";
 "orders.mine.fault.cancel" = "Geri çekme tamamlanmadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
+"signal.execute.soldAll.title" = "Pozisyonlar kapandı";
+"signal.execute.soldAll.body" = "Tüm sinyal pozisyonları kapatıldı.";
+"signal.execute.alreadyApplied.title" = "Zaten uygulandı";
+"signal.execute.alreadyApplied.body" = "Bu sinyali zaten uygulamışsın.";
+"signal.execute.following.title" = "Takiptesin";
+"signal.execute.following.body" = "Güncel sinyali takip ediyorsun.";
+"signal.execute.done.title" = "Sinyal uygulandı";
+"signal.execute.done.body" = "Sinyal işlemi tamamlandı.";
+"signal.pop.applied.hero" = "STREAK UYGULANDI";
+"signal.pop.applied.sub" = "POZİSYONLAR AÇILDI";
+"signal.pop.scaled.hero" = "BAKİYE EKLENDİ";
+"signal.pop.scaled.sub" = "TEMİNAT ARTIRILDI";
+"signal.pop.rotated.hero" = "STREAK TAŞINDI";
+"signal.pop.rotated.sub" = "YENİ SİNYAL";
+"signal.pop.reopened.hero" = "POZİSYONLAR YENİDEN AÇILDI";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
 "notif.topic.signal" = "Sinyal";
@@ -1427,6 +1443,7 @@
 "lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@ sn";
 "lfa.onegetsu.insufficient" = "Onegetsu için yeterli Sanal $ yok — %@ gerekiyor.";
+"lfa.action.rejected.title" = "Hamle reddedildi";
 "purchase.guide.a11y" = "Mağaza nasıl çalışır";
 "auth.signup.fault.title" = "Kayıt başarısız";
 
@@ -2274,6 +2291,7 @@
 "page.symbol.detail" = "%@ Detayı";
 "page.rewards" = "Ödüller";
 "page.showcase" = "Vitrin";
+"showcase.save.failTitle" = "Vitrin kaydedilemedi";
 "page.statistics" = "İstatistikler";
 "page.subscription" = "Abonelik";
 "page.updatePassword" = "Şifre Güncelle";
@@ -6039,6 +6057,8 @@
 "lfa.passive.picker.title" = "Rozet pasifini seç";
 "lfa.passive.picker.rule" = "Sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
 "lfa.passive.failed" = "Pasif seçilemedi";
+"lfa.equip.failed" = "Eşya kuşanılamadı";
+"lfa.unequip.failed" = "Eşya çıkarılamadı";
 "lfa.passive.picker.empty" = "Seçilecek başka bir LFA eşyan yok.";
 "lfa.passive.badgeRule" = "Rozeti açmak için herhangi 3 LFA eşyasını kuşan. Pasif olarak sahip olduğun bir eşyayı seç; o eşyanın kendi seviyesinde çalışır.";
 "subs.ultimate.scope" = "Sanal $ satılmaz ve hızlandırılmaz. Eşyalar LFA'nın oynanışını değiştirir; $'ın yalnız kendi koşularından gelir.";

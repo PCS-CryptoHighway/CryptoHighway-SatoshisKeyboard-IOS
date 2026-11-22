@@ -304,6 +304,7 @@
 "errors.refinement.copyScrollInsufficient" = "Out of Copy Scrolls — pick a sacrifice item instead.";
 "errors.refinement.boostScrollInsufficient" = "Not enough Boost Scrolls — lower the boost count.";
 "errors.refinement.insufficientItem" = "Insufficient item quantity to reforge.";
+"errors.refinement.unavailableTitle" = "Quantum Reforge Unavailable";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Invalid request";
@@ -943,6 +944,21 @@
 "orders.mine.cancel.a11y" = "Withdraw this order";
 "orders.mine.fault.cancel" = "Withdrawal didn't settle";
 "signal.execute.failTitle" = "Signal didn't execute";
+"signal.execute.soldAll.title" = "Positions Closed";
+"signal.execute.soldAll.body" = "All signal positions have been closed.";
+"signal.execute.alreadyApplied.title" = "Already Applied";
+"signal.execute.alreadyApplied.body" = "You've already applied this signal.";
+"signal.execute.following.title" = "Following";
+"signal.execute.following.body" = "You are following the current signal.";
+"signal.execute.done.title" = "Signal Executed";
+"signal.execute.done.body" = "Signal action completed.";
+"signal.pop.applied.hero" = "STREAK EXECUTED";
+"signal.pop.applied.sub" = "POSITIONS OPENED";
+"signal.pop.scaled.hero" = "BALANCE ADDED";
+"signal.pop.scaled.sub" = "MARGIN SCALED";
+"signal.pop.rotated.hero" = "STREAK ROTATED";
+"signal.pop.rotated.sub" = "NEW SIGNAL";
+"signal.pop.reopened.hero" = "POSITIONS REOPENED";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
 "notif.topic.signal" = "Signal";
@@ -1431,6 +1447,7 @@
 "lfa.action.one.sub" = "%@";
 "lfa.action.omeg.sub" = "BOSS · %@s";
 "lfa.onegetsu.insufficient" = "Not enough Virtual $ for Onegetsu — %@ required.";
+"lfa.action.rejected.title" = "Action Rejected";
 "purchase.guide.a11y" = "How the store works";
 "auth.signup.fault.title" = "Sign-Up Failed";
 
@@ -2333,6 +2350,7 @@
 "page.symbol.detail" = "%@ Detail";
 "page.rewards" = "Rewards";
 "page.showcase" = "Showcase";
+"showcase.save.failTitle" = "Showcase Failed";
 "page.statistics" = "Statistics";
 "page.subscription" = "Subscription";
 "page.updatePassword" = "Update Password";
@@ -6200,6 +6218,8 @@
 "lfa.passive.picker.title" = "Select Badge Passive";
 "lfa.passive.picker.rule" = "Choose an item you own; it works at that item's own level.";
 "lfa.passive.failed" = "Passive Failed";
+"lfa.equip.failed" = "Equip Failed";
+"lfa.unequip.failed" = "Unequip Failed";
 "lfa.passive.picker.empty" = "You own no other LFA item to choose.";
 "lfa.passive.badgeRule" = "Equip any 3 LFA items to unlock this badge. Choose one item you own as a passive; it works at that item's own level.";
 "subs.ultimate.scope" = "Virtual $ is never sold or boosted. Items change how LFA plays; your $ comes only from your own runs.";

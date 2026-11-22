@@ -441,12 +441,14 @@ final class SignalViewModel: ObservableObject {
     /// Ses Signal.swift execute yolunda .win ile çalınır → pop sound=.silent.
     private func showExecuteToast(for result: ExecuteSignalData) {
         // Pozitif aksiyon varyantları — merkez pop (punchy hero/sub).
+        // #459 — kutlama yazıları sabit İngilizceydi (TR oyuncu «STREAK EXECUTED»
+        // görüyordu); mühür yoktu. Artık anahtarlı; STREAK özel ad (KARAR 121 a).
         let celebration: (hero: String, sub: String?)?
         switch result.action {
-        case "APPLIED_FIRST_TIME":          celebration = ("STREAK EXECUTED", "POSITIONS OPENED")
-        case "SCALED_WITH_NEW_BALANCE":     celebration = ("BALANCE ADDED", "MARGIN SCALED")
-        case "ROTATED_TO_NEW_SIGNAL":       celebration = ("STREAK ROTATED", "NEW SIGNAL")
-        case "REOPENED_AFTER_MANUAL_CLOSE": celebration = ("POSITIONS REOPENED", nil)
+        case "APPLIED_FIRST_TIME":          celebration = (AppLocale.t("signal.pop.applied.hero"), AppLocale.t("signal.pop.applied.sub"))
+        case "SCALED_WITH_NEW_BALANCE":     celebration = (AppLocale.t("signal.pop.scaled.hero"), AppLocale.t("signal.pop.scaled.sub"))
+        case "ROTATED_TO_NEW_SIGNAL":       celebration = (AppLocale.t("signal.pop.rotated.hero"), AppLocale.t("signal.pop.rotated.sub"))
+        case "REOPENED_AFTER_MANUAL_CLOSE": celebration = (AppLocale.t("signal.pop.reopened.hero"), nil)
         default:                            celebration = nil
         }
 
@@ -466,21 +468,25 @@ final class SignalViewModel: ObservableObject {
 
         // No-op / bilgi — sade pill (eski kırmızı-uyarı ikonu → nötr info; başarı
         // olmayan durumlar hata gibi görünmesin).
+        // #459 (TF 2017 son tarama 10) — başlık ve gövde anahtarlı. Başlıklar
+        // sabit İngilizceydi; gövde sunucunun `message`ıydı ve sunucu onu her
+        // dilde Türkçe yazar (mission.service.ts SOLD_ALL / NOOP_*) — EN cihazda
+        // tek tostta iki dil. Eylem kodu sunucudan, söz bu tablodan.
         let title: String
         let message: String
         switch result.action {
         case "SOLD_ALL":
-            title = "Positions Closed"
-            message = result.message ?? "All signal positions have been closed."
+            title = AppLocale.t("signal.execute.soldAll.title")
+            message = AppLocale.t("signal.execute.soldAll.body")
         case "NOOP_ALREADY_APPLIED":
-            title = "Already Following"
-            message = result.message ?? "You are already following this signal."
+            title = AppLocale.t("signal.execute.alreadyApplied.title")
+            message = AppLocale.t("signal.execute.alreadyApplied.body")
         case "NOOP_FOLLOWING":
-            title = "Following"
-            message = result.message ?? "You are following the current signal."
+            title = AppLocale.t("signal.execute.following.title")
+            message = AppLocale.t("signal.execute.following.body")
         default:
-            title = "Signal Execute"
-            message = result.message ?? "Signal action completed."
+            title = AppLocale.t("signal.execute.done.title")
+            message = AppLocale.t("signal.execute.done.body")
         }
         NotificationCenter.default.post(
             name: .showInAppToast,

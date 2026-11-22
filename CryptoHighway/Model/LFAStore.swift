@@ -167,7 +167,7 @@ class LFAStore: ObservableObject {
                     name: .showInAppToast,
                     object: nil,
                     userInfo: [
-                        "title": "Action Rejected",
+                        "title": AppLocale.t("lfa.action.rejected.title"),   // #459 · başlık da anahtarlı
                         // V15 (2026-08-17) — sayı İngilizce cümlenin İÇİNE gömülüydü
                         // ("(1M required)") ve sunucu bedeli değiştirirse burası
                         // sessizce yalan söylerdi. Artık tek kaynaktan + anahtarlı

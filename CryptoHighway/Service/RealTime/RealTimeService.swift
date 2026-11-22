@@ -1782,7 +1782,7 @@ public final class RealTimeService: NSObject {
             case "notificationReceived":
                 if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let payload = json["payload"] as? [String: Any] {
-                    let title = payload["title"] as? String ?? "Notification"
+                    let title = payload["title"] as? String ?? AppLocale.t("notif.fallback.title")
                     let message = payload["message"] as? String ?? payload["body"] as? String ?? ""
                     notificationReceived.send((title: title, message: message))
                     NotificationCenter.default.post(
