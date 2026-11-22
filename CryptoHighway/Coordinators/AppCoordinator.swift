@@ -113,6 +113,14 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #470 — `-sk_x470_activity_olcum`: Classic › Activity PNL satırı + kart alt satırı (gerçek bileşenler, oturumsuz kök;
+        // ağ/yazım/hesap yok). Kare `simctl io screenshot`, yazı boyu simin `content_size`ı.
+        if SKX470ActivityOlcumu.acik {
+            _ = LanguageManager.shared
+            window?.rootViewController = UIHostingController(rootView: SKX470ActivityOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // #469 — `-sk_x469_rozet_olcum`: rozet puntosu + Terminal satırı sığma ölçümü (ref402, oturumsuz kök; ağ/yazım/hesap yok).
         if SKX469RozetOlcumu.acik {
             _ = LanguageManager.shared
