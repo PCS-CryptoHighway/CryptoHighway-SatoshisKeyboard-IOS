@@ -112,36 +112,82 @@ final class SFXManager {
     // Dosya çözülemezse ESKİ SystemSoundID yolu devrede kalır; hiçbir
     // durumda mevcut davranıştan geri düşmeyiz. (.ambient oturum kategorisi
     // korunur — sessiz anahtara saygı bilinçli ürün kararı.)
+    //
+    // AŞAMALI KURULUM (#478, 2026-11-23): açılışta 112 oynatıcının HEPSİ
+    // `prepareToPlay` ediliyordu; SK Terminal izinde (Debug, sim) bu,
+    // açılıştan ≈17 sn boyunca 3,7 sn arka plan CPU'su ve hang penceresiyle
+    // çakışma demekti (maliyetin %99,6'sı `prepareToPlay`). Şimdi:
+    //   1. açılışta her ses için YALNIZ İLK ses (voice) hazırlanır — sık
+    //      çalınanlar önce (`oncelik`), seri kuyrukta, arka planda;
+    //   2. kalan sesler o ses İLK ÇALINDIĞINDA arka planda eklenir (`buyut`);
+    //   3. havuzu henüz kurulmamış bir ses istenirse sessiz düşmez: açılış
+    //      kuyruğunu beklemeden ayrı işte kurulur ve çalar (önceden bu pencere
+    //      SESSİZDİ: havuz tümüyle kurulana dek aksiyon sesleri yutuluyordu).
+    // İlk dokunuşta gecikme yok: ilk ses hazırlanmış oynatıcıdan çalar
+    // (`prepareToPlay` gerekçesi korunur, ana iş parçacığında hazırlık yok).
     private final class PlayerPool {
-        private let players: [AVAudioPlayer]
+        private var players: [AVAudioPlayer]
         private var index = 0
         private let lock = NSLock()
+        private let url: URL
+        private let hedef: Int
+        private var buyuyor = false
 
         private let baseVolume: Float
 
+        /// İlk sesi hazırlar (kurucu kuyrukta çağrılır, ana iş parçacığında değil).
         init?(url: URL, voices: Int, volume: Float = 1.0) {
             baseVolume = volume
-            var built: [AVAudioPlayer] = []
-            for _ in 0..<voices {
-                guard let p = try? AVAudioPlayer(contentsOf: url) else { break }
-                p.volume = volume
-                p.prepareToPlay()
-                built.append(p)
+            self.url = url
+            hedef = max(1, voices)
+            guard let p = Self.hazirla(url, volume) else { return nil }
+            players = [p]
+        }
+
+        private static func hazirla(_ url: URL, _ volume: Float) -> AVAudioPlayer? {
+            guard let p = try? AVAudioPlayer(contentsOf: url) else { return nil }
+            p.volume = volume
+            p.prepareToPlay()
+            return p
+        }
+
+        /// Kalan sesleri ekler (kurucu kuyrukta). Hazırlık kilit DIŞINDA.
+        func buyut() {
+            while true {
+                lock.lock()
+                let eksik = players.count < hedef
+                if !eksik { buyuyor = false }
+                lock.unlock()
+                guard eksik, let p = Self.hazirla(url, baseVolume) else { break }
+                lock.lock()
+                players.append(p)
+                lock.unlock()
             }
-            guard !built.isEmpty else { return nil }
-            players = built
+            lock.lock()
+            buyuyor = false
+            lock.unlock()
         }
 
         /// scale: endgame ses evrimi çarpanı (1.0 = taban miks).
-        func play(scale: Float = 1.0) {
+        /// Dönüş: havuz hedef ses sayısına henüz büyümediyse ve büyütme
+        /// istenmediyse `true` (çağıran kurucu kuyruğa `buyut` ekler).
+        @discardableResult
+        func play(scale: Float = 1.0) -> Bool {
             lock.lock()
             let p = players[index]
             index = (index + 1) % players.count
+            let buyumeli = players.count < hedef && !buyuyor
+            if buyumeli { buyuyor = true }
             lock.unlock()
             p.volume = min(1.0, baseVolume * scale)
             p.currentTime = 0
             p.play()
+            return buyumeli
         }
+
+        #if DEBUG
+        var sesSayisi: Int { lock.lock(); defer { lock.unlock() }; return players.count }
+        #endif
     }
 
     /// SFX → cihaz içi sistem CAF adayları (ilk bulunan kullanılır).
@@ -164,6 +210,9 @@ final class SFXManager {
         prepare()
         buildPools()
         installSessionObservers()
+        #if DEBUG
+        if Self.olcum { olcumKos() }
+        #endif
     }
 
     /// AUTHENTIC MİKS TABLOSU — ses ailesine göre yükseklik katmanları:
@@ -243,39 +292,129 @@ final class SFXManager {
         }
     }
 
+    /// Havuzları kuran TEK seri kuyruk (#478). Açılış kurulumu `.utility`;
+    /// istek üzerine kurulum ve büyütme kendi QoS'uyla eklenir.
+    private let kurucu = DispatchQueue(label: "cryptohighway.sfx.havuz", qos: .utility)
+    /// Kurulumu denenmiş ama dosyası bulunamamış sesler (yeniden denenmez).
+    private var kurulamayanlar: Set<ActionSound> = []
+    /// `mediaServicesWereReset` sonrası eski kuşağın işleri yeni havuza yazmasın.
+    private var kusak = 0
+
+    /// İlk açılışta ÖNCE hazırlanan aksiyon sesleri (çağrı noktası sayısına
+    /// göre: select 74 · error 30 · win 19 · action 18 · tab 13 · login 13 …);
+    /// kalanlar `ActionSound.allCases` sırasıyla arkadan gelir.
+    private static let oncelik: [ActionSound] = [
+        .select, .tab, .action, .step, .error, .win, .login, .buy, .sell, .tradeOpen,
+        .lfaHit, .lfaDash, .loss, .unequip, .equip, .mantra, .harvest, .attack,
+    ]
+
+    private static func aksiyonHavuzu(_ sound: ActionSound) -> PlayerPool? {
+        let mix = mixProfile(for: sound)
+        guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "caf") else { return nil }
+        return PlayerPool(url: url, voices: mix.voices, volume: mix.volume)
+    }
+
     private func buildPools() {
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self else { return }
-            var built: [SFX: PlayerPool] = [:]
-            let base = URL(fileURLWithPath: "/System/Library/Audio/UISounds")
-            for (sfx, names) in Self.systemSoundCandidates {
+        poolLock.lock()
+        kusak += 1
+        let k = kusak
+        pools = [:]
+        actionPools = [:]
+        kurulamayanlar = []
+        poolLock.unlock()
+        // Her ses AYRI iş: istek üzerine gelen kurulum (`.userInitiated`)
+        // açılış kuyruğunun arasına girebilsin diye tek dev blok değil.
+        let base = URL(fileURLWithPath: "/System/Library/Audio/UISounds")
+        for (sfx, names) in Self.systemSoundCandidates {
+            kurucu.async { [weak self] in
+                guard let self else { return }
+                var pool: PlayerPool?
                 for name in names {
                     let url = base.appendingPathComponent(name)
-                    guard FileManager.default.fileExists(atPath: url.path),
-                          let pool = PlayerPool(url: url, voices: 3)
-                    else { continue }
-                    built[sfx] = pool
-                    break
+                    guard FileManager.default.fileExists(atPath: url.path) else { continue }
+                    pool = PlayerPool(url: url, voices: 3)
+                    if pool != nil { break }
                 }
+                self.poolLock.lock()
+                if self.kusak == k, let pool { self.pools[sfx] = pool }
+                self.poolLock.unlock()
             }
-            // Bundle'daki authentic aksiyon sesleri (SOUNDS OF THE READER).
-            // AUTHENTIC MİKS HİYERARŞİSİ (2026-07-19 — kullanıcı direktifi:
-            // "her tuşun sesi aynı seviyede olmasın"): UI tıkları fısıltı,
-            // aksiyonlar orta, ödüller yüksek, nadir seremoniler zirve.
-            var actions: [ActionSound: PlayerPool] = [:]
-            for sound in ActionSound.allCases {
-                let mix = Self.mixProfile(for: sound)
-                guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "caf"),
-                      let pool = PlayerPool(url: url, voices: mix.voices, volume: mix.volume)
-                else { continue }
-                actions[sound] = pool
-            }
-            self.poolLock.lock()
-            self.pools = built
-            self.actionPools = actions
-            self.poolLock.unlock()
+        }
+        // Bundle'daki authentic aksiyon sesleri (SOUNDS OF THE READER).
+        // AUTHENTIC MİKS HİYERARŞİSİ (2026-07-19 — kullanıcı direktifi:
+        // "her tuşun sesi aynı seviyede olmasın"): UI tıkları fısıltı,
+        // aksiyonlar orta, ödüller yüksek, nadir seremoniler zirve.
+        let sira = Self.oncelik + ActionSound.allCases.filter { !Self.oncelik.contains($0) }
+        for sound in sira {
+            kurucu.async { [weak self] in self?.aksiyonKur(sound, kusak: k) }
         }
     }
+
+    /// Sesin havuzu yoksa ilk sesiyle kurar; kurulu havuzu döner. Açılış
+    /// kuyruğundan ve istek üzerine (ayrı `.userInitiated` iş) çağrılır; iki
+    /// yol aynı sesi aynı anda kurarsa önce yazılan kalır, ikincisi atılır.
+    private func aksiyonKur(_ sound: ActionSound, kusak k: Int) -> PlayerPool? {
+        poolLock.lock()
+        let mevcut = actionPools[sound]
+        let atla = kurulamayanlar.contains(sound) || kusak != k
+        poolLock.unlock()
+        if let mevcut { return mevcut }
+        if atla { return nil }
+        let pool = Self.aksiyonHavuzu(sound)
+        poolLock.lock()
+        defer { poolLock.unlock() }
+        guard kusak == k else { return nil }
+        if let once = actionPools[sound] { return once }
+        if let pool { actionPools[sound] = pool } else { kurulamayanlar.insert(sound) }
+        return pool
+    }
+
+    /// Havuz büyütmesini kuyruğa ekler — ana iş parçacığında hazırlık yok.
+    private func buyut(_ pool: PlayerPool) {
+        kurucu.async(qos: .utility) { pool.buyut() }
+    }
+
+    #if DEBUG
+    /// Ölçüm (#478): `-sk_sfx_olc` ile açılışta sesin hazır olup olmadığı ve
+    /// çalma çağrısının süresi konsola yazılır (ilk ses gecikmesi kanıtı).
+    static let olcum = ProcessInfo.processInfo.arguments.contains("-sk_sfx_olc")
+    /// Açılıştan 0,5 · 2 · 5 · 10 · 20 sn sonra `.select` çalar; her satır:
+    /// havuz hazır mıydı, çalma çağrısı ana iş parçacığında kaç ms sürdü,
+    /// (hazır değilse) istek üzerine kurulum kaç ms sonra çaldı.
+    private func olcumKos() {
+        let t0 = CACurrentMediaTime()
+        for an in [0.5, 2, 5, 10, 20] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + an) { [weak self] in
+                guard let self else { return }
+                self.poolLock.lock()
+                let hazir = self.actionPools[.select] != nil
+                self.poolLock.unlock()
+                let c0 = CACurrentMediaTime()
+                self.playEnhanced(ActionSound.select)
+                let cagri = (CACurrentMediaTime() - c0) * 1000
+                print(String(format: "[sfx478] t=%.1fs select hazır=%@ çağrı=%.2fms · %@",
+                             c0 - t0, hazir ? "evet" : "HAYIR", cagri, self.olcumDurumu()))
+                if !hazir {
+                    DispatchQueue.global(qos: .utility).async {
+                        while true {
+                            self.poolLock.lock(); let v = self.actionPools[.select] != nil; self.poolLock.unlock()
+                            if v || CACurrentMediaTime() - c0 > 5 { break }
+                            usleep(2000)
+                        }
+                        print(String(format: "[sfx478] t=%.1fs select çaldı (istek üzerine) +%.0fms",
+                                     c0 - t0, (CACurrentMediaTime() - c0) * 1000))
+                    }
+                }
+            }
+        }
+    }
+
+    func olcumDurumu() -> String {
+        poolLock.lock(); defer { poolLock.unlock() }
+        let ses = actionPools.values.reduce(0) { $0 + $1.sesSayisi } + pools.values.reduce(0) { $0 + $1.sesSayisi }
+        return "aksiyon \(actionPools.count)/\(ActionSound.allCases.count) · sistem \(pools.count)/\(Self.systemSoundCandidates.count) · hazır ses \(ses)"
+    }
+    #endif
 
     /// Arama/Siri kesintisi sonrası oturum ölü kalıyordu ("ses gitti,
     /// app'i yeniden açınca geldi") — kesinti bitince oturumu geri al.
@@ -328,7 +467,7 @@ final class SFXManager {
         let pool = pools[sfx]
         poolLock.unlock()
         if let pool {
-            pool.play()
+            if pool.play() { buyut(pool) }
         } else {
             AudioServicesPlaySystemSound(SystemSoundID(sfx.rawValue))
         }
@@ -377,7 +516,19 @@ final class SFXManager {
         let pool = actionPools[sound]
         poolLock.unlock()
         let scale = Self.progressionScaledSounds.contains(sound) ? progressionScale : 1.0
-        pool?.play(scale: scale)
+        if let pool {
+            if pool.play(scale: scale) { buyut(pool) }
+            return
+        }
+        // Havuz henüz kurulmadı (açılış kuyruğu bu sese gelmedi): sessiz
+        // düşmek yerine açılış kuyruğunu beklemeden kur ve çal (#478).
+        poolLock.lock()
+        let k = kusak
+        poolLock.unlock()
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self, let pool = self.aksiyonKur(sound, kusak: k) else { return }
+            if pool.play(scale: scale) { self.buyut(pool) }
+        }
     }
 
     func playEnhanced(_ sound: ActionSound, haptic event: HapticEvent) {
