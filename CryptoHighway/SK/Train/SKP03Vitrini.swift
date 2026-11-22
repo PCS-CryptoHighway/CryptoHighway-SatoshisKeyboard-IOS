@@ -13,7 +13,7 @@
 //    girildi — HEMEN GİR, kırılım mumu + 2 mum kapandı (#427 «çıkış 5. mumda»)
 //    cikti   — 5. mum kapandı, tur KAPANDI (sonuç satırı + oynatıcının tur karnesi: brüt · ücret · net)
 //    karne   — sefer BITTI (5 sayılan çağrı): `SKKarne` (P03 «Kırılım defterin» tablosu dahil) + `SKDefter`
-//  `-sk_p03_alt`: kaydırma alttan başlar (uzun hâlin alt yarısının karesi). Karar tuşu ağa gitmez (kayıt yok);
+//  `-sk_p03_alt`: kaydırma alttan başlar (uzun hâlin alt yarısının karesi) · `-sk_p03_orta`: ortadan (#467 donmuş kart). Karar tuşu ağa gitmez (kayıt yok);
 //  grafik mumları canlı Binance'tan (ekranın kendi bileşeni), sayılar fikstürün. Release'te derlenmez.
 //
 
@@ -33,6 +33,8 @@ struct SKP03Vitrini: View {
     static let haller = ["cagri", "bekle", "girildi", "cikti", "karne"]
 
     static var alttan: Bool { ProcessInfo.processInfo.arguments.contains("-sk_p03_alt") }
+    /// #467: kaydırma ortadan başlar (`cikti` hâlinde donmuş çağrı kartının karesi).
+    static var ortadan: Bool { ProcessInfo.processInfo.arguments.contains("-sk_p03_orta") }
 
     private struct Fikstur: Decodable {
         /// Server ders detayı dil başına (başlık, sonuç cümlesi şablonları dilin).
@@ -92,7 +94,7 @@ struct SKP03Vitrini: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .defaultScrollAnchor(Self.alttan ? .bottom : .top)
+        .defaultScrollAnchor(Self.alttan ? .bottom : Self.ortadan ? .center : .top)
         .background(Color.rdlZemin)
     }
 }

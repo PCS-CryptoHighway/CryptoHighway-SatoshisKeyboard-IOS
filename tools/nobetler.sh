@@ -809,7 +809,8 @@ fi
 # 2026-11-20 · iOS sk-447-lfa-ray (#447 · TF 2017 son tarama 8 cbad2db5: Classic LFA ray AX1'de daire, oturumda ULTI ışığı komşu hapa taşıyor): 694 + x447_lfa_ray_guard (G1 sabit hap çerçevesi, rayda esnek boy / fixedSize yok · G2 kapsül, yükseklik ≤ genişliğin %80'i, L 94 × 56 · O1 tavan XL, adlar `skYaziOlcegi` + alt yazı aynı oran · D1 büyüyünce ikon adın yanında (hap 94 × ≤ 62) · I1 seçim göstergesi ayrı katmanda tek hap boyu kapsül · K1 yuvalar arası kayma animasyonu · S1 hap gölgesi < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez; mutasyon `x447_lfa_ray_mutasyon.py` 23/23; x443 L1 buraya taşındı) = 695.
 # 2026-11-21 · alfa 02924714 iniş ajanı birleştirme (parti 14): sk-445-ax1-kalan (#445 #446 #451, nöbet eklemedi; x443 genişledi) + sk-447-lfa-ray = 694 + x447_lfa_ray_guard = 695 (x443 L1 + M20–M23 x447'ye taşındı; x443 mutasyonu 84/84).
 # 2026-11-22 · iOS sk-462-p03-vitrin (#462 · TF 2017 ölçülebilirlik: P03 çağrı kartı hâlleri + tur sonu karnesi canlı kırılıma bağlıydı): 695 + x462_p03_vitrin_guard (D1 vitrin + gömü tamamen DEBUG · D2 kök AppCoordinator `#if DEBUG` içinde, başka çağıran yok · F1 gömü = JSON · F2 beş hâl sunucu durumuna uyar · F3 gerçek SKKalipCagri/SKKarne/SKDefter, yalnız sonKararMs kayar · S1 Server Zod 21/0 + üretici aynı bayt; mutasyon `x462_p03_vitrin_mutasyon.py` 18/18 + kontrol) = 696.
-NOBET_TABANI=696
+# 2026-11-22 · iOS sk-462-p03-vitrin (#467 · pilot P03-T014 kare 3: biten çağrının kartı donmuş kalır, «−$X giriş, −$Y çıkış» canlı yolda): 696 + x467_p03_donmus_kart_guard (K1 `puanlanan ?? donmus` · K2 son sonuçlanan, VOID hariç · K3 rozet TUTTU/GERİ DÖNDÜ · K4 puan satırı yalnız süren · K5 ücret sunucu dolumlarından · K6 an `sonuc.acildiMs` · K7 tek kapı · K8 söz EN+TR · F vitrin `cikti`; mutasyon `x467_p03_donmus_kart_mutasyon.py` 14/14 + kontrol) = 697.
+NOBET_TABANI=697
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
