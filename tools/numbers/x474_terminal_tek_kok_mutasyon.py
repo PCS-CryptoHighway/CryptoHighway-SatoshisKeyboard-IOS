@@ -22,7 +22,9 @@ TERM = "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
 ROZET = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
 AMB = "CryptoHighway/Utils/AmbientBreath.swift"
 LEGEND = "CryptoHighway/SK/Ekranlar/SKLegendKoku.swift"
-DOSYALAR = [DUNYA, TERM, ROZET, AMB, LEGEND]
+EMIR = "CryptoHighway/SK/Terminal/SKEmirPaneli.swift"
+DOSYALAR = [DUNYA, TERM, ROZET, AMB, LEGEND, EMIR]
+KOT = '.task(id: "\\(durum.kotasyonAnahtari)|\\(mod.rawValue)|\\(servis.acik == true)") { await kotasyonIste() }'
 TABAN = "5168837ea"
 
 DAL = "        case (.terminal, let deger) where SKMod(rawValue: deger) != nil:\n"
@@ -48,6 +50,14 @@ MUTANTLAR = [
     ("M10 assert gevşetildi", AMB, "(activeKeys[key] ?? 0) <= 1,", "(activeKeys[key] ?? 0) <= 2,", "T5"),
     ("M11 başka dosyada ikinci kök", LEGEND, "struct SKLegendKoku: View {",
      "struct SKLegendKoku: View {\n    var x: some View { SKTerminalKoku(mod: .fun) }", "T1"),
+    ("M13 kotasyon görevinden mod çıktı (RET hâli)", EMIR, KOT,
+     '.task(id: "\\(durum.kotasyonAnahtari)|\\(servis.acik == true)") { await kotasyonIste() }', "T6"),
+    ("M14 mod değişimi kotasyonu düşürmüyor", TERM, "                durum.kotasyonDustu()\n", "", "T6"),
+    ("M15 mod değişimi kotasyon bandını silmiyor", TERM, "                durum.kotasyonBandiniSil()\n", "", "T6"),
+    ("M16 moda bağlı görünümde modsuz ikinci görev", EMIR, KOT,
+     KOT + '\n        .task(id: "\\(durum.sembol)") { await kotasyonIste() }', "T6"),
+    ("M17 moda bağlı görünümde çıplak görev", EMIR, KOT, KOT + "\n        .task { await kotasyonIste() }", "T6"),
+    ("M18 SKEmirPaneli okunamaz", EMIR, None, None, "V1"),
     ("M12 SKDunyaKoku okunamaz", DUNYA, None, None, "V1"),
 ]
 

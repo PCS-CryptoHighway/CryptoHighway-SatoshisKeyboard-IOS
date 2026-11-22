@@ -104,6 +104,10 @@ struct SKTerminalKoku: View {
                 // doğuşta yaptığı iki şey burada aynen: SK·AI paneli Fun'da açık, Ranked'de kapalı;
                 // sayfa tepeden, ANİMASYONSUZ (pil o rayın KÖKÜNE gider, M0 `pill click`).
                 ajanAcik = yeni == .fun
+                // Eski modun kotasyonu (ve onun bandı) yeni modda bir kare bile görünmez; yeni modunki
+                // `SKEmirPaneli` görevinden gelir (kimliğinde `mod.rawValue`).
+                durum.kotasyonDustu()
+                durum.kotasyonBandiniSil()
                 var t = Transaction()
                 t.disablesAnimations = true
                 withTransaction(t) { okuyucu.scrollTo(Self.tepe, anchor: .top) }

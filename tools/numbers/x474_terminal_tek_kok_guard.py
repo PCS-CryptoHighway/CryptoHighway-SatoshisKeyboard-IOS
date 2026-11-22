@@ -18,6 +18,11 @@ yeniden kurmaz, yeni kökün doğuşta yaptığı iki şeyi (`ajanAcik`, tepeye 
      `disablesAnimations = true` ile `okuyucu.scrollTo(Self.tepe, anchor: .top)`.
   T4 DOĞUŞ AYNEN — `init` hâlâ `_ajanAcik = State(initialValue: mod == .fun)`; Ranked'e özgü kulvar ve Fun'a
      özgü ajan/tahta/sohbet panelleri `mod` parametresiyle kalır (eksiltme yok).
+  T6 MODA BAĞLI GÖREV — kök artık modda yeniden kurulmadığından `SK/Terminal` altında `let mod: SKMod` taşıyıp
+     sunucuya modu yollayan (`mod.rawValue`) her görünümün her `.task(id: "…")` kimliği `mod.rawValue` içerir ve böyle bir dosyada çıplak `.task {` yoktur
+     (denetci-3 RET: `SKEmirPaneli` kotasyon görevi Fun modunu Ranked'de tazelemeyi sürdürüyordu). Kotasyon görevi
+     ayrıca çivili: kimliği `durum.kotasyonAnahtari` + `mod.rawValue` + `servis.acik`. `onChange(of: mod)` eski
+     modun kotasyonunu ve bandını düşürür (`durum.kotasyonDustu()` · `durum.kotasyonBandiniSil()`).
   T5 KAPI GEVŞEMEDİ — `SKCanliRozeti` anahtarı `"sk.terminal.canli"`; `AmbientGate` denetimi hâlâ
      `assert((activeKeys[key] ?? 0) <= 1`.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur; değilse ⚪ (çıkış 2).
@@ -27,6 +32,7 @@ Kök: `SK_X474_KOK` (mutasyon kopyası) yoksa depo kökü.
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,10 +40,12 @@ KOK = Path(os.environ.get("SK_X474_KOK") or Path(__file__).resolve().parents[2])
 DUNYA = "CryptoHighway/SK/Kabuk/SKDunyaKoku.swift"
 TERM = "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
 ROZET = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
+EMIR = "CryptoHighway/SK/Terminal/SKEmirPaneli.swift"
+TERM_KLASOR = "CryptoHighway/SK/Terminal"
 AMB = "CryptoHighway/Utils/AmbientBreath.swift"
 KAYNAK = "CryptoHighway"
 
-YASALAR = ["T1", "T2", "T3", "T4", "T5", "V1"]
+YASALAR = ["T1", "T2", "T3", "T4", "T5", "T6", "V1"]
 KUR = "SKTerminalKoku("
 DAL = "case (.terminal, let deger) where SKMod(rawValue: deger) != nil:"
 
@@ -76,7 +84,7 @@ def blok(t: str, bas: str) -> str:
 
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
-    dunya, term, rozet, amb = (oku(y, yasa) for y in (DUNYA, TERM, ROZET, AMB))
+    dunya, term, rozet, amb, emir = (oku(y, yasa) for y in (DUNYA, TERM, ROZET, AMB, EMIR))
     if yasa["V1"]:
         return rapor(yasa)
     d, t = yorumsuz(dunya), yorumsuz(term)
@@ -129,6 +137,30 @@ def main() -> int:
         if parca not in t:
             yasa["T4"].append(f"moda özgü parça eksik: `{parca}` (eksiltme yasak)")
 
+    # T6
+    if oc and ("durum.kotasyonDustu()" not in oc or "durum.kotasyonBandiniSil()" not in oc):
+        yasa["T6"].append("`onChange(of: mod)` eski modun kotasyonunu / bandını düşürmüyor")
+    e = yorumsuz(emir)
+    km = re.search(r'\.task\(id: "([^"]*)"\) \{ await kotasyonIste\(\) \}', e)
+    if not km:
+        yasa["T6"].append("`SKEmirPaneli` kotasyon görevi `.task(id: \"…\") { await kotasyonIste() }` bulunamadı")
+    elif not all(p in km.group(1) for p in ("durum.kotasyonAnahtari", "mod.rawValue", "servis.acik")):
+        yasa["T6"].append(f"kotasyon görevinin kimliği `{km.group(1)}` — mod (`mod.rawValue`) ya da girdi eksik")
+    kd2 = KOK / TERM_KLASOR
+    for p in sorted(kd2.glob("*.swift")) if kd2.is_dir() else []:
+        try:
+            m = yorumsuz(p.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if not re.search(r"\blet mod: SKMod\b", m) or "mode: mod.rawValue" not in m:
+            continue  # moda göre istek atmayan görünüm (ör. kök `yukle()`, yalnız rozet basan kart)
+        ad = p.name
+        for kimlik in re.findall(r'\.task\(id: "([^"]*)"\)', m):
+            if "mod.rawValue" not in kimlik:
+                yasa["T6"].append(f"{ad}: moda bağlı görünümde `.task(id: \"{kimlik}\")` modu içermiyor")
+        if re.search(r"\.task\s*\{", m):
+            yasa["T6"].append(f"{ad}: moda bağlı görünümde çıplak `.task {{` — mod değişince yeniden başlamaz")
+
     # T5
     if 'var nabizAnahtari = "sk.terminal.canli"' not in yorumsuz(rozet):
         yasa["T5"].append("SKCanliRozeti nabız anahtarı `sk.terminal.canli` değil")
@@ -150,7 +182,7 @@ def rapor(yasa: dict[str, list[str]]) -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · FUN ↔ RANKED tek kök, mod parametre · tek `sk.terminal.canli` sürücüsü")
+    print("✅ yeşil · FUN ↔ RANKED tek kök, mod parametre · tek `sk.terminal.canli` sürücüsü · moda bağlı görevler modla yeniden başlar")
     return 0
 
 
