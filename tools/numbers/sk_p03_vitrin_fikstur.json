@@ -1,7 +1,7 @@
 {
  "_not": "#462 P03 vitrin (YALNIZ DEBUG `-sk_p03_vitrin -sk_p03_hal <cagri|bekle|girildi|cikti|karne>`): sk_p03_vitrin_uret.ts Server yolunu koşar (TurServisi.ders · BellekTurMotoru + cagriAc/cagriKarariIsle/mumlariIsle · turDto/seferDto · cagriGorunurDurum · p03Izleme · cagri karne). Mumlar Server vektöründen (gerçek Binance). İzleme yalnız vektörün sembolü (öteki iki coinin aynı anki mumu vektörde yok). `cagri` hâlinde vitrin son karar anını açılıştan 45 sn sonraya kaydırır.",
  "_kaynak": {
-  "vektor": "tests/sk/train/vektorler/p03.json",
+  "vektor": "Server test vektörü vektorler/p03.json",
   "senaryolar": {
    "cagri": "v01-gir-yukari-tuttu",
    "bekle": "v02-bekle-asagi-dogrulandi",

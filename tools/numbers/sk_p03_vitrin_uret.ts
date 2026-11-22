@@ -170,7 +170,7 @@ const ders = (dil: 'en' | 'tr') => {
   const dersler = { en: ders('en'), tr: ders('tr') };
   process.stdout.write(JSON.stringify({
     _not: '#462 P03 vitrin (YALNIZ DEBUG `-sk_p03_vitrin -sk_p03_hal <cagri|bekle|girildi|cikti|karne>`): sk_p03_vitrin_uret.ts Server yolunu koşar (TurServisi.ders · BellekTurMotoru + cagriAc/cagriKarariIsle/mumlariIsle · turDto/seferDto · cagriGorunurDurum · p03Izleme · cagri karne). Mumlar Server vektöründen (gerçek Binance). İzleme yalnız vektörün sembolü (öteki iki coinin aynı anki mumu vektörde yok). `cagri` hâlinde vitrin son karar anını açılıştan 45 sn sonraya kaydırır.',
-    _kaynak: { vektor: VEKTOR, senaryolar: { cagri: 'v01-gir-yukari-tuttu', bekle: 'v02-bekle-asagi-dogrulandi', girildi: 'v01-gir-yukari-tuttu', cikti: 'v01-gir-yukari-tuttu', karne: V.tur.sira.slice(0, 5) } },
+    _kaynak: { vektor: 'Server test vektörü vektorler/p03.json', senaryolar: { cagri: 'v01-gir-yukari-tuttu', bekle: 'v02-bekle-asagi-dogrulandi', girildi: 'v01-gir-yukari-tuttu', cikti: 'v01-gir-yukari-tuttu', karne: V.tur.sira.slice(0, 5) } },
     dersler,
     seferler,
   }, null, 1) + '\n');

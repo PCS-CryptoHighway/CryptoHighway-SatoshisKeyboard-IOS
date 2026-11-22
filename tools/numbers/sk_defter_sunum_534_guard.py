@@ -798,8 +798,9 @@ def kapi(yasa: dict[str, list[str]]) -> None:
                     and m.rstrip().endswith("#endif") and "SKDefter(turlar: turlar)" in m:
                 continue
             # I-P16b: P16 görsel kabul vitrini (baştan sona `#if DEBUG`, `-sk_p16_vitrin`) karne hâlinde defteri Server Zod'lu
-            # fikstür turlarıyla AYNEN çizer — aynı dar istisna (tek çağrı, süzgeçsiz, DEBUG kabuğu).
-            if f.name in ("SKP16Vitrini.swift", "SKP17Vitrini.swift") and n == 1 and m.lstrip().startswith("//") and "\n#if DEBUG\n" in m \
+            # fikstür turlarıyla AYNEN çizer — aynı dar istisna (tek çağrı, süzgeçsiz, DEBUG kabuğu). #462: P03 vitrini aynı
+            # istisnayla (tur sonu karnesi hâli, fikstür Server yolundan + Zod'lu; `x462_p03_vitrin_guard` D1).
+            if f.name in ("SKP16Vitrini.swift", "SKP17Vitrini.swift", "SKP03Vitrini.swift") and n == 1 and m.lstrip().startswith("//") and "\n#if DEBUG\n" in m \
                     and m.rstrip().endswith("#endif") and "SKDefter(turlar: b.sefer.turlar)" in m:
                 continue
             cagrilar += [f.name] * n
