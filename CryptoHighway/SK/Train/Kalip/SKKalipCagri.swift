@@ -127,7 +127,9 @@ struct SKKalipCagri: SKKalipGorunumu {
                         hataSatiri
                     }
                 }
-                if let t = puanlanan {
+                // #467 · pilot P03-T014 kare 3 (`renderK3` :744-748 · `fillCall` :674-694): süren çağrı yokken son gerçek
+                // kırılımın kartı DONMUŞ kalır — yeni çağrı açılana (ya da yeni çağrı puanlanmaya başlayana) dek.
+                if let t = puanlanan ?? donmus {
                     SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(t)) {
                         secimSatirlari(t)
                     }
@@ -179,6 +181,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     private var puanlanan: SKTrainTurDTO? {
         surenler.last { !($0.durum == .bekliyor && gorunur($0).secim == nil) }
     }
+
+    /// #467 · pilot kare 3 donmuş kart (`renderK3`: `S.call` yokken `valid()`in sonu = VOID olmayan son kırılım): sonucu
+    /// yazılmış en yeni çağrı (TUTTU / GERİ DÖNDÜ; seçimsiz dolan dahil, VOID hariç — `bitenler`). Süren çağrı varken
+    /// `puanlanan` önce gelir; yeni çağrı açılınca karar kartı yerini alır. Sefer bitince bu görünüm çizilmez (karne).
+    private var donmus: SKTrainTurDTO? { bitenler.first }
 
     /// Sembolün süren çağrısı (grafiğin aralığı/seviyesi/ortalama hacmi).
     private func turu(_ sembol: String) -> SKTrainTurDTO? {
@@ -534,6 +541,7 @@ struct SKKalipCagri: SKKalipGorunumu {
     private func secimSatirlari(_ t: SKTrainTurDTO) -> some View {
         let dil = AppLocale.paraDili
         let g = gorunur(t)
+        let sonuclandi = Self.sonuclandi(t)
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 yonRozeti(t)
@@ -542,6 +550,14 @@ struct SKKalipCagri: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
+                // #467 · pilot kare 3 alt satırı `hhmm(last.t)`: donmuş kartta kırılım anı (sunucunun `sonuc.acildiMs`i).
+                if sonuclandi, let ms = t.sonuc?["acildiMs"]?.sayi {
+                    Text(verbatim: SKP10KarneSunum.saatMetni(ms, .current, dil: dil, simdi: SKTrainZaman.simdi(Date())))
+                        .rdlYazi(.etiket)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
             }
             if let s = g.secim {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.secim", value: "YOUR CHOICE"), deger: Self.secimMetni(s),
@@ -569,7 +585,8 @@ struct SKKalipCagri: SKKalipGorunumu {
                                            : AppLocale.t("sk.train.p03.sart.hayir", value: "NOT MET"),
                                  degerRengi: ok ? .rdlVeri : .rdlSoluk)
             }
-            if let n = g.puanlanan, let m = g.puanMumu {
+            // #467: puanlaması biten (donmuş) kartta «PUANLANIYOR 5/5» denmez; sonuç rozettedir.
+            if !sonuclandi, let n = g.puanlanan, let m = g.puanMumu {
                 Text(AppLocale.t("sk.train.p03.puan", SKSayi.sayi(n, hane: 0, dil: dil), SKSayi.sayi(m, hane: 0, dil: dil)))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
@@ -627,6 +644,11 @@ struct SKKalipCagri: SKKalipGorunumu {
         guard let t else {
             return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
                            renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: false)))
+        }
+        // #467 · donmuş kart (pilot kare 3 `resL`): sonucu yazılmış çağrının rozeti TUTTU / GERİ DÖNDÜ, kendi renginde.
+        if Self.sonuclandi(t), let tuttu = t.sonuc?["tuttu"].flatMap(Self.mantik) {
+            return SKRozet(metin: tuttu ? AppLocale.t("sk.train.p03.tuttu", value: "HELD") : AppLocale.t("sk.train.p03.geriDondu", value: "FELL BACK"),
+                           renk: SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))
         }
         guard t.durum == .bekliyor else {
             return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
@@ -710,6 +732,11 @@ struct SKKalipCagri: SKKalipGorunumu {
     private static func metin(_ j: SKHamJSON) -> String? {
         if case .metin(let s) = j { return s }
         return nil
+    }
+
+    /// #467: puanlaması bitti mi — sunucu `sonuc.tuttu`yu yazdı (KAPANDI · KACIRILDI_GECERLI; VOID'in sonucu yok).
+    static func sonuclandi(_ t: SKTrainTurDTO) -> Bool {
+        t.durum.bittiMi && t.sonuc?["tuttu"].flatMap(mantik) != nil
     }
 
     private static func mantik(_ j: SKHamJSON) -> Bool? {

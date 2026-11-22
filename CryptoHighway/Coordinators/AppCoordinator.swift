@@ -174,6 +174,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #462 — `-sk_p03_vitrin`: P03 çağrı kartının canlı kırılıma bağlı hâlleri + tur sonu karnesi (TF 2017 son tarama 7–10'da
+        // ölçülemedi); aynı yalıtım, fikstür Server'ın kendi yolundan + Zod'lu, ağ yalnız grafiğin canlı mumu.
+        if SKP03Vitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP03Vitrini().environment(\.skKotasyonEtiketiSarar, true))  // #443: Train yığınıyla aynı
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P14a — `-sk_p14_375`: P14 kare 2 görsel kabul + 375 pt sığma ölçümü (aynı yalıtım; fikstür Server'ın gerçek cevabı).
         if SKP14GenislikOlcumu.acik {
             _ = LanguageManager.shared
