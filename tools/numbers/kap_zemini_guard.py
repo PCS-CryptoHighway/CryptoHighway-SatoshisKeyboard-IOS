@@ -80,10 +80,19 @@ def taban_oku():
     return None
 
 
+BASLIK = "# KAP ZEMİNİ MANDALI — ayrı kart malzemesi · kanonik kabuk çağrısı"
+
+
 def taban_yaz(malzeme, kanon, not_=""):
-    TABAN_DOSYA.write_text(
-        "# KAP ZEMİNİ MANDALI — ayrı kart malzemesi · kanonik kabuk çağrısı\n"
-        f"# {not_}\n{malzeme} {kanon}\n", encoding="utf-8")
+    # #458 (denetci-3 RET, üçüncü kez): `--yaz` eskiden dosyayı baştan yazıp YÜKSELTME / DÜŞÜŞ / SIKILMA tarihçesini
+    # siliyordu. Şimdi yalnız başlık + son «# MANDAL:» satırı + değer yenilenir; öteki yorum satırları sırasıyla kalır.
+    tarihce = []
+    if TABAN_DOSYA.exists():
+        for s in TABAN_DOSYA.read_text(encoding="utf-8").splitlines():
+            if s.startswith("#") and s != BASLIK and not s.startswith("# MANDAL:"):
+                tarihce.append(s)
+    satirlar = [BASLIK] + ([f"# {not_}"] if not_ else []) + tarihce + [f"{malzeme} {kanon}"]
+    TABAN_DOSYA.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
 
 
 # Mandal/taban yazımı yalnız `--yaz` ile; `--ilk-olcum` yalnız olmayan tabanı kurar — süit salt-okur (tools/ortak/yazim_kapisi.py, 2026-11-01).
