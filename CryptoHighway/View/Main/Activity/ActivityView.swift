@@ -236,6 +236,36 @@ struct ActivityView: View {
                                     .padding(.trailing, normalizeWidth(16))
                             }
                             .padding(.top, normalizeHeight(12))
+                    }   // X362 kademe 1
+                    } else {
+                    if kademe >= 1 {   // X362 kademe 1 — gömülü Signal (ekranın görünen ilk bloğu)
+                    Signal(pageName: "Activity", gomulu: true,
+                           onOpenMarket: { router.navigateToTerminal(.signal) })
+                        #if DEBUG || SK_K4_ABLATION
+                        .k4Kart("signal")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
+                        #endif
+                        .padding(.horizontal, normalizeWidth(16))
+
+
+                    // Lobby Hail (WR rank-crest karşılaması) — seans-başına
+                    // ilk girişte takılı doktrin unvanı tek-atış gleam'le
+                    // selamlar. Hat yoksa SIFIR iz. Çevre chrome; LFA'ya,
+                    // hero'ya, tap zone'a temassız.
+                    }   // X362 kademe 1
+                    if kademe >= 2 {   // X362 kademe 2 — kıvrımın altı
+                    IdentityHailStrip()
+                    }   // X362 kademe 2
+                    }
+                    // #471 — HERO TEK ÖRNEK: sade Classic ile bütün kartlar düzeni AYNI `CharacterHeroCard`ı
+                    // paylaşır (aynı yapısal yer, aynı kimlik). Eskiden iki dalın her birinde ayrı bir hero
+                    // vardı; «DAHASI ›» dalı değiştirince sade hero'nun `onDisappear`ı gelmedi, ikinci hero
+                    // `activity.heroRing` sürücüsünü İKİNCİ kez kurdu (`[AG471]` ölçümü: 1 → 2, denetim 2) →
+                    // Debug'da `AmbientGate` assert'i, Release'te iki canlı nabız. Sıra iki düzende de aynen:
+                    // sade = ray → hero → …; bütün = Signal → selam şeridi → hero → TRUE MIND → …
+                    // Activity KALBİ — bağ hero'su: karakterin (avatar+unvan) +
+                    // Ryu-skin loadout'un + yolculuğun (streak/P1X), doktrin
+                    // dünyanın üstünde. "Kendi karakterime baktım." (üçü bir arada)
+                    if kademe >= (sadeClassic ? 1 : 2) {   // X362: sade düzende kademe 1, bütün düzende kademe 2
                         CharacterHeroCard()                                    // Loadout
                             #if DEBUG || SK_K4_ABLATION
                             .k4Kart("hero")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
@@ -243,7 +273,8 @@ struct ActivityView: View {
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("activity.hero")
-                    }   // X362 kademe 1
+                    }
+                    if sadeClassic {
                     if kademe >= 2 {   // X362 kademe 2 — kıvrımın altı
                         if showExtraModules {
                             ActivityExtrasPnlCard()                            // True Position
@@ -288,34 +319,7 @@ struct ActivityView: View {
                         .accessibilityLabel(AppLocale.t("activity.sade.more.a11y", value: "Show all cards"))
                     }   // X362 kademe 2
                     } else {
-                    if kademe >= 1 {   // X362 kademe 1 — gömülü Signal (ekranın görünen ilk bloğu)
-                    Signal(pageName: "Activity", gomulu: true,
-                           onOpenMarket: { router.navigateToTerminal(.signal) })
-                        #if DEBUG || SK_K4_ABLATION
-                        .k4Kart("signal")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
-                        #endif
-                        .padding(.horizontal, normalizeWidth(16))
-
-
-                    // Lobby Hail (WR rank-crest karşılaması) — seans-başına
-                    // ilk girişte takılı doktrin unvanı tek-atış gleam'le
-                    // selamlar. Hat yoksa SIFIR iz. Çevre chrome; LFA'ya,
-                    // hero'ya, tap zone'a temassız.
-                    }   // X362 kademe 1
                     if kademe >= 2 {   // X362 kademe 2 — kıvrımın altı
-                    IdentityHailStrip()
-
-                    // Activity KALBİ — bağ hero'su: karakterin (avatar+unvan) +
-                    // Ryu-skin loadout'un + yolculuğun (streak/P1X), doktrin
-                    // dünyanın üstünde. "Kendi karakterime baktım." (üçü bir arada)
-                    CharacterHeroCard()
-                        #if DEBUG || SK_K4_ABLATION
-                        .k4Kart("hero")   // Blok 365 K4 (iv) ölçüm anahtarı; varsayılan kapalı
-                        #endif
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(16))
-                        .coachmarkAnchor("activity.hero")
-
                     // TRUE MIND — hero'nun HEMEN ALTINDA ve bu bir yer tercihi
                     // değil bir SIRA kararı: kart "kim olduğunu" değil "bugün
                     // ne kaldığını" söyler; kimliğin altında durması, ikisinin

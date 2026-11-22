@@ -14,15 +14,16 @@ GERÇEKTEN boşa düşer (`SKBosta`).
      atlamayı `SKBosta.calistir {` ile yapar (`DispatchQueue.main.async` değil), `guard kademe < Self.sonKademe` ile durur;
      sayaç YALNIZ orada artar (`kademe += 1` bir kez, başka atama yok); kuruluş `kademeBasladi` ile bir kez başlar
      (`if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }`, sayfanın `.onAppear`ında).
-  B  BLOKLAR — tam iki `if kademe >= 1 {` (Classic sade: Item Terminal rayı + hero · SK: gömülü `Signal(`), tam iki
-     `if kademe >= 2 {` (sade kalanı · SK selam + hero + TRUE MIND), tam bir `>= 3` (teçhizat · rozetler · anahtar şeridi ·
+  B  BLOKLAR — tam iki `if kademe >= 1 {` (Classic sade: Item Terminal rayı · SK: gömülü `Signal(`), tam üç
+     `if kademe >= 2 {` (sade kalanı · SK selam · SK TRUE MIND), tam bir hero kapısı
+     `if kademe >= (sadeClassic ? 1 : 2) {` (X471: iki düzenin PAYLAŞTIĞI tek hero — sade 1., bütün 2. kademe), tam bir `>= 3` (teçhizat · rozetler · anahtar şeridi ·
      PnL), tam bir `>= 4` (LFA kalbi), tam bir `>= 5` (beyan) + `if showExtraModules && !sadeClassic && kademe >= 5 {`
      (`ActivityExtrasNavSection`). Ölçümle bölündü: kıvrımın altı tek kademede 510 ms (Debug, yük ≈ 1 340); hero + TRUE
      MIND + teçhizat aynı turda 445 ms (Release, yük 1 465).
   C  CHROME KADEMELENMEZ (X333 dersi) — `HeaderView(` (SK'de üst çubuk + ray bunun içinde) · `FocusChamberEnvironment(` ·
      `IdentityAmbientTint(` · `LFASlashOverlay(` · ⓘ satırı (`CoachmarkReplayButton(screen: .activity)` SK dalı) hiçbir
      kademe bloğunun İÇİNDE değil.
-  E  EKSİLTME YOK — sayfanın bütün parçaları yerinde (yorumsuz geçiş sayısı): `Signal(` 1 · `CharacterHeroCard()` 2 ·
+  E  EKSİLTME YOK — sayfanın bütün parçaları yerinde (yorumsuz geçiş sayısı): `Signal(` 1 · `CharacterHeroCard()` 1 (X471: iki düzen tek hero'yu paylaşır) ·
      `TrueMindCard()` 1 · `LFAEquipmentSection()` 1 · `LFABadgeSection()` 1 · `KeyNetworkSerit(` 1 ·
      `ActivityExtrasPnlCard()` 2 · `InstantComboView()` 1 · `ActivityExtrasNavSection()` 1 · `TradingDisclaimerFooter()` 1 ·
      `IdentityHailStrip()` 1 · `DailyReturnActivityCard()` 2 · `QuestStripView()` 2 · `CryptoMarketActivityCard()` 2.
@@ -46,13 +47,17 @@ KOK = Path(os.environ.get("SK_X362_KOK") or Path(__file__).resolve().parents[2])
 ACT = KOK / "CryptoHighway" / "View" / "Main" / "Activity" / "ActivityView.swift"
 BOSTA = KOK / "CryptoHighway" / "Components" / "Common" / "SKBosta.swift"
 
-BEKLENEN = {"Signal(": 1, "CharacterHeroCard()": 2, "TrueMindCard()": 1, "LFAEquipmentSection()": 1,
+BEKLENEN = {"Signal(": 1, "CharacterHeroCard()": 1, "TrueMindCard()": 1, "LFAEquipmentSection()": 1,
             "LFABadgeSection()": 1, "KeyNetworkSerit(": 1, "ActivityExtrasPnlCard()": 2, "InstantComboView()": 1,
             "ActivityExtrasNavSection()": 1, "TradingDisclaimerFooter()": 1, "IdentityHailStrip()": 1,
             "DailyReturnActivityCard()": 2, "QuestStripView()": 2, "CryptoMarketActivityCard()": 2}
 K2_ICERIK = ("IdentityHailStrip()", "TrueMindCard()")
 K3_ICERIK = ("LFAEquipmentSection()", "LFABadgeSection()", "KeyNetworkSerit(")
 CHROME = ("HeaderView(", "FocusChamberEnvironment(", "IdentityAmbientTint()", "LFASlashOverlay()")
+
+
+def icinde_(t: str, parca: str, bl: list[tuple[int, int]]) -> bool:
+    return parca in t and all(any(b <= m.start() <= e for b, e in bl) for m in re.finditer(re.escape(parca), t))
 
 
 def yorumsuz(m: str) -> str:
@@ -119,9 +124,12 @@ def main() -> int:
     k4 = bloklar(t, "if kademe >= 4 {")
     k5 = bloklar(t, "if kademe >= 5 {")
     nav = bloklar(t, "if showExtraModules && !sadeClassic && kademe >= 5 {")
-    if len(k1) != 2 or len(k2) != 2 or len(k3) != 1 or len(k4) != 1 or len(k5) != 1 or len(nav) != 1 \
+    hk = bloklar(t, "if kademe >= (sadeClassic ? 1 : 2) {")   # X471 tek hero kapısı
+    if len(hk) != 1 or any(e < 0 for _, e in hk) or not icinde_(t, "CharacterHeroCard()", hk):
+        ih.append(f"B hero kapısı `if kademe >= (sadeClassic ? 1 : 2) {{` {len(hk)} (1) ya da hero onun içinde değil (X471).")
+    if len(k1) != 2 or len(k2) != 3 or len(k3) != 1 or len(k4) != 1 or len(k5) != 1 or len(nav) != 1 \
             or any(e < 0 for _, e in k1 + k2 + k3 + k4 + k5 + nav):
-        ih.append(f"B kademe blokları: `>= 1` {len(k1)} (2) · `>= 2` {len(k2)} (2) · `>= 3` {len(k3)} (1) · "
+        ih.append(f"B kademe blokları: `>= 1` {len(k1)} (2) · `>= 2` {len(k2)} (3) · `>= 3` {len(k3)} (1) · "
                   f"`>= 4` {len(k4)} (1) · `>= 5` {len(k5)} (1) · nav kapısı {len(nav)} (1).")
     def icinde(parca: str, bl: list[tuple[int, int]]) -> bool:
         return all(any(b <= m.start() <= e for b, e in bl) for m in re.finditer(re.escape(parca), t)) and parca in t

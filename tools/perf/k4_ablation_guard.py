@@ -116,7 +116,7 @@ BAYRAKLAR = ("SK_K4_ABLATION", "SK_K4_FC_DUZ", "SK_K4_DUNYA_STRUCT", "SK_K4_SEKM
 IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ"}
 ATIFLAR = ("SKK4Ablation", "SKK4Sayac", "SKK4Kimlik", "SKK4Ornek", ".k4Kart(", ".k4ActivityIsaret(", "K4DunyaGovdesi", "K4NotrOda", "K4ProListeSekmesi", "k4Dunya(", "k4Notr(")
 TASK_YUVASI = 22   # X217: Activity nav bölümünün ölü `.task` yuvası kalktı (23 → 22)
-KART_YUVASI = 9
+KART_YUVASI = 8   # X471: Activity iki düzeni tek hero'yu paylaşır (`.k4Kart("hero")` 2 → 1; 9 → 8)
 
 
 def maskele(metin: str) -> str:
