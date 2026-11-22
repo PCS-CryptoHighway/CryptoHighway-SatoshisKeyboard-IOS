@@ -92,7 +92,13 @@ struct SKKalipTasfiye: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             onde = false
         }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            onde = true
+            // §3 ders 5: arka plandan dönünce yeniden okunur (K/Z · mesafe · funding).
+            baglam.yenidenSor()
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             onde = true
             // §3 ders 5: arka plandan dönünce yeniden okunur (K/Z · mesafe · funding).
             baglam.yenidenSor()

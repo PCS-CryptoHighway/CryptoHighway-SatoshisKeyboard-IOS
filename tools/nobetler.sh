@@ -808,7 +808,8 @@ fi
 # 2026-11-20 · alfa efa283c2 iniş ajanı birleştirme (parti 13): 692 + x442_classic_cekmece_guard + x443_ax1_train_guard = 694.
 # 2026-11-20 · iOS sk-447-lfa-ray (#447 · TF 2017 son tarama 8 cbad2db5: Classic LFA ray AX1'de daire, oturumda ULTI ışığı komşu hapa taşıyor): 694 + x447_lfa_ray_guard (G1 sabit hap çerçevesi, rayda esnek boy / fixedSize yok · G2 kapsül, yükseklik ≤ genişliğin %80'i, L 94 × 56 · O1 tavan XL, adlar `skYaziOlcegi` + alt yazı aynı oran · D1 büyüyünce ikon adın yanında (hap 94 × ≤ 62) · I1 seçim göstergesi ayrı katmanda tek hap boyu kapsül · K1 yuvalar arası kayma animasyonu · S1 hap gölgesi < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez; mutasyon `x447_lfa_ray_mutasyon.py` 23/23; x443 L1 buraya taşındı) = 695.
 # 2026-11-21 · alfa 02924714 iniş ajanı birleştirme (parti 14): sk-445-ax1-kalan (#445 #446 #451, nöbet eklemedi; x443 genişledi) + sk-447-lfa-ray = 694 + x447_lfa_ray_guard = 695 (x443 L1 + M20–M23 x447'ye taşındı; x443 mutasyonu 84/84).
-NOBET_TABANI=695
+# 2026-11-22 · iOS sk-461-cevrimdisi-donus (sk-orkestra #461 · TF 2017 son tarama 10 09b9ad0a: «İnternet Bağlantısı Yok» perdesi ağ dönünce 19 dk kapanmadı): 695 + x461_cevrimdisi_donus_guard (D1 perde açıkken sunucu yoklaması · D2 kalkınca döngü biter · D3 kanıt bayrağı, «Tekrar dene» dahil · D4 yol bildirimi/öne geliş hemen dener, arkada askı · D5 geri çekilme 1→30 sn, swiftc 94 iddia · D6 «Tekrar dene» kalır · D7 tam sayfa tek yer · D8 öne gelişte tazeleyen 15 ekranın aynı gövdeli bağlantı dönüşü ikizi · D9 duyuru yalnız öndeyken · D10 prova yalnız DEBUG; mutasyon `x461_cevrimdisi_donus_mutasyon.py` 21/21 + 2 kontrol) = 696.
+NOBET_TABANI=696
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

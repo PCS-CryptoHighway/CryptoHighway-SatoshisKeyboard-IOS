@@ -203,7 +203,11 @@ struct SKSinyalSeridi: View {
         }
         .animation(RDLMotion.honest(RDLMotion.reveal, travel: false), value: depo.teklif)
         .task(id: tetik) { await depo.oku() }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            oneGelis += 1
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             oneGelis += 1
         }
     }

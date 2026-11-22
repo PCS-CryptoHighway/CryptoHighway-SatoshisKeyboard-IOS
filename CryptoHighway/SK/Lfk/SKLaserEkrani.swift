@@ -68,7 +68,11 @@ struct SKLaserEkrani: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             if gorunur { vm.kapat() }
         }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { vm.ac() }
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             if gorunur { vm.ac() }
         }
     }

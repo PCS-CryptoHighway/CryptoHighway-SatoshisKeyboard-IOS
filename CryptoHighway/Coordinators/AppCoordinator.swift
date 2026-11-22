@@ -427,7 +427,8 @@ final class AppCoordinator: Coordinator {
     /// `probeConnectivity`nin async yüzü (yoklama döngüsü için).
     private func baglantiyiYokla() async -> Bool {
         await withCheckedContinuation { devam in
-            probeConnectivity { devam.resume(returning: $0) }
+            let tek = TekAtisDevami(devam)
+            probeConnectivity { tek.dondur($0) }
         }
     }
     
@@ -535,8 +536,9 @@ final class AppCoordinator: Coordinator {
         }
         var hedef = taban
         #if DEBUG
-        // #461 prova: kopuş penceresinde yoklama erişilemeyen adrese gider (bağlantı reddi → HTTP cevabı yok).
-        if SKX461KopusProvasi.kopuk, let kapali = URL(string: "http://127.0.0.1:9/") { hedef = kapali }
+        // #461 prova: kopuş penceresinde yoklama çözülemeyen ada gider (`.invalid`, RFC 2606 — 05:23 olayındaki
+        // `getaddrinfo ENOTFOUND`un birebiri: HTTP cevabı yok).
+        if SKX461KopusProvasi.kopuk, let kapali = URL(string: "http://sk-x461-kopus.invalid/") { hedef = kapali }
         #endif
         var request = URLRequest(
             url: hedef,

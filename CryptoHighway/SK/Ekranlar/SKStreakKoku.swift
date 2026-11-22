@@ -76,7 +76,19 @@ struct SKStreakKoku: View {
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // İzin satırı da öne gelişte yeniden okunur (Blok 529-d1): Ayarlar'dan
+            // bildirime izin verip dönen oyuncu eski «kapalı» satırını görmesin.
+            if gorunur {
+                Task {
+                    async let izin = UNUserNotificationCenter.current().notificationSettings()
+                    await servis.yenile()
+                    bildirimIzni = await izin.authorizationStatus
+                }
+            }
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             // İzin satırı da öne gelişte yeniden okunur (Blok 529-d1): Ayarlar'dan
             // bildirime izin verip dönen oyuncu eski «kapalı» satırını görmesin.
             if gorunur {

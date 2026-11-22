@@ -435,7 +435,14 @@ struct SKDersOynatici: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             onde = false
         }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
+            onde = true
+            ritim += 1
+            oturumuDenetle()
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
             onde = true
             ritim += 1

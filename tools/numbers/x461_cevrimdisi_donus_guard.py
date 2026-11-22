@@ -12,7 +12,7 @@ takılınca sunucuya kendiliğinden soran yol yoktu. «Tekrar dene» perdeyi kap
 
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
   D1 PERDE YOKLAR — `showNoInternetView` `cevrimdisiYoklama.baslat(` çağırır; yokla `baglantiyiYokla`, dönüş
-     `baglantiKanitlandi`. `baglantiyiYokla` `probeConnectivity`yi (HEAD, önbelleksiz) okur.
+     `baglantiKanitlandi`. `baglantiyiYokla` `probeConnectivity`yi (HEAD, önbelleksiz) `TekAtisDevami` ile okur.
   D2 PERDE KALKINCA DÖNGÜ BİTER — `restorePreviousView` `cevrimdisiYoklama.durdur()` çağırır.
   D3 KANIT BAYRAĞI — `baglantiKanitlandi`: önce `NetworkMonitor.shared.yoklamaUlasti()`, sonra
      `restorePreviousView()`. `retryAfterNoInternet` başarıda `baglantiKanitlandi()`. `yoklamaUlasti` bayrağı
@@ -28,10 +28,11 @@ takılınca sunucuya kendiliğinden soran yol yoktu. «Tekrar dene» perdeyi kap
      bilinen üç yer (AppCoordinator çevrimdışı + zorla-güncelleme · MainFlowRouter ölü rota). Yeni yer → sınıfla.
   D8 ROL · TAZELEME — ağaçta `didBecomeActiveNotification`a `.onReceive` ile bağlanıp sunucudan tazeleyen
      (`yenile()` · `yukle()` · `yokla()` · `ac()` · `yenidenSor()` · `ritim += 1` · `oneGelis += 1` · `…Tazele()`)
-     kapanış kalmaz: hepsi `SKBaglantiDonusu.oneGelisVeyaDonus` okur (≥ 15 yer). `addObserver(forName:
-     UIApplication.didBecomeActiveNotification` ile yoklayan dosya `.skBaglantiDondu` gözcüsü de kurar.
+     her blok, aynı dosyada AYNI gövdeli bir `.onReceive(SKBaglantiDonusu.donus)` ikizi taşır (≥ 15 ikiz; gövde
+     ayrışırsa 🔴). `addObserver(forName: UIApplication.didBecomeActiveNotification` ile yoklayan dosya
+     `.skBaglantiDondu` gözcüsü de kurar.
   D9 DUYURU — `NetworkMonitor.isConnected` false → true geçişi `.skBaglantiDondu` gönderir, yalnız öndeyken.
-  D10 PROVA YALNIZ DEBUG — `SKX461KopusProvasi` ve `127.0.0.1:9` yalnız `#if DEBUG` bloklarında.
+  D10 PROVA YALNIZ DEBUG — `SKX461KopusProvasi` ve `sk-x461-kopus.invalid` yalnız `#if DEBUG` bloklarında.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: dosya/işlev bulunamazsa ya da swiftc koşamazsa 2.
 Mutasyon: `python3 tools/numbers/x461_cevrimdisi_donus_mutasyon.py`. Gölge ağaç: `SK_X461_KOK=<depo kopyası>`.
@@ -163,8 +164,8 @@ def main() -> int:
         arg = s[m.end() - 1:dengeli(s, m.end() - 1, "(", ")") + 1]
         if "baglantiyiYokla()" not in arg or "baglantiKanitlandi()" not in arg:
             kirmizi.append("D1 YOKLAMA BAĞI: `baslat` yokla=`baglantiyiYokla` / dönüş=`baglantiKanitlandi` değil")
-    if "probeConnectivity" not in g["baglantiyiYokla"]:
-        kirmizi.append("D1 YOKLAMA KAYNAĞI: `baglantiyiYokla` `probeConnectivity` okumuyor")
+    if "probeConnectivity" not in g["baglantiyiYokla"] or "TekAtisDevami(" not in g["baglantiyiYokla"]:
+        kirmizi.append("D1 YOKLAMA KAYNAĞI: `baglantiyiYokla` `probeConnectivity`yi `TekAtisDevami` ile okumuyor")
     # D2
     if "cevrimdisiYoklama.durdur()" not in g["restorePreviousView"]:
         kirmizi.append("D2 DÖNGÜ SÜRER: `restorePreviousView` `cevrimdisiYoklama.durdur()` çağırmıyor")
@@ -249,11 +250,15 @@ def main() -> int:
         n = len(re.findall(r"\bMaintenanceView\(", t))
         if n and rel != BAKIM:
             kurulum[rel] = n
-        donus += t.count("SKBaglantiDonusu.oneGelisVeyaDonus")
+        ikizler = []
+        for m4 in re.finditer(r"\.onReceive\(\s*SKBaglantiDonusu\.donus\s*\)\s*\{", t):
+            ac = m4.end() - 1
+            ikizler.append(re.sub(r"\s+", " ", t[ac:dengeli(t, ac, "{", "}") + 1]))
+        donus += len(ikizler)
         for m3 in re.finditer(r"\.onReceive\(\s*NotificationCenter\.default\.publisher\(\s*for:\s*UIApplication\.didBecomeActiveNotification\s*\)\s*\)\s*\{", t):
             ac = m3.end() - 1
             gv = t[ac:dengeli(t, ac, "{", "}") + 1]
-            if TAZELEME.search(gv):
+            if TAZELEME.search(gv) and re.sub(r"\s+", " ", gv) not in ikizler:
                 kapali.append(f"{rel}:{t[:m3.start()].count(chr(10)) + 1}")
         if re.search(r"addObserver\(\s*forName:\s*UIApplication\.didBecomeActiveNotification[\s\S]{0,400}?yokla\(\)", t) \
                 and ".skBaglantiDondu" not in t:
@@ -264,11 +269,11 @@ def main() -> int:
     if kurulum != beklenen:
         kirmizi.append(f"D7 KURULUM: `MaintenanceView(` yerleri {kurulum} ≠ {beklenen} — yeni perde sınıflanmadı")
     for k2 in kapali:
-        kirmizi.append(f"D8 DÖNÜŞTE TAZELENMEZ: {k2} öne gelişte tazeliyor, bağlantı dönüşünü dinlemiyor")
+        kirmizi.append(f"D8 DÖNÜŞTE TAZELENMEZ: {k2} öne gelişte tazeliyor, aynı gövdeli `SKBaglantiDonusu.donus` ikizi yok")
     for k2 in gozcu:
         kirmizi.append(f"D8 GÖZCÜ: {k2} öne gelişte yokluyor, `.skBaglantiDondu` gözcüsü yok")
     if donus < EN_AZ_DONUS:
-        kirmizi.append(f"D8 NÜFUS: `SKBaglantiDonusu.oneGelisVeyaDonus` {donus} < {EN_AZ_DONUS}")
+        kirmizi.append(f"D8 NÜFUS: `SKBaglantiDonusu.donus` ikizi {donus} < {EN_AZ_DONUS}")
     # D9
     ds = re.search(r"var\s+isConnected\s*:\s*Bool\s*=\s*true\s*\{", izl)
     dg = izl[ds.end() - 1:dengeli(izl, ds.end() - 1, "{", "}") + 1] if ds else ""
@@ -278,7 +283,7 @@ def main() -> int:
         kirmizi.append("D9 ARKADA DUYURU: `.skBaglantiDondu` yalnız öndeyken gönderilmiyor (arkada «görüldü» damgası)")
     # D10
     for rel, t in ((KOORD, oku(KOORD)), (IZLEYICI, oku(IZLEYICI))):
-        for desen in ("SKX461KopusProvasi", "127.0.0.1:9"):
+        for desen in ("SKX461KopusProvasi", "sk-x461-kopus.invalid"):
             for no in debug_disi_satirlar(yorumsuz(t), desen):
                 kirmizi.append(f"D10 PROVA RELEASE'TE: {rel}:{no} `{desen}` `#if DEBUG` dışında")
 

@@ -47,9 +47,10 @@ MUTASYONLAR = [
     ("M11 «Tekrar dene» düğmesi gider", B,
      'title: AppLocale.t("common.tryAgain"),', 'title: "",'),
     ("M12 öne gelişte tazeleyen ekran dönüşü dinlemez (Train kökü)", "CryptoHighway/SK/Train/SKTrainKoku.swift",
-     ".onReceive(SKBaglantiDonusu.oneGelisVeyaDonus)", ".onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification))"),
-    ("M13 ders oynatıcı (P03 çağrı) dönüşü dinlemez", "CryptoHighway/SK/Train/SKDersOynatici.swift",
-     ".onReceive(SKBaglantiDonusu.oneGelisVeyaDonus)", ".onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification))"),
+     ".onReceive(SKBaglantiDonusu.donus)", ".onReceive(NotificationCenter.default.publisher(for: .init(\"x\")))"),
+    ("M13 ders oynatıcı (P03 çağrı) ikizinin gövdesi ayrışır", "CryptoHighway/SK/Train/SKDersOynatici.swift",
+     "        .onReceive(SKBaglantiDonusu.donus) { _ in\n            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).\n            onde = true\n            ritim += 1\n",
+     "        .onReceive(SKBaglantiDonusu.donus) { _ in\n            // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).\n            onde = true\n"),
     ("M14 sunum kapısı dönüş gözcüsü gider", "CryptoHighway/SK/Sunum/SKSunumPenceresi.swift",
      "forName: .skBaglantiDondu, object: nil", "forName: .init(\"x\"), object: nil"),
     ("M15 duyuru arkada da gider", N,
@@ -61,12 +62,15 @@ MUTASYONLAR = [
     ("M18 ikinci tam sayfa çevrimdışı perde (rol)", "CryptoHighway/SK/Train/SKTrainKoku.swift",
      "import SwiftUI\n", "import SwiftUI\nprivate let x461Perde = AppLocale.t(\"maintenance.offline.title\")\n"),
     ("M19 yoklama kaynağı probe değil", K,
-     "            probeConnectivity { devam.resume(returning: $0) }", "            devam.resume(returning: false)"),
+     "            probeConnectivity { tek.dondur($0) }", "            tek.dondur(false)"),
+    ("M21 çıplak continuation (ikinci resume ölümcül)", K,
+     "            let tek = TekAtisDevami(devam)\n            probeConnectivity { tek.dondur($0) }",
+     "            probeConnectivity { devam.resume(returning: $0) }"),
     ("M20 bayrak yoklamada dönmez", N,
      "        if !isConnected { isConnected = true }", "        _ = isConnected"),
 ]
 KONTROLLER = [
-    ("K1 yorumda eski yayıncı adı", "CryptoHighway/SK/Train/SKTrainKoku.swift",
+    ("K1 yorumda ikizsiz öne geliş bloğu", "CryptoHighway/SK/Train/SKTrainKoku.swift",
      "import SwiftUI\n", "import SwiftUI\n// .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in kok.yokla() }\n"),
     ("K2 öne gelişte yalnız bayrak yazan ekran (tazeleme yok)", "CryptoHighway/SK/Train/SKTrainKoku.swift",
      "import SwiftUI\n", "import SwiftUI\nprivate struct X461K: View { @State var onde = false\n var body: some View { Color.clear.onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in onde = true } } }\n"),
@@ -129,5 +133,7 @@ def main() -> int:
         return 0 if olen == len(MUTASYONLAR) and kontrol_ok == len(KONTROLLER) and kurulamadi == 0 else 1
 
 
+# Mutasyon koşusu nöbet DEĞİLDİR (kaynağı değiştirir): kuyruk tek parça yazılmaz (emsal odul_seridi_mutasyon).
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)

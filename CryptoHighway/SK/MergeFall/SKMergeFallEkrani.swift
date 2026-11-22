@@ -44,7 +44,11 @@ struct SKMergeFallEkrani: View {
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if gorunur { Task { await oyun.yenile() } }
+        }
+        // #461: bağlantı dönüşü — öne gelişle AYNI tazeleme (perde kalkınca sunucudan yeniden okunur).
+        .onReceive(SKBaglantiDonusu.donus) { _ in
             if gorunur { Task { await oyun.yenile() } }
         }
     }
