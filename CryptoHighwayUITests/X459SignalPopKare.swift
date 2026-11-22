@@ -41,7 +41,17 @@ final class X459SignalPopKare: XCTestCase {
         activity.tap()
         sleep(5)
         kaydet("activity")
-        guard let execute = dugme(app, tr ? "Uygula" : "Execute") else {
+        // Gömülü Signal Activity'nin aşağısında olabilir: en çok 8 kaydırma.
+        var bulunan = dugme(app, tr ? "Uygula" : "Execute")
+        var kay = 0
+        while bulunan == nil && kay < 8 {
+            app.windows.firstMatch.swipeUp(velocity: .slow)
+            kay += 1
+            bulunan = dugme(app, tr ? "Uygula" : "Execute")
+        }
+        print("=== X459S Execute arama: \(kay) kaydırma, bulundu \(bulunan != nil) ===")
+        kaydet("execute-arama")
+        guard let execute = bulunan else {
             kaydet("olculemedi-execute"); print("=== X459S ölçülemedi: Execute düğmesi yok ya da kilitli ==="); return
         }
         execute.tap()
