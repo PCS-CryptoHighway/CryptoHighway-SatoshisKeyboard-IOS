@@ -175,20 +175,26 @@ struct SKManipSeritKarti: View {
                     SKYuzeyDurumu(metin: SKPiyasaMetin.t("sk.m3.piyasa.serit.bos", "EMPTY · NO TRADES YET"))
                 }
                 ForEach(Array(rows.prefix(12).enumerated()), id: \.offset) { _, r in
-                    HStack(spacing: normalizeWidth(6)) {
+                    // #458 (denetci-3 rol kuralı, ref402 AX1 TR «DEF…», fiyat / tutar 0,76'ya küçülüyordu): şerit satırı
+                    // ortak defter satırı `SKDefterIkiYan` — parçalar doğal eninde yan yana; sığmazsa saat · fiyat üstte,
+                    // tutar · yer · SEN altta sağa dayalı; grup da sığmazsa parçalar alt alta. Yer sütunu en az 44 pt
+                    // (satırlar arası hiza), tavan yok. Kesme / küçültme yok; «SEN» satır vurgusu kalır.
+                    SKDefterIkiYan(sol: { sarar in
                         Text(verbatim: SKPiyasaBicim.tarih(r.at).map { SKPiyasaBicim.saat($0) } ?? "—")
-                            .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: !sarar)
                         Text(verbatim: SKPiyasaBicim.fiyat(r.price, dil: AppLocale.paraDili))
-                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(r.side == "buy" ? Color.rdlVeri : Color.rdlZarar).skTekSatir()
-                        Spacer(minLength: 0)
+                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(r.side == "buy" ? Color.rdlVeri : Color.rdlZarar)
+                            .skSatirSarar(dogalEn: !sarar)
+                    }, sag: { sarar in
                         Text(verbatim: SKStrikeBicim.dolar(r.quoteUsd, dil: AppLocale.paraDili))
-                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: !sarar)
                         Text(r.venue == "book" ? SKPiyasaMetin.t("sk.m3.piyasa.serit.defter", "BOOK") : SKPiyasaMetin.t("sk.m3.piyasa.defter.egri", "CURVE"))
-                            .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)
+                            .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: !sarar)
+                            .frame(minWidth: normalizeWidth(44), alignment: .trailing)
                         if r.mine {
                             SKRozet(metin: SKPiyasaMetin.t("sk.m3.piyasa.sen", "YOU"), renk: .rdlVurgu, bicim: .dolgu)
                         }
-                    }
+                    }, bosluk: normalizeWidth(6))
                     .padding(.horizontal, normalizeWidth(4))
                     .background(r.mine ? Color.rdlVurgu.opacity(0.08) : Color.clear, in: Capsule())
                 }

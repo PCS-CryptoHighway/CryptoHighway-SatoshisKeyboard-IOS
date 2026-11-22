@@ -39,12 +39,13 @@ P14K = U / "SK/Train/SKP14Kosu.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
 DEFTER = U / "SK/Train/SKDefter.swift"
 KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
+MANIP = U / "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift"
 P18K = U / "SK/Train/SKP18Karnesi.swift"
 P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
 P07K = U / "SK/Train/SKP07Karnesi.swift"
 P09K = U / "SK/Train/SKP09Karnesi.swift"
-KORUNAN = [DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -218,6 +219,12 @@ MUT = [
     ("M121 P03 ad sütunu harf bölünür", KALIPK, "nesneDegeri ?? [:]) },\n                             // Seçim adı yalnız sözcük arasından sarar (AX1 TR «SEÇİLMED / İ» harf bölünmesi); sığmazsa yığın.\n                             birimli: [0])",
      "nesneDegeri ?? [:]) })", "R12"),
     ("M122 P05 ad sütunu harf bölünür", KALIPK, "h(stop(l), .rdlMetin)],\n            ], birimli: [0])", "h(stop(l), .rdlMetin)],\n            ])", "R12"),
+    ("M123 TAPE yer sütunu yeniden sabit 44 + tek satır", MANIP, ".skSatirSarar(dogalEn: !sarar)\n                            .frame(minWidth: normalizeWidth(44), alignment: .trailing)",
+     ".skTekSatir().frame(width: normalizeWidth(44), alignment: .trailing)", "R12"),
+    ("M124 TAPE iki yan değil (tek HStack)", MANIP, "SKDefterIkiYan(sol: { sarar in", "SKEskiSerit(sol: { sarar in", "R12"),
+    ("M125 TAPE fiyat küçülür", MANIP, ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skSatirSarar(dogalEn: !sarar)",
+     ".foregroundStyle(r.side == \"buy\" ? Color.rdlVeri : Color.rdlZarar)\n                            .skTekSatir()", "R12"),
+    ("M126 TAPE SEN vurgusu silinir", MANIP, ".background(r.mine ? Color.rdlVurgu.opacity(0.08) : Color.clear, in: Capsule())", ".background(Color.clear)", "R12"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]

@@ -58,7 +58,8 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      yalnız `frame(width:` arıyordu, `maxWidth: normalizeWidth(` kalıbını görmedi. Şimdi P03 SEÇİM · N · TUT · DÖN · NET
      tablosu ve P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi(basliklar:` ile, ad sütunu `birimli: [0]` (yalnız sözcük arasından sarar; AX1 TR ilk karede «SEÇİLMED / İ»); `SKKarneTabloSatiri` yok. TARAMA (R11'in
      kör noktası): Train yığınında `skTekSatir` ile yan yana SAYI tavanlı `frame(maxWidth: normalizeWidth(` / `frame(maxWidth:
-     … ? … : normalizeWidth(` (sabit tavanlı sütun) yok.
+     … ? … : normalizeWidth(` (sabit tavanlı sütun) yok. Rol kuralı (denetci-3): Manipulation TAPE satırı (`SKManipSeritKarti`,
+     yer sütunu `frame(width: 44)` + `skTekSatir`, ref402 AX1 «DEF…») ortak defter satırı `SKDefterIkiYan`; yer en az 44 pt, «SEN» vurgusu kalır.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -115,6 +116,7 @@ TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
 DEFTER = U / "SK/Train/SKDefter.swift"
 KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
+MANIP = U / "SK/Ekranlar/Manipulation/SKManipDefterKarti.swift"
 P18K = U / "SK/Train/SKP18Karnesi.swift"
 P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
 P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
@@ -547,6 +549,23 @@ def main() -> int:
         yasa["R12"].append("SKKalipKarnesi: eski `SKKarneTabloSatiri` (sabit 52 / 84 pt sütun + `skTekSatir`) duruyor")
     if ".minimumScaleFactor(" in kk:
         yasa["R12"].append("SKKalipKarnesi: `minimumScaleFactor` — karne yazısı AX1'de küçülür")
+    # Rol kuralı (denetci-3 #458 RET ek): Train dışındaki tek sabit sütunlu defter satırı, Manipulation TAPE
+    # (`SKManipSeritKarti`; ref402 AX1 TR + EN «DEF…», fiyat / tutar küçülüyordu) ortak defter satırı `SKDefterIkiYan`.
+    try:
+        mk = yorumsuz(MANIP.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"SKManipDefterKarti okunamadı: {e}")
+        mk = ""
+    sk = blok(mk, "struct SKManipSeritKarti: View", "\n}") if mk else None
+    if sk is None:
+        yasa["V1"].append("SKManipDefterKarti: SKManipSeritKarti yok")
+    else:
+        if "SKDefterIkiYan(sol: { sarar in" not in sk or sk.count(".skSatirSarar(dogalEn: !sarar)") != 4:
+            yasa["R12"].append("Manipulation TAPE satırı `SKDefterIkiYan` değil / parçalar iki hâlli sözleşmeden geçmiyor (AX1 «DEF…»)")
+        if ".skTekSatir()" in sk or ".minimumScaleFactor(" in sk or "frame(width:" in sk:
+            yasa["R12"].append("Manipulation TAPE: `skTekSatir` / küçültme / sabit sütun eni geri geldi (AX1 «DEF…»)")
+        if "frame(minWidth: normalizeWidth(44), alignment: .trailing)" not in sk or "r.mine ? Color.rdlVurgu.opacity(0.08)" not in sk:
+            yasa["R12"].append("Manipulation TAPE: yer sütunu en az 44 pt hizası ya da «SEN» satır vurgusu yok (eksiltme)")
     tavan = (re.compile(r"\.skTekSatir\(\)\s*\.frame\(maxWidth:[^\n]*normalizeWidth\("),
              re.compile(r"\.frame\(maxWidth:[^\n]*normalizeWidth\([^\n]*\)\s*\.skTekSatir\(\)"))
     for tp in sorted(TRAIN.rglob("*.swift")):
