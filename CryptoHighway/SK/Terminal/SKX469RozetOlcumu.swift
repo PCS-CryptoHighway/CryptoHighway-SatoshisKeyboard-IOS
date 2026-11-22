@@ -46,9 +46,12 @@ struct SKX469RozetOlcumu: View {
                     .environment(\.skDurumSarar, true))),
             ("TERMINAL-ROZET", terminal, AnyView(HStack(spacing: normalize(6)) {
                 SKOyunIciRozeti()
-                SKYuzdeCipi(etiket: "100%", sikisik: true, sec: {})
+                SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.max", value: "MAX"), sikisik: true, sec: {})
                 SKOrsRozet(metin: AppLocale.t("sk.ors.merdiven.sizinki", value: "YOUR KEYBOARD"), renk: .rdlVurgu)
             })),
+            // Kulvar paneli en uzun çip sözü (SKKulvarPaneli: tek başına satırda, sıkışık).
+            ("TERMINAL-KULVAR-CIP", terminal, AnyView(
+                SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.canliGizle", value: "Hide live positions"), sikisik: true, sec: {}))),
             ("TERMINAL-PIL", terminal, AnyView(SKTerminalPili(secim: .constant(.coins)))),
             ("ARCADE", kart, AnyView(VStack(alignment: .leading, spacing: normalize(8)) {
                 SKSonucSeridi(sonuclar: ["up", "down", "flat", "up", "up"], seri: SKArcadeSeriDTO(side: "up", count: 3))
