@@ -966,6 +966,13 @@
 "signal.execute.following.body" = "Sinyalleri takip ediyorsun.";
 "signal.execute.done.title" = "Sinyal uygulandı";
 "signal.execute.done.body" = "Sinyal işlemi tamamlandı.";
+"signal.pop.applied.hero" = "STREAK UYGULANDI";
+"signal.pop.applied.sub" = "POZİSYONLAR AÇILDI";
+"signal.pop.scaled.hero" = "BAKİYE EKLENDİ";
+"signal.pop.scaled.sub" = "TEMİNAT ARTIRILDI";
+"signal.pop.rotated.hero" = "STREAK TAŞINDI";
+"signal.pop.rotated.sub" = "YENİ SİNYAL";
+"signal.pop.reopened.hero" = "POZİSYONLAR YENİDEN AÇILDI";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
 "notif.topic.signal" = "Sinyal";

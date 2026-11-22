@@ -26,6 +26,8 @@ tost bir alert değil bir `NotificationCenter` gönderisidir.
      `SignalViewModel` gövdesi sunucunun `result.message`ını basmaz.
   T5 DEFTER — `x459_onaysiz_tr.txt` 13 TR satırının özetini taşır (KARAR 81 c: yazan kendini onaylamaz);
      defterdeki özet tablodaki bayta eşit değilse 🔴 (TR sessizce değişmez).
+  T6 POP — her `RealizePayload(` (merkez kutlama yazısı) heroText/subtitle/header literal taşımaz; ad yolu
+     (`c.hero`) aynı fonksiyonda demet literalinden gelmez. İstisna: FOUNDER (OZEL, KARAR 121 a) · GOLD ([K]).
   V  VAKUM — gönderi ≥ 40 · başlık ifadesi ≥ 40 · okunamayan dosya 🔴.
 
 İSTİSNA (gerekçeli, dar): `Utils/MantraVault.swift` «Mantra earned» — kazanılmış mantra tostu; gövdesi
@@ -48,6 +50,16 @@ LOC = U / "Localization"
 DEFTER = KOK / "tools" / "i18n" / "x459_onaysiz_tr.txt"
 
 ISTISNA = {("Utils/MantraVault.swift", '"Mantra earned"')}
+# T6 istisnaları — pop yazısında İngilizce kalan ÖZEL AD / [K] (gerekçe dosyada, iddia değil):
+#   «FOUNDER»  — kurucu töreninin adı; `tools/i18n/ek_391_guard.py` OZEL kümesi (KARAR 121 a: kademe/ürün adı, TR'de de adıyla).
+#   «… GOLD»   — para birimi adı; tr Localizable «Market uyarıları · FOUNDER töreni …» bloğu `[K]: GOLD`.
+POP_ISTISNA = {
+    ("View/MainTabView.swift", '"FOUNDER"'): 2,
+    ("Components/Animations/BalanceDeltaWatcher.swift", '"+\\(pretty) GOLD"'): 1,
+}
+# `ComboTier.label` (MASSIVE … ABSOLUTE, `tier.label`) call-site'ta literal değildir; tanımı `LFAPlayView.swift`
+# `i18n:[K] — TÖREN DAMGASI (LFA DONUK)` mührü altında — bu nöbet ona dokunmaz.
+POP_ALANLAR = ("heroText", "subtitle", "header")
 
 CAPA = {
     "lfa.action.rejected.title": ("Action Rejected", "Hamle reddedildi"),
@@ -63,12 +75,20 @@ CAPA = {
     "signal.execute.following.body": ("You are following the current signal.", "Sinyalleri takip ediyorsun."),
     "signal.execute.done.title": ("Signal Execute", "Sinyal uygulandı"),
     "signal.execute.done.body": ("Signal action completed.", "Sinyal işlemi tamamlandı."),
+    # T6 — Signal kutlama pop'u (`.realizePop`)
+    "signal.pop.applied.hero": ("STREAK EXECUTED", "STREAK UYGULANDI"),
+    "signal.pop.applied.sub": ("POSITIONS OPENED", "POZİSYONLAR AÇILDI"),
+    "signal.pop.scaled.hero": ("BALANCE ADDED", "BAKİYE EKLENDİ"),
+    "signal.pop.scaled.sub": ("MARGIN SCALED", "TEMİNAT ARTIRILDI"),
+    "signal.pop.rotated.hero": ("STREAK ROTATED", "STREAK TAŞINDI"),
+    "signal.pop.rotated.sub": ("NEW SIGNAL", "YENİ SİNYAL"),
+    "signal.pop.reopened.hero": ("POSITIONS REOPENED", "POZİSYONLAR YENİDEN AÇILDI"),
 }
 
 POST = re.compile(r"NotificationCenter\.default\.post\s*\(")
 DIZE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 # Çözücü çağrıları: `AppLocale.t(…)` · `SKKabukMetin.t(…)` · `<Tip>.t(…)` — argümanları anahtardır, görünen metin değil.
-APPLOCALE = re.compile(r"\b[A-Z]\w*\.t\(")
+APPLOCALE = re.compile(r"\b[A-Z]\w*\.(?:t|plural|cogul)\(")
 # Görünen metin olmayan literaller: sözlük indisi `["title"]` · karşılaştırma `== "KOD"` / `"KOD" ==`.
 ANAHTAR_LIT = re.compile(r'\[\s*"(?:[^"\\]|\\.)*"\s*\]|[=!]=\s*"(?:[^"\\]|\\.)*"|"(?:[^"\\]|\\.)*"\s*[=!]=')
 SATIR = re.compile(r'^\s*(?:/\*[^*]*\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
@@ -176,7 +196,8 @@ def harfli_literal(e: str) -> list[str]:
     out = []
     for m in DIZE.finditer(ANAHTAR_LIT.sub("□", applocale_soy(e))):
         v = re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", m.group(1))
-        if re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", v):
+        # Tek harf metin değildir (` \(n.adet)x` çarpan glifi).
+        if len(re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşü]", v)) >= 2:
             out.append(m.group(0))
     return out
 
@@ -257,6 +278,47 @@ def main() -> int:
                             cs = s[:cm.start()].count("\n") + 1
                             hata.append(f"T2 {rel}:{cs} `{fad}({e}: …)` sabit literal başlık")
 
+    # T6 — `RealizePayload(` (merkez pop: kutlama yazısı) hero/subtitle/header literal taşımaz; ad yolu (`c.hero`)
+    # ise aynı fonksiyonda `= ("…"` demet literali yok.
+    pop = pop_ad = 0
+    pop_ist: dict = {}
+    for f in dosyalar:
+        try:
+            ham = f.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "RealizePayload(" not in ham:
+            continue
+        rel = str(f.relative_to(U))
+        s = preview_disi(yorum_soy(ham))
+        for m in re.finditer(r"\bRealizePayload\s*\(", s):
+            son = eslesen(s, m.end() - 1)
+            c = s[m.start():son + 1]
+            satir = s[:m.start()].count("\n") + 1
+            pop += 1
+            for alan in POP_ALANLAR:
+                tm = re.search(r"\b" + alan + r"\s*:\s*", c)
+                if not tm:
+                    continue
+                e = ifade(c, tm.end())
+                lit = harfli_literal(e)
+                if lit:
+                    if (rel, lit[0]) in POP_ISTISNA:
+                        pop_ist[(rel, lit[0])] = pop_ist.get((rel, lit[0]), 0) + 1
+                        continue
+                    hata.append(f"T6 {rel}:{satir} pop {alan} sabit literal {lit[0][:50]}")
+                    continue
+                if re.fullmatch(r"[a-z_]\w*\.\w+", e):
+                    pop_ad += 1
+                    _, _, govde = kapsayan_fonksiyon(s, m.start())
+                    for am in re.finditer(r"\b\w+\s*=\s*\(\s*([^\n]*)", govde):
+                        if harfli_literal(am.group(1)):
+                            hata.append(f"T6 {rel}:{satir} pop `{e}` demet literalinden geliyor: {am.group(1).strip()[:60]}")
+    if pop < 10:
+        hata.append(f"V pop vakumu: RealizePayload {pop} (taban ≥ 10)")
+    if pop_ist != POP_ISTISNA:
+        hata.append(f"V pop istisnası bayat: {pop_ist} ≠ {POP_ISTISNA}")
+
     # T4 — çapa
     try:
         en, tr = tablo("en"), tablo("tr")
@@ -308,7 +370,8 @@ def main() -> int:
         return 1
     print(f"✅ x459_tost_baslik_guard — T1 {gonderi} tost gönderisi, {baslik} başlık sabit literal 0 "
           f"(istisna {istisna}: MantraVault [K-BLOK]) · T2 {izlenen} ad izlendi · T3 gövde literal 0 · "
-          f"T4 {len(CAPA)} anahtar EN+TR bayt · T5 defter {len(dk)} satır özet eşit")
+          f"T4 {len(CAPA)} anahtar EN+TR bayt · T5 defter {len(dk)} satır özet eşit · "
+          f"T6 {pop} pop yükü, sabit literal 0 (istisna FOUNDER ×2 · GOLD ×1), {pop_ad} ad izlendi")
     return 0
 
 

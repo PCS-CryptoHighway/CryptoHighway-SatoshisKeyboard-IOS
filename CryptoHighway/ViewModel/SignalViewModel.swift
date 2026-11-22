@@ -441,12 +441,14 @@ final class SignalViewModel: ObservableObject {
     /// Ses Signal.swift execute yolunda .win ile çalınır → pop sound=.silent.
     private func showExecuteToast(for result: ExecuteSignalData) {
         // Pozitif aksiyon varyantları — merkez pop (punchy hero/sub).
+        // #459 — kutlama yazıları sabit İngilizceydi (TR oyuncu «STREAK EXECUTED»
+        // görüyordu); mühür yoktu. Artık anahtarlı; STREAK özel ad (KARAR 121 a).
         let celebration: (hero: String, sub: String?)?
         switch result.action {
-        case "APPLIED_FIRST_TIME":          celebration = ("STREAK EXECUTED", "POSITIONS OPENED")
-        case "SCALED_WITH_NEW_BALANCE":     celebration = ("BALANCE ADDED", "MARGIN SCALED")
-        case "ROTATED_TO_NEW_SIGNAL":       celebration = ("STREAK ROTATED", "NEW SIGNAL")
-        case "REOPENED_AFTER_MANUAL_CLOSE": celebration = ("POSITIONS REOPENED", nil)
+        case "APPLIED_FIRST_TIME":          celebration = (AppLocale.t("signal.pop.applied.hero"), AppLocale.t("signal.pop.applied.sub"))
+        case "SCALED_WITH_NEW_BALANCE":     celebration = (AppLocale.t("signal.pop.scaled.hero"), AppLocale.t("signal.pop.scaled.sub"))
+        case "ROTATED_TO_NEW_SIGNAL":       celebration = (AppLocale.t("signal.pop.rotated.hero"), AppLocale.t("signal.pop.rotated.sub"))
+        case "REOPENED_AFTER_MANUAL_CLOSE": celebration = (AppLocale.t("signal.pop.reopened.hero"), nil)
         default:                            celebration = nil
         }
 

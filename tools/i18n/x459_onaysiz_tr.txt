@@ -1,4 +1,5 @@
 # 459 onaysız satırlar — sk-orkestra #459 (TF 2017 son tarama 10): Classic tost başlıkları + Signal tost gövdeleri anahtarlandı; onayı bağımsız okur açar (KARAR 81 c, yazan kendini onaylamaz).
+# Ek (alfa kararı 3): Signal kutlama pop'u 7 satır — mühür yoktu; STREAK özel ad (KARAR 121 a), söz: «Onayla ve Uygula» · «Pozisyonlar kapandı» · «Teminat» · «Bakiye» · «yeniden açılır» · «Sinyal».
 # Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). TR kaynağı: mevcut CH sözü (kuşan · Çıkar · Vitrin · «Sinyal uygulanamadı» kalıbı · «Özel Hamleler»); Signal gövdeleri sunucunun kendi TR cümlesi (mission.service.ts SOLD_ALL / NOOP_*).
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.action.rejected.title	tr	3bb42ca707f7	16
 CryptoHighway/Localization/tr.lproj/Localizable.strings	lfa.equip.failed	tr	958d8a056dda	21
@@ -13,3 +14,10 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.following
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.following.body	tr	750942f5375c	27
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.done.title	tr	b5ef89b488ba	17
 CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.execute.done.body	tr	f07767cd861a	27
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.applied.hero	tr	0b733ef41cea	16
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.applied.sub	tr	00f2d11be6e4	20
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.scaled.hero	tr	ec541b1f3004	16
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.scaled.sub	tr	69c7701fb627	18
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.rotated.hero	tr	2ce2e8823dc5	15
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.rotated.sub	tr	8820dc731ed2	13
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.pop.reopened.hero	tr	7b04dda14564	29

@@ -952,6 +952,13 @@
 "signal.execute.following.body" = "You are following the current signal.";
 "signal.execute.done.title" = "Signal Execute";
 "signal.execute.done.body" = "Signal action completed.";
+"signal.pop.applied.hero" = "STREAK EXECUTED";
+"signal.pop.applied.sub" = "POSITIONS OPENED";
+"signal.pop.scaled.hero" = "BALANCE ADDED";
+"signal.pop.scaled.sub" = "MARGIN SCALED";
+"signal.pop.rotated.hero" = "STREAK ROTATED";
+"signal.pop.rotated.sub" = "NEW SIGNAL";
+"signal.pop.reopened.hero" = "POSITIONS REOPENED";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
 "notif.topic.signal" = "Signal";
