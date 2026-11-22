@@ -110,6 +110,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #458 — `-sk_p03_karne_olcum`: P03 «Kırılım defterin» + P05 tablosu sığma ölçümü, P12'ninki gibi oturumsuz kökte
+        // (canlı karnenin sayıları fikstürde; ağ/yazım/hesap yok).
+        if SKP03KarneOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP03KarneOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P12b — `-sk_p12_375`: P12 karnesinin 375 pt sığma ölçümü, P11'inki gibi oturumsuz kökte (fikstür, ağ/yazım/hesap yok).
         if SKP12GenislikOlcumu.acik {
             _ = LanguageManager.shared

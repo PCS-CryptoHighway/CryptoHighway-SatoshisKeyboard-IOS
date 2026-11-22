@@ -292,17 +292,19 @@ private struct SKP05Karnesi: View {
     private var karsilastirma: some View {
         let e = k.nesne("early") ?? [:]
         let l = k.nesne("late") ?? [:]
-        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            SKKarneTabloSatiri(hucreler: ["", AppLocale.t("sk.train.p05.yakin", value: "NEAR FLAG"),
-                                          AppLocale.t("sk.train.p05.kovalama", value: "CHASING")], baslik: true)
-            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.giris", value: "ENTRIES"), KB.sayi(e.n("n") ?? 0), KB.sayi(l.n("n") ?? 0)])
-            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.yesil", value: "GREEN"), Self.dolu(e) { KB.sayi($0.n("win")) }, Self.dolu(l) { KB.sayi($0.n("win")) }],
-                               renkler: [.rdlSoluk, .rdlKazanc, .rdlKazanc])
-            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.netROrt", value: "AVG NET R"), Self.dolu(e, Self.r), Self.dolu(l, Self.r)])
-            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p05.stopAtrOrt", value: "AVG STOP ATR"),
-                                          Self.dolu(e) { SKSayi.carpan($0.n("stop") ?? .nan, dil: KB.dil, hane: 1...1) },
-                                          Self.dolu(l) { SKSayi.carpan($0.n("stop") ?? .nan, dil: KB.dil, hane: 1...1) }])
-        }
+        // #458 (rol kuralı, P03 «Kırılım defterin» emsali): YAKIN / KOVALAMA tablosu ortak `SKDefterIzgarasi` — sayı
+        // sütunları doğal eninde, sığmazsa yığın; sabit sütun eni / küçültme yok.
+        let h = { (m: String, r: Color) in SKDefterIzgarasi.Hucre(metin: m, renk: r) }
+        let stop = { (g: [String: SKHamJSON]) in Self.dolu(g) { SKSayi.carpan($0.n("stop") ?? .nan, dil: KB.dil, hane: 1...1) } }
+        return SKDefterIzgarasi(
+            basliklar: ["", AppLocale.t("sk.train.p05.yakin", value: "NEAR FLAG"), AppLocale.t("sk.train.p05.kovalama", value: "CHASING")],
+            satirlar: [
+                [h(AppLocale.t("sk.train.p05.giris", value: "ENTRIES"), .rdlSoluk), h(KB.sayi(e.n("n") ?? 0), .rdlMetin), h(KB.sayi(l.n("n") ?? 0), .rdlMetin)],
+                [h(AppLocale.t("sk.train.p05.yesil", value: "GREEN"), .rdlSoluk),
+                 h(Self.dolu(e) { KB.sayi($0.n("win")) }, .rdlKazanc), h(Self.dolu(l) { KB.sayi($0.n("win")) }, .rdlKazanc)],
+                [h(AppLocale.t("sk.train.p05.netROrt", value: "AVG NET R"), .rdlSoluk), h(Self.dolu(e, Self.r), .rdlMetin), h(Self.dolu(l, Self.r), .rdlMetin)],
+                [h(AppLocale.t("sk.train.p05.stopAtrOrt", value: "AVG STOP ATR"), .rdlSoluk), h(stop(e), .rdlMetin), h(stop(l), .rdlMetin)],
+            ])
         .padding(.top, normalizeHeight(4))
     }
 
@@ -370,13 +372,13 @@ private struct SKP03Karnesi: View {
                                                seferAcik: seferAcik, cumleVar: !(k["cumle"]?.dizi.isEmpty ?? true), dil: KB.dil))
                 .padding(.bottom, normalizeHeight(4))
             SKKarneBasligi(metin: AppLocale.t("sk.train.p03.defter", value: "Your breakout ledger"))
-            SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",
-                                          AppLocale.t("sk.train.p03.tablo.tuttu", value: "HELD"),
-                                          AppLocale.t("sk.train.p03.tablo.geriDondu", value: "BACK"),
-                                          AppLocale.t("sk.train.p03.tablo.net", value: "NET P&L")], baslik: true)
-            ForEach(Self.secimler) { c in
-                satir(c.ad(), s[c.id]?.nesneDegeri ?? [:])
-            }
+            // #458 (TF 2017 son tarama 10 · AX1 «NET…» kesik, BEKLE tutarı küçük): tablo ortak `SKDefterIzgarasi` — sayı
+            // sütunları doğal eninde; beş sütun sığmazsa her seçim kendi bloğu («BAŞLIK … değer»). Kesme / küçültme yok.
+            SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",
+                                         AppLocale.t("sk.train.p03.tablo.tuttu", value: "HELD"),
+                                         AppLocale.t("sk.train.p03.tablo.geriDondu", value: "BACK"),
+                                         AppLocale.t("sk.train.p03.tablo.net", value: "NET P&L")],
+                             satirlar: Self.secimler.map { Self.satir($0.ad(), s[$0.id]?.nesneDegeri ?? [:]) })
             SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: KB.ucretDegeri(islem ? k.n("ucretP1x") : nil),
                              degerRengi: KB.ucretRengi(islem ? k.n("ucretP1x") : nil))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.brutNet", value: "GROSS → NET"),
@@ -386,13 +388,14 @@ private struct SKP03Karnesi: View {
         }
     }
 
-    private func satir(_ ad: String, _ r: [String: SKHamJSON]) -> some View {
+    private static func satir(_ ad: String, _ r: [String: SKHamJSON]) -> [SKDefterIzgarasi.Hucre] {
         let var_ = (r.n("n") ?? 0) > 0
         let net = r.n("netP1x")
-        return SKKarneTabloSatiri(hucreler: [ad, var_ ? KB.sayi(r.n("n")) : "—", var_ ? KB.sayi(r.n("tuttu")) : "—",
-                                             var_ ? KB.sayi(r.n("geriDondu")) : "—", KB.pnl(net)],
-                                  renkler: [.rdlMetin, .rdlMetin, SKTrainRolSunum.bolgeSonucRengi(tuttu: true),
-                                            SKTrainRolSunum.bolgeSonucRengi(tuttu: false), KB.renk(net)])
+        return [SKDefterIzgarasi.Hucre(metin: ad, renk: .rdlSoluk),
+                SKDefterIzgarasi.Hucre(metin: var_ ? KB.sayi(r.n("n")) : "—", renk: .rdlMetin),
+                SKDefterIzgarasi.Hucre(metin: var_ ? KB.sayi(r.n("tuttu")) : "—", renk: SKTrainRolSunum.bolgeSonucRengi(tuttu: true)),
+                SKDefterIzgarasi.Hucre(metin: var_ ? KB.sayi(r.n("geriDondu")) : "—", renk: SKTrainRolSunum.bolgeSonucRengi(tuttu: false)),
+                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]
     }
 
     /// Pilot P03-T014:187–192 kart başlığı (`p03.almadiginDefter`; büyük harf `p03.almadigin` etiket rolüdür, Onay 160 kararı).
@@ -418,28 +421,5 @@ private struct SKP03Karnesi: View {
                              degerRengi: .rdlSoluk)
         }
         .padding(.top, normalizeHeight(4))
-    }
-}
-
-// MARK: - Tablo satırı
-
-/// Pilot `.dft`/`.kars` ızgarası: ilk hücre solda esnek, kalanlar sağa dayalı eşit sütun.
-private struct SKKarneTabloSatiri: View {
-    let hucreler: [String]
-    var baslik = false
-    var renkler: [Color] = []
-
-    var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
-            ForEach(Array(hucreler.enumerated()), id: \.offset) { i, h in
-                Text(verbatim: h)
-                    .rdlYazi(baslik || i == 0 ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(baslik || i == 0 ? Color.rdlSoluk : (i < renkler.count ? renkler[i] : Color.rdlMetin))
-                    .skTekSatir()
-                    .frame(maxWidth: i == 0 ? .infinity : normalizeWidth(hucreler.count > 3 ? 52 : 84),
-                           alignment: i == 0 ? .leading : .trailing)
-            }
-        }
     }
 }

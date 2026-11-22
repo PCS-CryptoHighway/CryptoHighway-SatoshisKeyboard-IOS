@@ -204,6 +204,19 @@ MUT = [
      "                        } else if false {", "I1"),
     ("M114 birimli dal yok", KOT, "        if birimli.contains(i) {", "        if false {", "I1"),
     ("M80 P10 tahmin defteri eski satır", P10K, "                SKDefterIzgarasi(basliklar: [],\n", "                SKP10DefterSatiri(basliklar: [],\n", "R11"),
+    # #458 — P03 «Kırılım defterin» / P05 YAKIN-KOVALAMA ortak ızgarada; kesme / küçültme geri gelirse kırmızı.
+    ("M115 P03 kırılım tablosu ızgarasız", KALIPK, 'SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p03.tablo.secim"',
+     'SKEskiTablo(basliklar: [AppLocale.t("sk.train.p03.tablo.secim"', "R12"),
+    ("M116 P05 yakın/kovalama ızgarasız", KALIPK, 'return SKDefterIzgarasi(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"',
+     'return SKEskiTablo(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"', "R12"),
+    ("M117 eski tablo satırı geri", KALIPK, "// MARK: - P02\n", "private struct SKKarneTabloSatiri: View { var body: some View { EmptyView() } }\n// MARK: - P02\n", "R12"),
+    ("M118 P03 NET sütunu tavanlı (52 pt, «NET…»)", KALIPK, "            SKKarneBasligi(metin: AppLocale.t(\"sk.train.p03.defter\", value: \"Your breakout ledger\"))\n",
+     "            SKKarneBasligi(metin: AppLocale.t(\"sk.train.p03.defter\", value: \"Your breakout ledger\"))\n"
+     "            Text(verbatim: \"NET\").skTekSatir().frame(maxWidth: normalizeWidth(52), alignment: .trailing)\n", "R12"),
+    ("M119 BEKLE tutarı küçülür", KALIPK, "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]",
+     "                SKDefterIzgarasi.Hucre(metin: KB.pnl(net), renk: KB.renk(net))]\n        _ = Text(\"\").minimumScaleFactor(0.76)", "R12"),
+    ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
+     "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
 
 

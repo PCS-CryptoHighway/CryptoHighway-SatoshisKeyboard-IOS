@@ -282,8 +282,9 @@ def bolge(yasa: dict[str, list[str]]) -> None:
     if " ".join(kb.split()) != "{ d.rol.renk }":
         yasa["B"].append("P04 durumRengi tek tablodan (`d.rol.renk`) değil")
     k = " ".join(yorumsuz(oku(TRAIN / "SKKalipKarnesi.swift", yasa)).split())
-    if not re.search(r'KB\.sayi\(r\.n\("tuttu"\)\).*?renkler: \[\.rdlMetin, \.rdlMetin, SKTrainRolSunum\.bolgeSonucRengi\(tuttu: true\), '
-                     r'SKTrainRolSunum\.bolgeSonucRengi\(tuttu: false\),', k):
+    # #458: tablo `SKDefterIzgarasi` hücreleri — TUT hücresi bolgeSonucRengi(tuttu: true), DÖN hücresi (tuttu: false).
+    if not re.search(r'KB\.sayi\(r\.n\("tuttu"\)\) : "—", renk: SKTrainRolSunum\.bolgeSonucRengi\(tuttu: true\)\), '
+                     r'SKDefterIzgarasi\.Hucre\(metin: var_ \? KB\.sayi\(r\.n\("geriDondu"\)\) : "—", renk: SKTrainRolSunum\.bolgeSonucRengi\(tuttu: false\)\)', k):
         yasa["B"].append("P03 karne tablosu TUTTU/GERİ DÖNDÜ sütunları bolgeSonucRengi değil")
 
 

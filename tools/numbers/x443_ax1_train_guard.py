@@ -52,6 +52,13 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      P10 `satir(_ cift:` · `SKP10DefterSatiri` · P17 / P04 elle `GridRow`) yok; P10 tahmin defteri (pilot `.olay`) başlıksız ızgara; P10 `veri` hücresi yarı kalın. TARAMA: Train yığınında
      (`SK/Train/**`) `skTekSatir` ile SABİT `frame(width:` yan yana gelen hücre yok (karne sütunu geri gelirse kırmızı);
      istisna yalnız başka rol: P05 ölçer satırı (çubuklu gösterge, denetci-3).
+  R12 P03 / P05 KARNE TABLOLARI = `SKDefterIzgarasi` (#458, TF 2017 son tarama 10 · 09b9ad0a AX1 P03 «Kırılım defterin»
+     son başlık «NET…» kesik, BEKLE tutarı −$4,08 küçük; TR + EN). Kök: `SKKalipKarnesi` içindeki özel `SKKarneTabloSatiri`
+     (HStack, sayı sütunu `frame(maxWidth: normalizeWidth(52))` + `skTekSatir`) ortak ızgaraya hiç geçmemişti; R11 taraması
+     yalnız `frame(width:` arıyordu, `maxWidth: normalizeWidth(` kalıbını görmedi. Şimdi P03 SEÇİM · N · TUT · DÖN · NET
+     tablosu ve P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi(basliklar:` ile; `SKKarneTabloSatiri` yok. TARAMA (R11'in
+     kör noktası): Train yığınında `skTekSatir` ile yan yana SAYI tavanlı `frame(maxWidth: normalizeWidth(` / `frame(maxWidth:
+     … ? … : normalizeWidth(` (sabit tavanlı sütun) yok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -180,7 +187,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -516,6 +523,38 @@ def main() -> int:
     if sabit_say < 60:
         yasa["V1"].append(f"R11 taraması {sabit_say} Train dosyası gördü (< 60) — tarama daraldı")
 
+    # R12 — #458 P03 «Kırılım defterin» + P05 YAKIN / KOVALAMA = SKDefterIzgarasi; Train'de tavanlı sütun yok
+    try:
+        kk = yorumsuz(KALIPK.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"SKKalipKarnesi okunamadı: {e}")
+        kk = ""
+    p03 = blok(kk, "private struct SKP03Karnesi: View", "private var almadiklarin: some View")
+    p05 = blok(kk, "private struct SKP05Karnesi: View", "private static func dolu(")
+    if p03 is None or p05 is None:
+        yasa["V1"].append("SKKalipKarnesi: SKP03Karnesi / SKP05Karnesi bloğu yok")
+    else:
+        if 'SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p03.tablo.secim"' not in p03 \
+                or "satirlar: Self.secimler.map { Self.satir(" not in p03 or "-> [SKDefterIzgarasi.Hucre]" not in p03:
+            yasa["R12"].append("P03 «Kırılım defterin» tablosu `SKDefterIzgarasi` değil (AX1 «NET…» kesik, tutar küçülür)")
+        if 'SKDefterIzgarasi(\n            basliklar: ["", AppLocale.t("sk.train.p05.yakin"' not in p05:
+            yasa["R12"].append("P05 YAKIN / KOVALAMA tablosu `SKDefterIzgarasi` değil (karne tablosu tek rol)")
+    if "SKKarneTabloSatiri" in kk:
+        yasa["R12"].append("SKKalipKarnesi: eski `SKKarneTabloSatiri` (sabit 52 / 84 pt sütun + `skTekSatir`) duruyor")
+    if ".minimumScaleFactor(" in kk:
+        yasa["R12"].append("SKKalipKarnesi: `minimumScaleFactor` — karne yazısı AX1'de küçülür")
+    tavan = (re.compile(r"\.skTekSatir\(\)\s*\.frame\(maxWidth:[^\n]*normalizeWidth\("),
+             re.compile(r"\.frame\(maxWidth:[^\n]*normalizeWidth\([^\n]*\)\s*\.skTekSatir\(\)"))
+    for tp in sorted(TRAIN.rglob("*.swift")):
+        try:
+            kod = yorumsuz(tp.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        for rx in tavan:
+            for m in rx.finditer(kod):
+                yasa["R12"].append(f"{tp.relative_to(U)}:{kod[:m.start()].count(chr(10)) + 1}: tavanlı sütun eni + `skTekSatir` "
+                                   "(AX1'de başlık «…» ile kesilir, değer küçülür → `SKDefterIzgarasi`)")
+
     yasa_453_455(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
@@ -526,7 +565,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · "
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
