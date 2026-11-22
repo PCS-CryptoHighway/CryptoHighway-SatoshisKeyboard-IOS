@@ -60,7 +60,9 @@ struct SKEmirPaneli: View {
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
         // Servis kapalıyken (sunucu yoktu) yazılan teminat, servis açılınca kotasyon alsın.
-        .task(id: "\(durum.kotasyonAnahtari)|\(servis.acik == true)") { await kotasyonIste() }
+        // #474 (denetci-3 RET): FUN ↔ RANKED tek kökte bu görünüm yeniden kurulmaz — mod kimlikte değilse süren
+        // döngü eski modla (`mode: mod.rawValue`) tazelemeyi sürdürür, Ranked'de Fun rakamları kalırdı. Mod kimlikte.
+        .task(id: "\(durum.kotasyonAnahtari)|\(mod.rawValue)|\(servis.acik == true)") { await kotasyonIste() }
     }
 
     // ── Başlık ───────────────────────────────────────────────────────────

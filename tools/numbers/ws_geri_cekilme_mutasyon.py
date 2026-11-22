@@ -48,7 +48,7 @@ MUTASYONLAR = [
     ("M7", "terminal", "                    guard let self, self.acik != true else { return }\n                    Task { await self.yenile() }",
      "                    guard let self, self.acik != true else { return }", "W5",
      "soket bağlanınca servis yeniden yüklenmez → kotasyon '—' kalır (06:04 ölçümü)"),
-    ("M8", "emir", '.task(id: "\\(durum.kotasyonAnahtari)|\\(servis.acik == true)")', '.task(id: durum.kotasyonAnahtari)',
+    ("M8", "emir", '.task(id: "\\(durum.kotasyonAnahtari)|\\(mod.rawValue)|\\(servis.acik == true)")', '.task(id: durum.kotasyonAnahtari)',
      "W6", "servis açılınca yazılı teminat kotasyon almaz"),
 ]
 KONTROL = ("K1", "politika", "//  M1-D onarım A1", "//  M1-D onarım A1 [kontrol]", None, "yorum — YEŞİL kalmalı")
