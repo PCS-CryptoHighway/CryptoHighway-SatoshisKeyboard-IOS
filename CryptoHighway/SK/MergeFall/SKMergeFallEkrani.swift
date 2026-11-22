@@ -44,7 +44,7 @@ struct SKMergeFallEkrani: View {
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             if gorunur { Task { await oyun.yenile() } }
         }
     }

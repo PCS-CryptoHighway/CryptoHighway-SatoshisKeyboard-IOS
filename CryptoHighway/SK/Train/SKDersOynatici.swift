@@ -435,7 +435,7 @@ struct SKDersOynatici: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             onde = false
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             // Öne geliş: ritim yeniden kurulur (eski görev iptal; tek döngü).
             onde = true
             ritim += 1

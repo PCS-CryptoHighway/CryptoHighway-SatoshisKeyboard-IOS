@@ -92,7 +92,7 @@ struct SKKalipTasfiye: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             onde = false
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             onde = true
             // §3 ders 5: arka plandan dönünce yeniden okunur (K/Z · mesafe · funding).
             baglam.yenidenSor()

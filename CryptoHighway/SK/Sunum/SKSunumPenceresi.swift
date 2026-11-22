@@ -59,6 +59,8 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
     private var dinleyici: SKGirdiDinleyici?
     private var panelPenceresi: UIWindow?
     private var etkinGozcusu: NSObjectProtocol?
+    /// #461: cevap alınamadıysa bağlantı dönüşünde de (`.skBaglantiDondu`) yeniden sorulur — öne gelişin eşi.
+    private var donusGozcusu: NSObjectProtocol?
 
     private override init() {}
 
@@ -115,12 +117,21 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
                         SKSunumKapisi.ortak.yokla()
                     }
                 }
+            donusGozcusu = NotificationCenter.default.addObserver(
+                forName: .skBaglantiDondu, object: nil, queue: .main) { _ in
+                    Task { @MainActor in
+                        SKSunumKapisi.ortak.etkinGozcusunuBirak()
+                        SKSunumKapisi.ortak.yokla()
+                    }
+                }
         }
     }
 
     private func etkinGozcusunuBirak() {
         if let g = etkinGozcusu { NotificationCenter.default.removeObserver(g) }
         etkinGozcusu = nil
+        if let g = donusGozcusu { NotificationCenter.default.removeObserver(g) }
+        donusGozcusu = nil
     }
 
     // MARK: Jest

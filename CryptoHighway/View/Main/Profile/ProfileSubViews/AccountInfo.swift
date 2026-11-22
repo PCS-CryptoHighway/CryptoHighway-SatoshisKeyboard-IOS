@@ -508,7 +508,7 @@ struct AccountInfo: View {
         // kapattığımız yalanın yenisi doğar.
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             guard gorunur, authVM.user?.isVerified == false else { return }
             dogrulamaDurumunuTazele()
         }

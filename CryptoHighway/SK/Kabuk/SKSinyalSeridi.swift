@@ -203,7 +203,7 @@ struct SKSinyalSeridi: View {
         }
         .animation(RDLMotion.honest(RDLMotion.reveal, travel: false), value: depo.teklif)
         .task(id: tetik) { await depo.oku() }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             oneGelis += 1
         }
     }

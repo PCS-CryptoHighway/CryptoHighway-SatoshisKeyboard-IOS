@@ -55,7 +55,7 @@ struct SKArenaRoyaleEkrani: View {
         .onDisappear { vm.kapat() }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             if gorunur { Task { await vm.yenile() } }
         }
     }

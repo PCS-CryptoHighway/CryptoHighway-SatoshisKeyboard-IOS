@@ -111,7 +111,7 @@ struct SKTrainKoku: View {
         .onChange(of: tekrarBasis) { _, _ in Task { await kok.yokla() } }
         // Öne geliş: WS olayı yok, istemci GET ile tazeler (plan §0).
         // `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada çalışmaz (SKBtcFallEkrani).
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             Task { await kok.yokla() }
         }
         .onAppear { dogruAkil.fetchIfStale() }

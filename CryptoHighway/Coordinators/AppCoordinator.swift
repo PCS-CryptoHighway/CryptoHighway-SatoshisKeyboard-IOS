@@ -49,6 +49,9 @@ final class AppCoordinator: Coordinator {
     private var savedViewController: UIViewController?
     /// MaintenanceView gösterilip gösterilmediğini takip eder
     private var isShowingNoInternet: Bool = false
+    /// #461: perde açıkken sunucuya geri çekilmeli soran döngü (1 · 2 · 4 … 30 sn). Perde YALNIZ yol
+    /// bildirimine bağlı kalmaz — bildirim takılırsa (19 dk olayı) yoklama kapatır.
+    private let cevrimdisiYoklama = CevrimdisiDonusYoklamasi()
     /// Zorla-güncelleme perdesi açık mı — TERMİNAL durumdur, geri dönüşü yoktur.
     /// `isShowingNoInternet`den ayrı tutuluyor: o perde geçicidir ve
     /// `restorePreviousView()` onu kaldırır; bu perde kaldırılmaz.
@@ -390,6 +393,42 @@ final class AppCoordinator: Coordinator {
                 }
             }
             .store(in: &cancellables)
+
+        // #461: her yol bildirimi (Wi-Fi geldi, arayüz değişti — durum "unsatisfied" kalsa da) perde açıkken
+        // geri çekilmeyi sıfırlar ve hemen yoklar.
+        NetworkMonitor.shared.yolGuncellendi
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                guard let self, self.isShowingNoInternet else { return }
+                self.cevrimdisiYoklama.hemenDene()
+            }
+            .store(in: &cancellables)
+
+        // #461: arkadayken yoklama askıda (pil/ağ); öne gelişte hemen yoklanır, geri çekilme baştan.
+        NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
+            .sink { [weak self] _ in self?.cevrimdisiYoklama.askiyaAl() }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in
+                guard let self, self.isShowingNoInternet else { return }
+                self.cevrimdisiYoklama.hemenDene()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// #461: sunucu bağlantıyı kanıtladı (yoklama ya da «Tekrar dene»). Önce bayrak döner (`RealTimeService`
+    /// soketi yeniden açar, `.skBaglantiDondu` ile ekranlar sunucudan tazelenir), sonra perde kalkar ve kullanıcı
+    /// kaldığı köke döner. Bayrak zaten döndüyse sink'in `restorePreviousView`ı guard'la zararsız no-op olur.
+    private func baglantiKanitlandi() {
+        NetworkMonitor.shared.yoklamaUlasti()
+        restorePreviousView()
+    }
+
+    /// `probeConnectivity`nin async yüzü (yoklama döngüsü için).
+    private func baglantiyiYokla() async -> Bool {
+        await withCheckedContinuation { devam in
+            probeConnectivity { devam.resume(returning: $0) }
+        }
     }
     
     private func showNoInternetView() {
@@ -416,6 +455,12 @@ final class AppCoordinator: Coordinator {
 
         let hosting = UIHostingController(rootView: maintenanceView.skMetinBoyuSiniri())
 
+        // #461: perde artık yol bildirimini BEKLEMEZ — sunucuya geri çekilmeli sorar, cevap gelince kendiliğinden kapanır.
+        cevrimdisiYoklama.baslat(
+            yokla: { [weak self] in await self?.baglantiyiYokla() ?? false },
+            dondu: { [weak self] in self?.baglantiKanitlandi() }
+        )
+
         UIView.transition(
             with: window,
             duration: 0.35,
@@ -436,7 +481,9 @@ final class AppCoordinator: Coordinator {
               let savedVC = savedViewController else { return }
         
         isShowingNoInternet = false
-        
+        // #461: perde kalktı — yoklama döngüsü biter (ağa artık sorulmaz).
+        cevrimdisiYoklama.durdur()
+
         UIView.transition(
             with: window,
             duration: 0.35,
@@ -470,11 +517,10 @@ final class AppCoordinator: Coordinator {
             // olsaydı @State'i kaldırılmakta olan bir host üzerinde
             // güncellerdik.
             completion(true)
-            // NetworkMonitor'a BİLEREK dokunulmuyor: `isConnected` false
-            // kalır, gerçek bağlantı geri geldiğinde sink yine
-            // `restorePreviousView()` çağırır ve `isShowingNoInternet`
-            // guard'ı sayesinde zararsız bir no-op olur.
-            self.restorePreviousView()
+            // #461: eskiden NetworkMonitor'a BİLEREK dokunulmuyordu; `isConnected` false kalınca
+            // `RealTimeService` (aynı bayrağa kapılı) soketi açmıyor, perde kalksa da oyun bayat kalıyordu.
+            // Sunucu cevabı kanıttır: bayrak döner (soket + ekran tazelemesi), sonra perde kalkar.
+            self.baglantiKanitlandi()
         }
     }
 
@@ -487,8 +533,13 @@ final class AppCoordinator: Coordinator {
             DispatchQueue.main.async { completion(false) }
             return
         }
+        var hedef = taban
+        #if DEBUG
+        // #461 prova: kopuş penceresinde yoklama erişilemeyen adrese gider (bağlantı reddi → HTTP cevabı yok).
+        if SKX461KopusProvasi.kopuk, let kapali = URL(string: "http://127.0.0.1:9/") { hedef = kapali }
+        #endif
         var request = URLRequest(
-            url: taban,
+            url: hedef,
             cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
             timeoutInterval: 8
         )

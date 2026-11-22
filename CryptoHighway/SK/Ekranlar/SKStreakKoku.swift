@@ -76,7 +76,7 @@ struct SKStreakKoku: View {
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(SKBaglantiDonusu.oneGelisVeyaDonus) { _ in
             // İzin satırı da öne gelişte yeniden okunur (Blok 529-d1): Ayarlar'dan
             // bildirime izin verip dönen oyuncu eski «kapalı» satırını görmesin.
             if gorunur {
