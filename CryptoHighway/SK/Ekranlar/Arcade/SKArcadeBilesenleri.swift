@@ -81,19 +81,18 @@ struct SKSonucSeridi: View {
                 ForEach(Array(sonuclar.enumerated()), id: \.offset) { _, r in
                     Text(verbatim: r == "up" ? "▲" : (r == "down" ? "▼" : "■"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(SKArcadeYon.renk(r == "flat" || r == "void" ? nil : r))
                 }
             }
             if let seri, seri.count >= 2 {
-                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. `sk.arcade.serix`
-                // Server aynası (`arcade.json` "{{p1}} x{{p2}}"); Server dizeyi
-                // "{{p1}} {{p2}}" yapana dek eski `x%@` süzülür. Kasa x'i büyütmez.
-                RDLCarpanliMetin(String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@")
-                                        .replacingOccurrences(of: "x%@", with: "%@"),
-                                      SKArcadeYon.ad(seri.side), SKSayi.carpan(Double(seri.count), dil: AppLocale.paraDili)))
+                // KARAR 62 c: seri "UP 3x" — sayı + sonda `x`. `sk.arcade.serix` Server aynası (`arcade.json` "{{p1}} {{p2}}x"):
+                // x'i DİZE ekler, sayı çıplak gelir. #469: eskiden `SKSayi.carpan` (zaten «3x») verilirdi → «YUKARI 3XX».
+                // Kasa x'i büyütmez (`RDLCarpanliMetin`).
+                RDLCarpanliMetin(String(format: AppLocale.t("sk.arcade.serix", value: "%@ %@x"),
+                                        SKArcadeYon.ad(seri.side), SKSayi.sayi(Double(seri.count), hane: 0...0, dil: AppLocale.paraDili)))
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .foregroundStyle(SKArcadeYon.renk(seri.side))
             }
         }
@@ -139,7 +138,9 @@ struct SKMiktarCipleri: View {
     let sec: (Double) -> Void
 
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        // #469 (ref402 AX1: beş çip 503 pt, kart 356 pt): çip küçülmez — sığmayan çip alt satıra akar (`SKAkisDuzeni`);
+        // L'de beşi tek satırda (görünüm aynı).
+        SKAkisDuzeni(aralik: normalizeWidth(6), satirAraligi: normalizeHeight(6)) {
             ForEach(miktarlar, id: \.self) { m in
                 let s = m == secili
                 Button {
@@ -148,7 +149,7 @@ struct SKMiktarCipleri: View {
                 } label: {
                     Text(verbatim: SKStrikeBicim.dolar(m, dil: AppLocale.paraDili))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .monospacedDigit()
                         .foregroundStyle(s ? Color.rdlVurguUstu : Color.rdlVurgu)
                         .rdlTusIcBoslugu(.rozet, 8)

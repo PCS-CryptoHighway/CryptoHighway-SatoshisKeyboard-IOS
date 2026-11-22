@@ -492,6 +492,7 @@ struct LFAGame: View {
                             // pasif silinmez, durumunu söyler.
                             Text(Self.pasifDurumSatiri(slot))
                                 .rdlYazi(.rozet)
+                                .skSatirSarar()   // #469: durum satırı küçülmez; sığmazsa sözcük arasından alt satır
                                 .foregroundStyle(slot.pasifUyuyor ? Color.rdlSoluk : Color.brandCyan)
                             if slot.pasifUyuyor {
                                 Text(AppLocale.t("lfa.passive.asleep.line"))

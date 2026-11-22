@@ -343,7 +343,7 @@ struct SKKalipKabulRet: SKKalipGorunumu {
                     Text(verbatim: SKP17Sunum.tarafMetni(taraf) + "?")
                         .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlAmber)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .padding(.leading, normalizeWidth(4))
                         .offset(y: max(0, min(t.bas, t.son) - normalizeHeight(14)))
                         .allowsHitTesting(false)

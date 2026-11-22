@@ -85,11 +85,11 @@ struct SKAjanPaneli: View {
                 if ajan.okunmamis > 0 {
                     Text(verbatim: String(ajan.okunmamis))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlVurguUstu)
                         .rdlTusIcBoslugu(.rozet, 6)
-                        .frame(height: RDLOlcu.rozetYuksekligi)
+                        .frame(minHeight: RDLOlcu.rozetYuksekligi)
                         .background(Color.rdlVeri, in: Capsule())
                 }
             }
@@ -350,7 +350,7 @@ private struct SKAjanDevamSatiri: View {
                 } label: {
                     Text(AppLocale.t("sk.ajan.oneri." + yol.oneriAnahtari) + " →")
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar()
                         .foregroundStyle(Color.rdlSoluk)
                         .padding(.horizontal, normalize(6))
                         .frame(minHeight: 44)

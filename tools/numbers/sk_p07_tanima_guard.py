@@ -101,7 +101,8 @@ def main() -> int:
 
     # P1 · sıra
     for parca, neden in (
-        ("ForEach(g.sira, id: \\.self) { s in", "sütunlar `g.sira`dan değil"),
+        # #469: sütun dizilişi `SKTahminSutunlari` (yan yana / sığmazsa alt alta); sıra yine `g.sira`.
+        ("SKTahminSutunlari(semboller: g.sira) { s in", "sütunlar `g.sira`dan değil"),
         ("parite: onizleme?.pariteler.first { $0.sembol == s }", "önizleme paritesi sembolle değil (dizi sırasıyla) eşleniyor"),
         ("SKP07Saf.kilitGovdesi(sira: g.sira, tahminler: tahminler, merdiven: g.merdiven)", "kilit gövdesi `g.sira` üstünden değil"),
     ):

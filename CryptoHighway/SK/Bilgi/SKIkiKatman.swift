@@ -496,18 +496,35 @@ struct SKYuzeyDurumu: View {
     /// (`skKotasyonEtiketiSarar`, `SKDunyaSekmesi` `.train` + vitrin kökleri) durum cümlesi HER ZAMAN sarar — C0 cümle
     /// sözleşmesi; Terminal / LSA / LFK tek satır sözleşmesinde kalır.
     @Environment(\.skKotasyonEtiketiSarar) private var trainSarar
+    /// #469 (denetci-3 AX1 TR Terminal «son görülen … ·… FK6JTC1W»): Terminal yığını (`SKTerminalKoku`) da durum cümlesini
+    /// SARAR — kesme yok, küçültme yok; L'de sığan cümle tek satırda kalır (görünüm aynı).
+    @Environment(\.skDurumSarar) private var yiginSarar
 
     var body: some View {
         let yazi = Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
             .rdlYazi(.satirMetni)
             .foregroundStyle(renk)
-        if sarar || trainSarar {
+        if sarar || trainSarar || yiginSarar {
             yazi.fixedSize(horizontal: false, vertical: true)
         } else {
             yazi.skTekSatir()
         }
     }
 }
+
+// SK-DURUM-SARAR:BAS
+/// #469: durum cümlesinin (`SKYuzeyDurumu`) sarma ortamı. Varsayılan `false`; Terminal kökü (`SKTerminalKoku`) `true` kurar.
+private struct SKDurumSararAnahtari: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var skDurumSarar: Bool {
+        get { self[SKDurumSararAnahtari.self] }
+        set { self[SKDurumSararAnahtari.self] = newValue }
+    }
+}
+// SK-DURUM-SARAR:SON
 
 // SK-HARF-ARALIGI:BAS
 extension View {

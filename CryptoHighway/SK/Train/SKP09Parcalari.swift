@@ -285,7 +285,7 @@ struct SKP09Rozet: View {
         Text(verbatim: SKP09Sunum.durum(okuma.st))
             .rdlYazi(.rozet)
             .foregroundStyle(Self.renk(okuma))
-            .skTekSatir()
+            .skSatirSarar(dogalEn: true)
     }
 
     /// Sonuç rolü TEK tablo (rozet + PENCERE sayısı, d1 D2): renk yalnız doğruluktan (sunucunun olay anahtarı); TREND/YATAY
@@ -329,7 +329,7 @@ struct SKP09OkumaSatiri: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: normalizeWidth(8)) {
-            Text(verbatim: "#\(okuma.n)").rdlYazi(.rozet).foregroundStyle(SKP09Saf.suruyor(okuma) ? Color.rdlVeri : Color.rdlSoluk).skTekSatir()
+            Text(verbatim: "#\(okuma.n)").rdlYazi(.rozet).foregroundStyle(SKP09Saf.suruyor(okuma) ? Color.rdlVeri : Color.rdlSoluk).skSatirSarar(dogalEn: true)
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(verbatim: SKP09Sunum.kutu(ust: okuma.ust, alt: okuma.alt, dil: dil))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
@@ -381,7 +381,7 @@ struct SKP09OkumaAyrintisi: View {
                 Spacer(minLength: 0)
                 if let d = SKP09Saf.dogru(okuma) {
                     Text(verbatim: d ? AppLocale.t("sk.train.p09.dogru", value: "RIGHT") : AppLocale.t("sk.train.p09.yanlis", value: "WRONG"))
-                        .rdlYazi(.rozet).foregroundStyle(d ? Color.rdlKazanc : Color.rdlZarar).skTekSatir()
+                        .rdlYazi(.rozet).foregroundStyle(d ? Color.rdlKazanc : Color.rdlZarar).skSatirSarar(dogalEn: true)
                 }
                 SKP09Rozet(okuma: okuma)
             }

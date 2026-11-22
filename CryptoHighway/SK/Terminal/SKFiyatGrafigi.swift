@@ -533,6 +533,17 @@ final class SKGrafikSonNokta {
 
 // MARK: - Canlılık katmanı (yaprak)
 
+/// #469: tek satırda `Capsule` ile birebir (köşe = boyun yarısı), satır sarınca köşe tek satırın yarıçapında kalır
+/// (kapsülün iki satırlık yuvarlağı yazının köşelerini keserdi).
+struct SKSarilanKapsul: Shape {
+    /// Tek satırın yarıçapı (çağıranın ölçeğinde; `Shape` aktörsüz, `normalize` çağıran tarafta).
+    var kose: CGFloat
+
+    func path(in r: CGRect) -> Path {
+        Path(roundedRect: r, cornerRadius: min(r.height / 2, kose))
+    }
+}
+
 /// Grafiğin dürüstlük katmanı. Saniyelik besleme okuması yalnız bu yaprakta
 /// (kök yaprak kuralı: `TradingChart` 1 s'lik `TimelineView`e girmez).
 /// · OFFLINE + son görülen mum var → mumlar SOLUK (zemin örtüsü) + tek satır
@@ -571,10 +582,12 @@ struct SKGrafikCanlilikKatmani: View {
                     // üstüne biniyordu (ölçüldü 10-02 kare); fiyat ölçeği sağda, sol
                     // üst boş. Zemin kapsülü çizginin üstünde okunur kalsın diye
                     // (emsal `SKBtcFallKatmanlari` 0.92).
-                    SKYuzeyDurumu(metin: satir)
+                    // #469 (denetci-3 AX1 TR «ÇEVRİMDIŞI · son görülen $60.777,38 · 7…»): satır kesilmez, küçülmez —
+                    // sığmazsa sözcük arasından alt satıra iner; zemin tek satırda kapsül, çok satırda köşesi aynı.
+                    SKYuzeyDurumu(metin: satir, sarar: true)
                         .rdlTusIcBoslugu(.satirMetni, 8)
                         .padding(.vertical, normalizeHeight(4))
-                        .background(Color.rdlZemin.opacity(0.92), in: Capsule())
+                        .background(Color.rdlZemin.opacity(0.92), in: SKSarilanKapsul(kose: normalize(12)))
                         .padding(normalize(8))
                 }
             }

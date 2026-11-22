@@ -83,6 +83,7 @@ struct SelectableTickerPicker: View {
             .overlay(alignment: .trailing) {
                 Text(AppLocale.t("sim.badge"))
                     .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
+                    .skSatirSarar(dogalEn: true)   // #469: mühür küçülmez, sözcük bölünmez
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(2))
                     .background(Color.rdlZemin.opacity(0.85))

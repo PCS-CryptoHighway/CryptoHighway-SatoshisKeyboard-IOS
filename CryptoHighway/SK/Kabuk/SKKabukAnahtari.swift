@@ -93,7 +93,7 @@ struct SKKabukAnahtari: View {
             ForEach(KabukModu.allCases, id: \.self) { kabuk in
                 Text(AppLocale.t(kabuk.dilAnahtari, value: kabuk.etiket))
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .environment(\.skYaziOlcegi, 1)
                     .fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { adEnleri[kabuk] = $0 }
@@ -112,7 +112,7 @@ struct SKKabukAnahtari: View {
             // X417: ORTAK oran (`oran`); sözleşmenin tabanı yalnız oran seçildikten sonra kalan güvence (oran sığanı seçer).
             Text(AppLocale.t(kabuk.dilAnahtari, value: kabuk.etiket))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .environment(\.skYaziOlcegi, oran)
                 .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                 // X60-G (547 çapraz C7): dilim yazı + 2×6 ölçekli dolgu idi → SE 18 pt, 402 pt 22 pt.

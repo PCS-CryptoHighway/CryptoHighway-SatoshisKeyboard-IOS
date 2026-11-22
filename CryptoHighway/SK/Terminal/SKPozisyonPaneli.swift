@@ -388,10 +388,10 @@ private struct SKClassicPozisyonSatiri: View {
                 Spacer(minLength: 0)
                 Text(verbatim: "CH_13")
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                     .foregroundStyle(Color.rdlSoluk)
                     .rdlTusIcBoslugu(.rozet, 6)
-                    .frame(height: RDLOlcu.rozetYuksekligi)
+                    .frame(minHeight: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             }
             HStack(spacing: normalize(16)) {

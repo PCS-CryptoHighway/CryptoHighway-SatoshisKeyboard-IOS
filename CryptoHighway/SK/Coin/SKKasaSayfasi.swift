@@ -143,7 +143,7 @@ struct SKKasaSayfasi: View {
                     // görünümü — aynı rol, aynı malzeme; yön rengi tuşlarda.
                     Text(SKCoinMetin.t(y == .alis ? "coin.kasa.al" : "coin.kasa.sat"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                         .rdlTusIcBoslugu(.rozet, 8)
                         .padding(.vertical, normalize(2))

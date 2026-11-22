@@ -231,7 +231,7 @@ private struct SignalHistoryCard: View {
                 Capsule()
                     .fill(card.isOpen ? .cyan.opacity(0.15) : Color.rdlMetin.opacity(0.08))
             )
-            .skTekSatir()
+            .skSatirSarar(dogalEn: true)
     }
 
     private func dateLabel(title: String, value: String) -> some View {

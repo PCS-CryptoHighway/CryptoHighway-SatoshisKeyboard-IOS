@@ -59,9 +59,9 @@ MUTASYONLAR = [
      'Text(AppLocale.t("terminal.price.lastKnown", value: "LAST TRADE"))',
      'Text(AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))'),
     ("M11 başlık sessiz sembolde OFFLINE iz kodu", "Y5", "KOKU",
-     '                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000))\n',
-     '                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000))\n'
-     '                            SKIzKodu("FK6JTC1W")\n'),
+     '                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000), sarar: sarar)\n',
+     '                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000), sarar: sarar)\n'
+     '                SKIzKodu("FK6JTC1W")\n'),
     ("M12 EN başlık sözü OFFLINE'a döner", "Y6", "EN",
      '"sk.terminal.sonGorulenOnce" = "last seen', '"sk.terminal.sonGorulenOnce" = "OFFLINE · last seen'),
     ("M13 TR rozet sözü değişir", "Y6", "TR",

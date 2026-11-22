@@ -160,6 +160,26 @@ struct SKDefterMerdiveni: View {
     private var basamaklar: [(yuzde: Double, x: Double)] { (olcek?.basamaklar ?? []).map { ($0.yuzde, $0.x) } }
 
     var body: some View {
+        // #469 (ref402 AX1: «BAĞLANIYO…» / «ÇEVRİMDIŞ…» 119 pt sütunda kesik): durum sözü küçülmez, kesilmez. Gizli YUVA
+        // iki sözün doğal enini çizimin ideal enine katar — sütunlar sözü sığdıramıyorsa `SKTahminSutunlari` onları
+        // alt alta dizer (hangi hâlde olursa olsun aynı karar: canlıya dönünce yerleşim zıplamaz).
+        ZStack(alignment: .topLeading) {
+            ZStack {
+                Text(verbatim: AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
+                    .rdlYazi(.rozet).skSatirSarar(dogalEn: true)
+                Text(verbatim: AppLocale.t("sk.train.p07.cevrimdisiKisa", value: "OFFLINE"))
+                    .rdlYazi(.rozet).skSatirSarar(dogalEn: true)
+            }
+            .padding(normalize(4))
+            .hidden()
+            .accessibilityHidden(true)
+            cizim
+        }
+        .frame(height: Self.yukseklik)
+        .accessibilityHidden(true)
+    }
+
+    private var cizim: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = max(0, geo.size.height - Self.altPay)
             ZStack(alignment: .topLeading) {
@@ -191,11 +211,11 @@ struct SKDefterMerdiveni: View {
                 }
                 if noktalar == nil && baglaniyor {
                     Text(verbatim: AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
-                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: true)
                         .padding(normalize(4))
                 } else if noktalar == nil {
                     Text(verbatim: AppLocale.t("sk.train.p07.cevrimdisiKisa", value: "OFFLINE"))
-                        .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skTekSatir()
+                        .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skSatirSarar(dogalEn: true)
                         .padding(normalize(4))
                 }
                 if let o = olcek {
@@ -219,8 +239,24 @@ struct SKDefterMerdiveni: View {
                 dokun(b)
             })
         }
-        .frame(height: Self.yukseklik)
-        .accessibilityHidden(true)
+    }
+}
+
+/// #469: P07 tahmin sütunları — sığarsa yan yana (pilot `.kol` üçlüsü, L'de bugünkü görünüm), sütunun doğal eni (durum
+/// sözü yuvası dahil) sığmazsa alt alta. Küçültme / kesme yok.
+struct SKTahminSutunlari<Sutun: View>: View {
+    let semboller: [String]
+    @ViewBuilder let sutun: (String) -> Sutun
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: normalizeWidth(6)) {
+                ForEach(semboller, id: \.self) { s in sutun(s).frame(maxWidth: .infinity) }
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                ForEach(semboller, id: \.self) { s in sutun(s).frame(maxWidth: .infinity) }
+            }
+        }
     }
 }
 
@@ -282,7 +318,7 @@ struct SKTahminSutunu: View {
             SFXManager.shared.haptic(.light)
             if let b = SKP07Saf.adim(tahmin, yon: yon, merdiven) { sec(b) }
         } label: {
-            Text(verbatim: isaret).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skTekSatir()
+            Text(verbatim: isaret).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skSatirSarar(dogalEn: true)
                 .rdlTusIcBoslugu(.rozet, 6)
                 .frame(maxWidth: .infinity, minHeight: 32)
                 .overlay(kose.stroke(Color.rdlCizgi, lineWidth: 1))

@@ -339,7 +339,7 @@ struct SKP10OlcumAlani: View {
                 satir(AppLocale.t("sk.train.p10.fark"), t.fark.map { SKSayi.sayi($0, hane: 2...2, dil: dil) } ?? "—")
                 SKKorelasyonOlcegi(olculen: o.ort, tahmin: t.tahmin, bolge: t.bolge)
                 Text(verbatim: AppLocale.t(t.isabet == true ? "sk.train.p10.isabet" : "sk.train.p10.iska"))
-                    .rdlYazi(.rozet).foregroundStyle(t.isabet == true ? Color.rdlKazanc : Color.rdlZarar).skTekSatir()
+                    .rdlYazi(.rozet).foregroundStyle(t.isabet == true ? Color.rdlKazanc : Color.rdlZarar).skSatirSarar(dogalEn: true)
                 pencereSatiri(t.pencereMs)
                 // K24 rol süpürmesi: odak tahmin bugün kilitlenmediyse gün + saat (karne defteriyle tek biçim).
                 Text(verbatim: String(format: AppLocale.t("sk.train.p10.kilitlendi"), SKP10Sunum.cift(t.a, t.b),
@@ -423,9 +423,9 @@ struct SKP10TahminSatiri: View {
         switch tahmin.st {
         case .olculdu:
             Text(verbatim: AppLocale.t(tahmin.isabet == true ? "sk.train.p10.isabet" : "sk.train.p10.iska"))
-                .rdlYazi(.rozet).foregroundStyle(tahmin.isabet == true ? Color.rdlKazanc : Color.rdlZarar).skTekSatir()
+                .rdlYazi(.rozet).foregroundStyle(tahmin.isabet == true ? Color.rdlKazanc : Color.rdlZarar).skSatirSarar(dogalEn: true)
         case .void:
-            Text(verbatim: AppLocale.t("sk.train.p10.void")).rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            Text(verbatim: AppLocale.t("sk.train.p10.void")).rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skSatirSarar(dogalEn: true)
         case .bekliyor:
             EmptyView()
         }

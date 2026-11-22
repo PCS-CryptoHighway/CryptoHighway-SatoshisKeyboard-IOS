@@ -289,7 +289,7 @@ struct SKStreakKoku: View {
                 HStack(spacing: normalizeWidth(4)) {
                     Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.bitti.kapi"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar()
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.bold))
                 }
@@ -338,7 +338,7 @@ struct SKStreakKoku: View {
                 } label: {
                     Text(verbatim: SKIlerlemeMetin.t("ilerleme.adimlar.dene"))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar()
                         .foregroundStyle(Color.rdlVurgu)
                         .rdlTusIcBoslugu(.rozet, 8)
                         .overlay(RoundedRectangle(cornerRadius: normalize(6)).strokeBorder(Color.rdlVurgu.opacity(0.6), lineWidth: 1))
@@ -645,7 +645,7 @@ struct SKStreakKoku: View {
         return HStack(alignment: .center, spacing: normalizeWidth(8)) {
             Text(verbatim: SKIlerlemeMetin.t("ilerleme.hafta.gun", satir.day))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(bitti ? Color.rdlVeri : Color.rdlSoluk)
                 .rdlTusIcBoslugu(.rozet, 8)
                 .frame(minWidth: normalize(52), minHeight: normalize(24))

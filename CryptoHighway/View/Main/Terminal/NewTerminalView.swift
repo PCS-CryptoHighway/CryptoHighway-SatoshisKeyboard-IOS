@@ -988,7 +988,7 @@ struct SKTerminalPili: View {
                 } label: {
                     Text(AppLocale.t(s.dilAnahtari, value: s.etiket))
                         .rdlYazi(.rozet)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         // Ray pilinin birebir görünümü (`SKRaySatiri.pil`: aynı rol, aynı malzeme).
                         .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                         .padding(.horizontal, normalizeWidth(8))

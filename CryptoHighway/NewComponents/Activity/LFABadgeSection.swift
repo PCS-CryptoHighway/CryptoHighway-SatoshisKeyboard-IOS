@@ -246,6 +246,7 @@ struct LFABadgeSection: View {
                     if active.passiveState != nil {
                         Text(Self.durumSatiri(active))
                             .rdlYazi(.rozet)
+                            .skSatirSarar()   // #469: durum satırı küçülmez; sığmazsa sözcük arasından alt satır
                             .foregroundStyle(active.uyuyor ? Color.rdlSoluk : Color.brandCyan)
                     }
                     if active.uyuyor {

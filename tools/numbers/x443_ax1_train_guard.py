@@ -65,6 +65,19 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      küçülüyordu. Şimdi `SKRozet` yazısı adlı sözleşme `skSatirSarar(dogalEn: true)` (doğal en, tek satır, sözcük bölünmez), boy `frame(minHeight:)`
      (L'de aynı 18 pt, AX1'de büyür); sembol de aynı sözleşmeden. Aynı rol `SKCanliRozeti` (LIVE · CONNECTING · LAST TRADE ·
      OFFLINE) + `SKSanalDolarRozeti` de aynı. TARAMA: `SKRozet(` çağrısının zincirinde küçültme / sabit en / sabit boy yok.
+  R14 ROZET PUNTOSU KÜÇÜLMEZ (#469, TF 2017: `.rdlYazi(.rozet)` ≈ 80 yerde elle çiziliyordu, çoğu `skTekSatir` ile AX1'de
+     küçülüyor, bir kısmı 18 pt sabit boylu) — `CryptoHighway/` altındaki HER `.rdlYazi(.rozet)` zinciri (yorumsuz; zincirin
+     önceki / sonraki `.` satırları + açık parantez blokları) adlı sözleşmeden geçer: `skSatirSarar(dogalEn: true)` (rozet /
+     tek okuma birimi: doğal en, sözcük bölünmez) ya da `skSatirSarar()` (çok sözcüklü söz: sözcük arasından alt satır).
+     Zincirde `skTekSatir` / `minimumScaleFactor` / `lineLimit` / sabit `frame(width:` / `frame(height:` YOK. Vakum: ≥ 80 zincir.
+  R15 TERMİNAL SATIRI KESİLMEZ (#469, denetci-3 AX1 TR «son görülen … ·… FK6JTC1W» · grafik üstü «… · 7…») —
+     `SKYuzeyDurumu` Terminal ortamında (`skDurumSarar`, `SKTerminalKoku` kurar) sarar; grafik başlığının fiyat satırı
+     `ViewThatFits`: sığmazsa büyük değer üstte, durum cümlesi altında sarar; grafik üstü canlılık satırı `sarar: true`
+     (zemin `SKSarilanKapsul`); akış satırı (`SKAkisSatirKarti`) `SKDefterIkiYan`, sabit sütun eni / `skTekSatir` yok.
+  R16 ÇARPAN TEK x (#469 ek, ref402 AX1 Arcade seri rozeti «YUKARI 3XX») — x'i sonda taşıyan dize (`%@x` / `$@x`, EN
+     ya da TR `Localizable.strings`) `SKSayi.carpan` (zaten «3x») ile doldurulmaz: aynı çağrının (`String(format:` /
+     `AppLocale.t(`, parantez dengeli) içinde böyle bir anahtar + `SKSayi.carpan(` = çift x. Vakum: Arcade seri rozeti
+     `sk.arcade.serix` çağrısı bulunur ve sayıyı çıplak (`SKSayi.sayi(`) verir.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -196,7 +209,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -626,6 +639,8 @@ def main() -> int:
                                    "(AX1'de başlık «…» ile kesilir, değer küçülür → `SKDefterIzgarasi`)")
 
     yasa_453_455(yasa)
+    yasa_469(yasa)
+    yasa_carpan_x(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -635,7 +650,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -680,7 +695,7 @@ def yasa_453_455(yasa: dict[str, list[str]]) -> None:
     yd = blok(y[IKI], "struct SKYuzeyDurumu: View", "\n}\n")
     if yd is None:
         yasa["V1"].append("SKIkiKatman: SKYuzeyDurumu yok")
-    elif "@Environment(\\.skKotasyonEtiketiSarar) private var trainSarar" not in yd or "if sarar || trainSarar {" not in yd:
+    elif "@Environment(\\.skKotasyonEtiketiSarar) private var trainSarar" not in yd or "if sarar || trainSarar || yiginSarar {" not in yd:
         yasa["D2"].append("SKYuzeyDurumu Train ortamında sarmıyor (P11 bileti AX1 «…fiyat kapatır.…»)")
     for p, ad in ((P11O, "P11 ölçümü"), (P10O, "P10 ölçümü")):
         if ".environment(\\.skKotasyonEtiketiSarar, true)" not in y[p]:
@@ -745,6 +760,141 @@ def yasa_453_455(yasa: dict[str, list[str]]) -> None:
         yasa["I1"].append("P10 tahmin defteri birimli değil (saat «5 Kas 14:56» ızgarayı taşırır, 402 pt L'de 4 satırlık yığın)")
     if "SKOkumaBirimi.bir(String(saat[..<ayrac]))" not in p10:
         yasa["I1"].append("P10 `saatBirimleri`: gün bir birim değil")
+
+
+ASGARI_ROZET_ZINCIRI = 80
+_R14_SAY = [0]
+YASAK_ROZET = (".skTekSatir()", ".minimumScaleFactor(", ".lineLimit(", "frame(width:", "frame(height:")
+
+
+def rozet_zinciri(satirlar: list[str], i: int) -> str:
+    """`i` satırındaki `.rdlYazi(.rozet` zinciri (yorumsuz satırlar): önceki `.` satırları + bu satır + sonraki `.` satırları
+    (açık parantez / süslü blok içi dahil; boş satır zinciri kesmez)."""
+    bas = i
+    while bas > 0 and satirlar[bas - 1].strip().startswith("."):
+        bas -= 1
+    out, derin, j = [], 0, bas
+    while j < len(satirlar):
+        s = satirlar[j]
+        out.append(s)
+        derin += s.count("{") + s.count("(") - s.count("}") - s.count(")")
+        j += 1
+        while j < len(satirlar) and not satirlar[j].strip():
+            j += 1
+        if j >= len(satirlar) or (j > i and derin <= 0 and not satirlar[j].strip().startswith(".")):
+            break
+    return "\n".join(out)
+
+
+def yasa_469(yasa: dict[str, list[str]]) -> None:
+    say = 0
+    for tp in sorted(U.rglob("*.swift")):
+        try:
+            satirlar = yorumsuz(tp.read_text(encoding="utf-8")).split("\n")
+        except OSError:
+            continue
+        for i, s in enumerate(satirlar):
+            if ".rdlYazi(.rozet" not in s:
+                continue
+            say += 1
+            z = rozet_zinciri(satirlar, i)
+            yer = f"{tp.relative_to(U)}:{i + 1}"
+            if ".skSatirSarar(dogalEn: true)" not in z and ".skSatirSarar()" not in z:
+                yasa["R14"].append(f"{yer}: rozet puntosu adlı sözleşmeden geçmiyor (`skSatirSarar(dogalEn: true)` / `skSatirSarar()`)")
+            for k in YASAK_ROZET:
+                if k in z:
+                    yasa["R14"].append(f"{yer}: rozet puntolu zincirde `{k}` — AX1'de küçülür / «…» ile kesilir / sabit boy")
+    _R14_SAY[0] = say
+    if say < ASGARI_ROZET_ZINCIRI:
+        yasa["V1"].append(f"R14 taraması {say} rozet zinciri gördü (< {ASGARI_ROZET_ZINCIRI}) — tarama daraldı")
+
+    # R14 yerleşimi: küçülmeyen rozet dar yuvada YER AÇAR (ref402 AX1 ölçümü: Arcade çipleri 503 > 356 · P06 380 > 356 ·
+    # P07 «BAĞLANIYO…») — çip satırı akar, P06 başlığı sözcük arasından sarar, P07 sütunları sığmazsa alt alta.
+    try:
+        ab = yorumsuz((U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift").read_text(encoding="utf-8"))
+        ua = yorumsuz((U / "SK/Uyanis/SKUyanisArcadeSahnesi.swift").read_text(encoding="utf-8"))
+        p06 = yorumsuz((U / "SK/Train/SKP06Parcalari.swift").read_text(encoding="utf-8"))
+        p07 = yorumsuz((U / "SK/Train/SKP07Parcalari.swift").read_text(encoding="utf-8"))
+        lik = yorumsuz((U / "SK/Train/Kalip/SKKalipLikidite.swift").read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R14 yerleşim dosyası okunamadı: {e}")
+    else:
+        mc = blok(ab, "struct SKMiktarCipleri: View", "\n}\n") or ""
+        if "SKAkisDuzeni(" not in mc or "HStack(" in mc:
+            yasa["R14"].append("Arcade miktar çipleri tek satır HStack — AX1'de beş çip kartı taşar (`SKAkisDuzeni` ile akmalı)")
+        um = blok(ua, "private func miktarCipleri(", "\n    }\n") or ""
+        if "SKAkisDuzeni(" not in um:
+            yasa["R14"].append("Uyanış Arcade miktar çipleri akmıyor (`SKAkisDuzeni`)")
+        if ".rdlYazi(.rozet).foregroundStyle(b.renk).multilineTextAlignment(.trailing).skSatirSarar()" not in p06:
+            yasa["R14"].append("P06 iki plan tablosu başlığı sözcük arasından sarmıyor — AX1'de tablo 380 > 356 pt taşar")
+        st = blok(p07, "struct SKTahminSutunlari<Sutun: View>: View", "\n}\n") or ""
+        if "ViewThatFits(in: .horizontal)" not in st or "VStack(" not in st or "SKTahminSutunlari(semboller: g.sira)" not in lik:
+            yasa["R14"].append("P07 sütunları sığmayınca alt alta dizilmiyor (`SKTahminSutunlari` ViewThatFits)")
+        dm = blok(p07, "struct SKDefterMerdiveni: View", "private var cizim: some View") or ""
+        if ".hidden()" not in dm or dm.count(".skSatirSarar(dogalEn: true)") < 2:
+            yasa["R14"].append("P07 çiziminde durum sözü yuvası yok — sütun kararı sözü görmez, «BAĞLANIYO…» kesilir")
+
+    try:
+        iki = yorumsuz(IKI.read_text(encoding="utf-8"))
+        tk = yorumsuz((U / "SK/Terminal/SKTerminalKoku.swift").read_text(encoding="utf-8"))
+        fg = yorumsuz((U / "SK/Terminal/SKFiyatGrafigi.swift").read_text(encoding="utf-8"))
+        ak = yorumsuz((U / "SK/Terminal/SKAkisPaneli.swift").read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R15 dosyası okunamadı: {e}")
+        return
+    yd = blok(iki, "struct SKYuzeyDurumu: View", "\n}\n") or ""
+    if "@Environment(\\.skDurumSarar) private var yiginSarar" not in yd or "if sarar || trainSarar || yiginSarar {" not in yd:
+        yasa["R15"].append("SKYuzeyDurumu Terminal ortamında (`skDurumSarar`) sarmıyor — AX1 «son görülen … ·…» kesilir")
+    if "var skDurumSarar: Bool" not in iki:
+        yasa["R15"].append("`skDurumSarar` ortam anahtarı yok")
+    if ".environment(\\.skDurumSarar, true)" not in tk:
+        yasa["R15"].append("SKTerminalKoku Terminal yığınına `skDurumSarar` kurmuyor")
+    gb = blok(tk, "struct SKGrafikBasligi: View", "enum SKTerminalCizgiler") or ""
+    if "ViewThatFits(in: .horizontal) {" not in gb or "fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: true)" not in gb \
+            or "fiyatDurumu(durum, tik: tik, yasMs: yasMs, sarar: false)" not in gb or gb.count(", sarar: sarar)") < 6:
+        yasa["R15"].append("grafik başlığı fiyat satırı: sığmazsa büyük değer üstte, durum cümlesi altında SARAN dal yok")
+    ck = blok(fg, "struct SKGrafikCanlilikKatmani: View", "private func satir(") or ""
+    if "SKYuzeyDurumu(metin: satir, sarar: true)" not in ck or "in: SKSarilanKapsul(" not in ck or "in: Capsule()" in ck:
+        yasa["R15"].append("grafik üstü canlılık satırı sarmıyor (`sarar: true` + `SKSarilanKapsul`) — AX1 «… · 7…» kesilir")
+    sk = blok(ak, "private struct SKAkisSatirKarti: View", "\n}\n") or ""
+    if not sk:
+        yasa["V1"].append("SKAkisPaneli: SKAkisSatirKarti yok")
+    elif "SKDefterIkiYan(" not in sk or any(k in sk for k in (".skTekSatir()", "frame(width:", ".lineLimit(", ".minimumScaleFactor(")):
+        yasa["R15"].append("akış satırı sabit sütun eni / `skTekSatir` taşıyor ya da `SKDefterIkiYan` değil (AX1 «…»)")
+
+
+def yasa_carpan_x(yasa: dict[str, list[str]]) -> None:
+    sablon: dict[str, list[str]] = {}
+    for dil in ("en", "tr"):
+        try:
+            t = (U / f"Localization/{dil}.lproj/Localizable.strings").read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"R16 sözlük okunamadı: {e}")
+            return
+        for m in re.finditer(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', t, re.M):
+            sablon.setdefault(m.group(1), []).append(m.group(2))
+    xli = {k for k, v in sablon.items() if any(re.search(r"(%@|\$@)x", s) for s in v)}
+    if "sk.arcade.serix" not in xli:
+        yasa["V1"].append("R16: `sk.arcade.serix` sonda x taşımıyor ya da bulunamadı (vakum)")
+    arcade = False
+    for tp in sorted(U.rglob("*.swift")):
+        kod = yorumsuz(tp.read_text(encoding="utf-8"))
+        for m in re.finditer(r"(String\(format:|AppLocale\.t\()", kod):
+            i, d = m.end(), 1
+            while d and i < len(kod):
+                d += {"(": 1, ")": -1}.get(kod[i], 0)
+                i += 1
+            cagri = kod[m.start():i]
+            anahtarlar = set(re.findall(r'AppLocale\.t\("([^"]+)"', cagri)) & xli
+            if not anahtarlar:
+                continue
+            if "sk.arcade.serix" in anahtarlar and "SKSayi.sayi(" in cagri:
+                arcade = True
+            if "SKSayi.carpan(" in cagri:
+                yasa["R16"].append(f"{tp.relative_to(U)}:{kod[:m.start()].count(chr(10)) + 1}: «{', '.join(sorted(anahtarlar))}» "
+                                   "sonda x taşıyor, argüman `SKSayi.carpan` (zaten x) — çift x («3XX»)")
+    if not arcade:
+        yasa["V1"].append("R16: Arcade seri rozeti `sk.arcade.serix` + çıplak sayı (`SKSayi.sayi(`) bulunamadı")
 
 
 if __name__ == "__main__":

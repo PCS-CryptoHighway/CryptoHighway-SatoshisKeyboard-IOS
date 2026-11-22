@@ -21,7 +21,8 @@ düğmedir ve §0.3'te ikisi de kırılmaz.
 ═══ ÜÇ YASA ═════════════════════════════════════════════════════════════════
   R1 · KAPSÜL TEK SATIR — `Text(` ile başlayan bir zincir kendi içinde
        `Capsule(` taşıyorsa tek satır sözleşmesinden geçer: `skTekSatir()`
-       (ya da önceden bilinçli yazılmış `lineLimit(1)` / `fixedSize()`).
+       (ya da önceden bilinçli yazılmış `lineLimit(1)` / `fixedSize()`; #469'dan beri küçülmeyen adı
+       `skSatirSarar(dogalEn: true)` — doğal en, sözcük bölünmez, «…» yok).
        Tüm `CryptoHighway/` (Classic + SK), `Arsiv/` hariç.
   R2 · MARKET ROZETİ ÖLÇÜLÜR — `CryptoMarketActivityCard` çipi `skTekSatir()`
        taşır ve üst satır `ViewThatFits` ile İKİ düzen sunar (çip sağda /
@@ -68,7 +69,8 @@ try:
 except Exception:  # pragma: no cover
     yorumsuz = None
 
-TEK_SATIR = re.compile(r"skTekSatir\(\)|lineLimit\(1\)|fixedSize\(\)")
+# #469: `skSatirSarar(dogalEn: true)` aynı tek satır sözleşmesinin KÜÇÜLMEYEN adı (doğal en, kesme / ölçek tabanı yok).
+TEK_SATIR = re.compile(r"skTekSatir\(\)|skSatirSarar\(dogalEn: true\)|lineLimit\(1\)|fixedSize\(\)")
 
 
 def fark(s: str) -> int:

@@ -127,7 +127,7 @@ struct SKKalipRejim: SKKalipGorunumu {
                               renk: .rdlAmber)
             }
             HStack(spacing: normalizeWidth(8)) {
-                Text(verbatim: AppLocale.t("sk.train.p09.kutu", value: "BOX")).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skTekSatir()
+                Text(verbatim: AppLocale.t("sk.train.p09.kutu", value: "BOX")).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri).skSatirSarar(dogalEn: true)
                 Text(verbatim: onizleme?.kutu.map { SKP09Sunum.kutu(ust: $0.ust, alt: $0.alt, dil: dil) } ?? "—")
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                 Spacer(minLength: 0)

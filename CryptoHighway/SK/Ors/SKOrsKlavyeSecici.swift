@@ -51,18 +51,13 @@ struct SKOrsKart<Govde: View>: View {
 }
 
 /// Rozet rolünün geometrisi (M1-E §4 `SKRozet`: 700 · 10 · 0,15 em · 18 px).
-/// `SKRozet` doğunca bu tip ona iner.
+/// #469: tip artık ortak `SKRozet`e iner (çerçeve biçimi; küçülmez, sığmazsa rozet büyür — x443 R13 sözleşmesi).
 struct SKOrsRozet: View {
     let metin: String
     let renk: Color
 
     var body: some View {
-        Text(verbatim: metin)
-            .rdlYazi(.rozet).skTekSatir()
-            .foregroundStyle(renk)
-            .rdlTusIcBoslugu(.rozet, 6)
-            .frame(height: RDLOlcu.rozetYuksekligi)
-            .overlay(RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi).stroke(renk.opacity(0.6), lineWidth: 1))
+        SKRozet(metin: metin, renk: renk, bicim: .cerceve)
     }
 }
 

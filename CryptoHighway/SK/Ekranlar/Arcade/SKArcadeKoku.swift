@@ -95,10 +95,10 @@ struct SKArcadeKoku: View {
         } label: {
             Text(verbatim: metin)
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlSoluk)
                 .rdlTusIcBoslugu(.rozet, 8)
-                .frame(height: RDLOlcu.rozetYuksekligi + normalize(6))
+                .frame(minHeight: RDLOlcu.rozetYuksekligi + normalize(6))
                 .background(secili ? Color.rdlVurgu.opacity(0.10) : Color.clear,
                             in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
                 .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))

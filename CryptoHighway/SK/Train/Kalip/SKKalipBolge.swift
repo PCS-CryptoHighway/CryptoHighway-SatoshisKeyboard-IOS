@@ -328,7 +328,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                     Text(verbatim: Self.tarafMetni(taraf) + "?")
                         .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlAmber)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .padding(.leading, normalizeWidth(4))
                         .offset(y: max(0, min(t.bas, t.son) - normalizeHeight(14)))
                         .allowsHitTesting(false)

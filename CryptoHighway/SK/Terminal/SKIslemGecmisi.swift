@@ -89,9 +89,9 @@ struct SKIslemSatirKarti: View {
                     .rdlYazi(.rozet)
                     .foregroundStyle(Color.rdlSoluk)
                     .rdlTusIcBoslugu(.rozet, 6)
-                    .frame(height: RDLOlcu.rozetYuksekligi)
+                    .frame(minHeight: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                 Spacer(minLength: normalize(8))
                 Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd), dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni)
@@ -146,7 +146,7 @@ struct SKIslemSatirKarti: View {
             HStack(spacing: normalize(4)) {
                 Text(verbatim: metin)
                     .rdlYazi(.rozet)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
                 if let simge {
                     Image(systemName: simge)
                         .font(.caption2.weight(.bold))

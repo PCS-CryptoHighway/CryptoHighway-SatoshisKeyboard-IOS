@@ -94,7 +94,7 @@ struct SKTurMasasi: View {
                             if !havuz.live && !servis.iz.isEmpty {
                                 Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi"))
                                     .rdlYazi(.rozet)
-                                    .skTekSatir()
+                                    .skSatirSarar(dogalEn: true)
                                     .foregroundStyle(Color.rdlSoluk)
                             }
                         }

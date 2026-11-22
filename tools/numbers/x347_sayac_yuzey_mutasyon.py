@@ -134,7 +134,7 @@ MUTANTLAR = [
     ("M58 1 saat sınırı kayar («60 dk»)", ETIKET, "{ secs < 3_600 ? SureBirimi.dakika(", "{ secs <= 3_600 ? SureBirimi.dakika(", "S"),
     ("M59 uzak biçim yukarı yuvarlar (durağan «0 dk» yok)", ETIKET, "SureBirimi.dakika(max(0, secs) / 60)", "SureBirimi.dakika((max(0, secs) + 59) / 60)", "S"),
     ("M60 çip yuvası yalnız m:ss (Inter'de 0,9 pt dar)", USTBAR, '                    (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)\n'
-     "                        .rdlYazi(.rozet)\n                        .monospacedDigit()\n                        .skTekSatir()\n", "", "D"),
+     "                        .rdlYazi(.rozet)\n                        .monospacedDigit()\n                        .skSatirSarar(dogalEn: true)\n", "", "D"),
     ("M61 çipte birim küçük harf (RET B2 «DENEME 24 dk»)", USTBAR, 'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n',
      'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n                    .textCase(nil)\n', "D"),
     ("M62 uzak yuva m:ss ölçer", TOREN, "        TimeWindow.uzak(sayacSaniyesi(kalanMs))\n", "        saatMetni(kalanMs)\n", "D"),

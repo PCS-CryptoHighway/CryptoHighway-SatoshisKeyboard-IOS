@@ -36,7 +36,7 @@ struct SKPaketSonucu: View {
             // Nadirlik bir ROZETTİR (renkli rol), etiket değil — etiket rolü soluk kalır.
             Text(AppLocale.t(nadirlik.etiketAnahtari, value: nadirlik.rawValue))
                 .rdlYazi(.rozet)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)
                 .foregroundStyle(nadirlik.renk)
 
             Image(systemName: glif)

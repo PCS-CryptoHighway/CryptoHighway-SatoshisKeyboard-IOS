@@ -120,7 +120,7 @@ struct SKBalinaBandi: View {
                 .font(.system(.title3)).foregroundStyle(renk).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: normalize(2)) {
                 Text(verbatim: SKPiyasaMetin.t("sk.m3.piyasa.alarm.baslik", "WHALE ALARM") + " · " + ticker)
-                    .rdlYazi(.rozet).foregroundStyle(renk).skTekSatir()
+                    .rdlYazi(.rozet).foregroundStyle(renk).skSatirSarar()
                 Text(verbatim: (yukari ? SKPiyasaMetin.t("sk.m3.piyasa.alarm.aldi", "BOUGHT") : SKPiyasaMetin.t("sk.m3.piyasa.alarm.satti", "SOLD"))
                      + " " + SKStrikeBicim.dolar(alarm.sizeUsd, dil: AppLocale.paraDili) + " " + SKPiyasaMetin.t("sk.m3.piyasa.alarm.tekSeferde", "AT ONCE"))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()

@@ -132,16 +132,13 @@ struct SKKalipLikidite: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslik(k)
-            HStack(alignment: .top, spacing: normalizeWidth(6)) {
-                ForEach(g.sira, id: \.self) { s in
+            SKTahminSutunlari(semboller: g.sira) { s in
                     SKTahminSutunu(sembol: s, parite: onizleme?.pariteler.first { $0.sembol == s },
                                    olcek: onizleme?.olcek, merdiven: g.merdiven,
                                    tahmin: gosterilen[s], acik: tahminAsamasi && !mesgul, baglaniyor: baglaniyor) { b in
                         tahminler[s] = b
                         SKP07TahminHafizasi.yaz(tur: tur.id, tahminler)
                     }
-                    .frame(maxWidth: .infinity)
-                }
             }
             Text(verbatim: String(format: AppLocale.t("sk.train.p07.merdivenNotu", value: "Stair: bids below mid · dashed: %@"),
                                   SKSayi.sayi(k.tutar, hane: 0, dil: dil)))

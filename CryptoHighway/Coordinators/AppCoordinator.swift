@@ -113,6 +113,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #469 — `-sk_x469_rozet_olcum`: rozet puntosu + Terminal satırı sığma ölçümü (ref402, oturumsuz kök; ağ/yazım/hesap yok).
+        if SKX469RozetOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            SKX469RozetOlcumu.tohumla()
+            window?.rootViewController = UIHostingController(rootView: SKX469RozetOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // #458 — `-sk_p03_karne_olcum`: P03 «Kırılım defterin» + P05 tablosu sığma ölçümü, P12'ninki gibi oturumsuz kökte
         // (canlı karnenin sayıları fikstürde; ağ/yazım/hesap yok).
         if SKP03KarneOlcumu.acik {

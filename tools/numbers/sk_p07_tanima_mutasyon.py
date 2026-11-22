@@ -29,7 +29,7 @@ EN, TR = "CryptoHighway/Localization/en.lproj/Localizable.strings", "CryptoHighw
 
 MUTANTLAR = [
     # ── P1 sıra ──
-    ("P1a sütunlar sıralanır", KAL, "ForEach(g.sira, id: \\.self) { s in", "ForEach(g.sira.sorted(), id: \\.self) { s in"),
+    ("P1a sütunlar sıralanır", KAL, "SKTahminSutunlari(semboller: g.sira) { s in", "SKTahminSutunlari(semboller: g.sira.sorted()) { s in"),
     ("P1b önizleme dizi sırasıyla eşlenir", KAL, "parite: onizleme?.pariteler.first { $0.sembol == s }", "parite: onizleme?.pariteler.first"),
     ("P1c grup sırası okunur", KAL, "        let tahminAsamasi = tur.durum == .bekliyor && g.asama == .tahmin\n",
      "        let tahminAsamasi = tur.durum == .bekliyor && g.asama == .tahmin\n        let _ = tur.sembol\n"),
