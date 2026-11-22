@@ -1,3 +1,12 @@
+## 2026-11-22 · iOS #470 · Classic › Activity TR AX1: PNL «24s / a» + Piyasa Operasyonları çipi «AÇIK · HENÜZ D…» · dal `sk-470-activity-24sa` ← origin/sk e738a53b7 · **push yok** (iniş alfanın)
+
+- **Kod:** `ActivityPnl` satırı `ViewThatFits` (tek satır → dönemler alt alta → başlık üstte); dönem etiketi + değer `skSatirSarar(dogalEn: true)`, `minimumScaleFactor(0.5)` kalktı. Üç kartın (Günlük · Piyasa Operasyonları · LFA) alt satırı tek bileşen `ActivityKartAltSatiri` (yan yana ya da çip üstte / eylem altında sağda). Kart başlığı, açıklama (`lineLimit(2)`), çipler, sayı: kesme/küçültme yok.
+- **Nöbet:** `x443_ax1_train_guard` R17 (+9 mutasyon, toplam 155/155). Eski sözleşmeyi çivileyen nöbetler küçülmeyen ada geçti: `fact_balance` (PnL artık doğal en + `ViewThatFits`, `minimumScaleFactor` yasak), `rozet_eksen` R2 (mutasyon 7/7), `x394_soz` H2 (9/9), `x347` M19 çapası. `hedef_alani_taban` 19 → 18: dedektör artefaktı (16 pt glif `Button` penceresinden çıktı; dokunma hedefi = bütün satır). Filo **699 nöbet, kırmızı yok**.
+- **Build:** Debug `** BUILD SUCCEEDED **` (`~/sk-data/dd/470`), paket pinleri temiz.
+- **Kare** (402 pt, kendi simim `SK-470` iPhone 17 Pro iOS 27.0, hesapsız, Debug kökü `-sk_x470_activity_olcum`, PnL sayıları kanıt karesinden): `TF-2017-kanit/x470-activity/{tr,en}-{AX1,L}-402-activity-pnl-piyasa.png`.
+- **Ölçülemedi:** canlı hesapta Classic › Activity (PNL satırı yalnız işlem geçmişi olan test hesabında görünür; kendi simimde oturum yok) — doğrulama son taramada `SK-ork-2017`. Günlük Görev kartı kökte yok (sunucudan `challenge` gelmezse kart çizilmez).
+- **Kilit:** #137 22:03–22:07.
+
 ## 2026-11-22 · iOS #467 · P03 biten çağrının kartı donmuş kalır (pilot kare 3), «−$X giriş, −$Y çıkış» canlı yolda · dal `sk-462-p03-vitrin` ← eafeba4d5 · **push yok**
 
 - **Pilot** `icerik/pilotlar/P03-T014-kirilim.html` `renderK3` :744-748 + `fillCall` :674-694. Canlı çağrı yokken VOID olmayan son kırılımın kartı donmuş çizilir ve yeni çağrı açılana dek kalır. Ücret satırı gerçek dolumlarla yazılır, geri sayım «—», alt satırda `hhmm · seçim · TUTTU/GERİ DÖNDÜ`.

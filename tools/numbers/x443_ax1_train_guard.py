@@ -78,6 +78,13 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      ya da TR `Localizable.strings`) `SKSayi.carpan` (zaten «3x») ile doldurulmaz: aynı çağrının (`String(format:` /
      `AppLocale.t(`, parantez dengeli) içinde böyle bir anahtar + `SKSayi.carpan(` = çift x. Vakum: Arcade seri rozeti
      `sk.arcade.serix` çağrısı bulunur ve sayıyı çıplak (`SKSayi.sayi(`) verir.
+  R17 CLASSIC › ACTIVITY KESİLMEZ (#470, TF 2017 son tarama 11 · e738a53b TR AX1 402 pt: PNL «24s / a» harf ortasından
+     bölündü, Piyasa Operasyonları çipi «AÇIK · HENÜZ D…» kesildi) — (a) `ActivityPnl` satırı `ViewThatFits`: tek satır →
+     dönemler alt alta → başlık üstte; dönem etiketi ve değer `skSatirSarar(dogalEn: true)` (doğal en, sözcük bölünmez);
+     (b) Günlük Görev · Piyasa Operasyonları · LFA kartlarının alt satırı (çip · eylem) TEK bileşen `ActivityKartAltSatiri`
+     (`ViewThatFits`: yan yana ya da çip üstte, eylem altında); `footerRow` içinde elle `HStack` yok; (c) bu dört dosyada
+     ve ortak bileşende `skTekSatir` / `minimumScaleFactor` / `lineLimit(` YOK (başlık, açıklama, çip, sayı küçülmez,
+     kesilmez; sığmazsa sözcük arasından sarar). Vakum: üç kart çağrısı.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -209,7 +216,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -641,6 +648,7 @@ def main() -> int:
     yasa_453_455(yasa)
     yasa_469(yasa)
     yasa_carpan_x(yasa)
+    yasa_470(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -650,7 +658,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -895,6 +903,49 @@ def yasa_carpan_x(yasa: dict[str, list[str]]) -> None:
                                    "sonda x taşıyor, argüman `SKSayi.carpan` (zaten x) — çift x («3XX»)")
     if not arcade:
         yasa["V1"].append("R16: Arcade seri rozeti `sk.arcade.serix` + çıplak sayı (`SKSayi.sayi(`) bulunamadı")
+
+
+_R17_SAY = [0]
+ACT = U / "NewComponents/Activity"
+
+
+def yasa_470(yasa: dict[str, list[str]]) -> None:
+    adlar = ("ActivityPnl", "CryptoMarketActivityCard", "DailyChallengeActivityCard", "LFAActivityCard", "ActivityKartAltSatiri")
+    try:
+        kod = {a: yorumsuz((ACT / f"{a}.swift").read_text(encoding="utf-8")) for a in adlar}
+    except OSError as e:
+        yasa["V1"].append(f"R17 dosyası okunamadı: {e}")
+        return
+    for a, k in kod.items():
+        for n, s in enumerate(k.splitlines(), 1):
+            for y in KUCULTME:
+                if y in s:
+                    yasa["R17"].append(f"NewComponents/Activity/{a}.swift:{n}: `{y.strip('.(')}` — AX1'de yazı küçülür / kesilir "
+                                       "(«AÇIK · HENÜZ D…»); `skSatirSarar(dogalEn: true)` ya da `skSatirSarar()`")
+    pnl = kod["ActivityPnl"]
+    govde = blok(pnl, "var body: some View", "// MARK:") or blok(pnl, "var body: some View", "private var baslik") or ""
+    if "ViewThatFits(in: .horizontal) {" not in govde or govde.count("donem(\"7d\"") < 2 or "donemSarar(\"24h\"" not in govde:
+        yasa["R17"].append("ActivityPnl: satır `ViewThatFits` ile tek satır → dönemler alt alta → başlık üstte dizilmiyor (AX1 «24s / a»)")
+    dn = blok(pnl, "private func donem(", "\n    }\n") or ""
+    if not dn or "Text(anahtar)" not in dn or ".skSatirSarar(dogalEn: true)" not in dn:
+        yasa["R17"].append("ActivityPnl: dönem etiketi doğal eninde değil (`skSatirSarar(dogalEn: true)`) — «24sa» harf ortasından bölünür")
+    pv = blok(pnl, "func PnlValueView(", "\n    }\n}") or ""
+    if pv.count(".skSatirSarar(dogalEn: true)") < 2:
+        yasa["R17"].append("ActivityPnl: PnL değeri (ve yükleme yer tutucusu) doğal eninde değil — küçülür ya da bölünür")
+    alt = kod["ActivityKartAltSatiri"]
+    if "ViewThatFits(in: .horizontal) {" not in alt or "VStack(alignment: .leading" not in alt or alt.count("cip()") < 2 \
+            or alt.count("eylem()") < 2 or "alignment: .trailing" not in alt:
+        yasa["R17"].append("ActivityKartAltSatiri: yan yana sığmazsa çip üstte / eylem altında sağa dayalı dal yok")
+    for a in ("CryptoMarketActivityCard", "DailyChallengeActivityCard", "LFAActivityCard"):
+        fr = blok(kod[a], "private var footerRow: some View {", "\n    }\n") or ""
+        if "ActivityKartAltSatiri {" not in fr:
+            yasa["R17"].append(f"{a}: alt satır ortak `ActivityKartAltSatiri` değil — AX1'de çip kesilir")
+        elif "HStack(" in fr or "Spacer()" in fr:
+            yasa["R17"].append(f"{a}: alt satırda elle `HStack`/`Spacer` (tek diziliş) kaldı")
+        else:
+            _R17_SAY[0] += 1
+    if _R17_SAY[0] == 0 and not yasa["R17"]:
+        yasa["V1"].append("R17: kart alt satırı bulunamadı (vakum)")
 
 
 if __name__ == "__main__":

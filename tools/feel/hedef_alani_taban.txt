@@ -1,4 +1,10 @@
-19
+18
+# 18 = 2026-11-22 — MANDAL SIKILDI (19 → 18), DÜRÜST NOT (#470): bu bir dokunma KAZANCI DEĞİL, dedektör artefaktıdır.
+#   `ActivityPnl` satırının 16 pt glif çerçevesi (`pnl_chart`) `Button {` satırının 8 satırlık penceresindeydi; #470
+#   satırı `ViewThatFits` + yardımcı parçalara (`baslik` · `ok`) böldü, glif pencerenin dışına çıktı. Gerçek dokunma
+#   hedefi değişmedi: düğme bütün PNL satırıdır (dikey 12 + 12 pay + yazı ≥ 44 pt). Kilit Y2 gereği konur; kalan 18
+#   şüpheli aynen.
+#
 # 19 = 2026-11-08 — MANDAL SIKILDI (20 → 19), gerekçesiyle (X60-D, 548 çapraz #7):
 #   Streak «STREAK PROTOCOL» ⓘ elle çizilmiş daireydi (normalize(28) + görünmez 8 pt);
 #   SE'de dokunma ~36 pt. `RDLInfoButton`'a geçti: tek ⓘ reçetesi, sabit 44 pt.

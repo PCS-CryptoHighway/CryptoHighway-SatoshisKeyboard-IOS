@@ -36,8 +36,9 @@ GRAFIK = KAYNAK / "NewComponents" / "Crypto" / "TradingChart.swift"
 
 # (ad, beklenen yasa etiketi, dosya, eski, yeni)
 MUTASYONLAR = [
-    ("M1 R2 market rozeti skTekSatir()siz", "R2 MARKET", MARKET,
-     "            .rdlYazi(.satir)\n            .skTekSatir()\n            .padding(.horizontal, normalizeWidth(6))\n",
+    # #470: rozet artık küçülmeyen `skSatirSarar(dogalEn: true)` taşır; mutasyon onu söker.
+    ("M1 R2 market rozeti tek satır sözleşmesiz", "R2 MARKET", MARKET,
+     "            .rdlYazi(.satir)\n            .skSatirSarar(dogalEn: true)   // #470: rozet doğal eninde — küçülmez, kesilmez, sözcük bölünmez\n            .padding(.horizontal, normalizeWidth(6))\n",
      "            .rdlYazi(.satir)\n            .padding(.horizontal, normalizeWidth(6))\n"),
     ("M2 R2 ViewThatFits söküldü", "R2 MARKET", MARKET,
      "        ViewThatFits(in: .horizontal) {",

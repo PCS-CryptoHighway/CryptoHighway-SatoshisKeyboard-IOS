@@ -57,7 +57,7 @@ struct CryptoMarketActivityCard: View {
     // sk-grafik-eksen (kabul 59799879, 10-08): çip üst satırda glif + başlık
     // sütunu + ⓘ ile yarışıyordu ve 402 pt'de EN de TR de İKİ SATIRA kırılıp
     // kartı uzatıyordu (kare `tr/30-classic-acilis`). Rozet kırılmaz (§0.3 tek
-    // satır sözleşmesi) → çip `skTekSatir()` taşır; sığıp sığmadığını SAYI
+    // satır sözleşmesi) → çip `skTekSatir()` taşırdı (#470: artık `skSatirSarar(dogalEn: true)`, küçülmez); sığıp sığmadığını SAYI
     // değil `ViewThatFits` ÖLÇER: tam boyuyla sığıyorsa sağ üstte, sığmıyorsa
     // başlık sütununun altında kendi satırında. Dil ya da cihaz değişince
     // karar yeniden ölçülür.
@@ -90,14 +90,12 @@ struct CryptoMarketActivityCard: View {
                 Text(AppLocale.t("activity.market.subtitle"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .skSatirSarar()   // #470: başlık küçülmez, sığmazsa sözcük arasından sarar
 
                 Text(AppLocale.t("activity.market.desc"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlMetin.opacity(0.65))
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .skSatirSarar()   // #470: açıklama iki satırda kesilmez, gerektiği kadar sarar
             }
             // Market Ops anlatısı ⓘ'de (Server `ch.activity.market`, iki katman §4).
             SKBilgiDugmesi(kimlik: "ch.activity.market")
@@ -107,11 +105,8 @@ struct CryptoMarketActivityCard: View {
     // MARK: - Footer: positions pill + OPEN MARKET CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(8)) {
-            openPositionsPill
-            Spacer()
-            openMarketCTA
-        }
+        // #470: ortak alt satır (yan yana sığmazsa çip üstte, eylem altında) — AX1 «AÇIK · HENÜZ D…» kesilmez.
+        ActivityKartAltSatiri { openPositionsPill } eylem: { openMarketCTA }
     }
 
     // MARK: - Disclaimer line (Apple Guideline 2.1 reinforcement)
@@ -175,7 +170,7 @@ struct CryptoMarketActivityCard: View {
         Text(AppLocale.t("activity.market.gameplayOnly"))
             .foregroundStyle(cyan)
             .rdlYazi(.satir)
-            .skTekSatir()
+            .skSatirSarar(dogalEn: true)   // #470: rozet doğal eninde — küçülmez, kesilmez, sözcük bölünmez
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(4))
             .background(
@@ -201,18 +196,18 @@ struct CryptoMarketActivityCard: View {
                 Text("\(positionsVM.openPositions.count)")
                     .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .skSatirSarar(dogalEn: true)   // #470: sayı doğal eninde, küçülmez
                     .contentTransition(.numericText())
                 Text(AppLocale.t("activity.market.openCount"))
                     .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .rdlYazi(.satir)
-                    .skTekSatir()
+                    .skSatirSarar()
             } else {
+                // #470: AX1 TR «AÇIK · HENÜZ D…» kesiliyordu → küçülmez/kesilmez; sığmazsa sözcük arasından sarar.
                 Text(AppLocale.t("activity.market.openCount.none", ZeroLaw.notYet))
                     .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     .rdlYazi(.satir)
-                    .skTekSatir()
+                    .skSatirSarar()
             }
         }
         .padding(.horizontal, normalizeWidth(8))

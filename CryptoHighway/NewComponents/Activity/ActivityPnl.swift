@@ -28,49 +28,38 @@ struct ActivityPnl: View, Equatable {
             hapticFeedback()
             router.pushPnlAnalysisView()
         } label: {
-            HStack {
-                Image("pnl_chart")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: normalizeWidth(16), height: normalizeHeight(16))
-                    .foregroundStyle(Color.rdlVurgu)
-
-                Text("PNL")
-                    .foregroundStyle(Color.rdlVurgu)
-                    .font(.inter(normalize(14), weight: .bold))
-
-                // MARK: - 24h Section
-                Text("24h")
-                    .foregroundStyle(Color.rdlSolukIkincil)
-                    .font(.inter(normalize(12), weight: .medium))
-                    .padding(.leading, normalizeWidth(24))
-
-                // Yardımcı view kullanımı
-                PnlValueView(value: pnl24h)
-
-                Circle()
-                    .frame(width: normalizeWidth(4), height: normalizeWidth(4))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.2))
-
-                // MARK: - 7d Section
-                Text("7d")
-                    .foregroundStyle(Color.rdlSolukIkincil)
-                    .font(.inter(normalize(12), weight: .medium))
-
-                // Yardımcı view kullanımı — 7d için ayrı değer (pnl7d).
-                PnlValueView(value: pnl7d)
-
-                Spacer()
-
-                Image("CaretRight")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(
-                        width: normalizeWidth(16),
-                        height: normalizeWidth(16)
-                    )
-                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
-
+            // #470 (TF 2017 son tarama 11, 402 pt TR AX1 «24s / a»): satır tek `HStack`ti; AX1'de «24sa» sıkışıp
+            // harf ortasından bölünüyordu. Şimdi `ViewThatFits`: hepsi doğal eninde tek satır → sığmazsa iki dönem
+            // alt alta (PNL'in yanında) → o da sığmazsa PNL başlığı üstte, dönemler altında. Etiket ve değer doğal
+            // eninde (`skSatirSarar(dogalEn: true)`): kesme yok, küçültme yok, sözcük bölünmez.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    baslik
+                    donem("24h", pnl24h).padding(.leading, normalizeWidth(24))
+                    ayrac
+                    donem("7d", pnl7d)
+                    Spacer(minLength: 0)
+                    ok
+                }
+                HStack {
+                    baslik
+                    VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                        donem("24h", pnl24h)
+                        donem("7d", pnl7d)
+                    }
+                    .padding(.leading, normalizeWidth(16))
+                    Spacer(minLength: 0)
+                    ok
+                }
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                    HStack {
+                        baslik
+                        Spacer(minLength: 0)
+                        ok
+                    }
+                    donemSarar("24h", pnl24h)
+                    donemSarar("7d", pnl7d)
+                }
             }
             .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
@@ -89,6 +78,62 @@ struct ActivityPnl: View, Equatable {
 
     }
 
+    // MARK: - #470 satır parçaları (tek tanım; üç dizilişte aynı)
+
+    private var baslik: some View {
+        HStack {
+            Image("pnl_chart")
+                .resizable()
+                .renderingMode(.template)
+                .frame(width: normalizeWidth(16), height: normalizeHeight(16))
+                .foregroundStyle(Color.rdlVurgu)
+
+            Text("PNL")
+                .foregroundStyle(Color.rdlVurgu)
+                .font(.inter(normalize(14), weight: .bold))
+                .skSatirSarar(dogalEn: true)
+        }
+    }
+
+    private var ayrac: some View {
+        Circle()
+            .frame(width: normalizeWidth(4), height: normalizeWidth(4))
+            .foregroundStyle(Color.rdlMetin.opacity(0.2))
+    }
+
+    private var ok: some View {
+        Image("CaretRight")
+            .resizable()
+            .renderingMode(.template)
+            .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+            .foregroundStyle(Color.rdlMetin.opacity(0.4))
+    }
+
+    /// Dönem etiketi («24h» / «7d», TR «24sa» / «7gün») + değeri — ikisi de doğal eninde tek satır.
+    private func donem(_ anahtar: LocalizedStringKey, _ deger: Double) -> some View {
+        HStack {
+            Text(anahtar)
+                .foregroundStyle(Color.rdlSolukIkincil)
+                .font(.inter(normalize(12), weight: .medium))
+                .skSatirSarar(dogalEn: true)
+            PnlValueView(value: deger)
+        }
+    }
+
+    /// En dar diziliş: dönem yan yana sığmazsa etiket üstte, değer altında (değer yine tam, küçülmez).
+    private func donemSarar(_ anahtar: LocalizedStringKey, _ deger: Double) -> some View {
+        ViewThatFits(in: .horizontal) {
+            donem(anahtar, deger)
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                Text(anahtar)
+                    .foregroundStyle(Color.rdlSolukIkincil)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .skSatirSarar(dogalEn: true)
+                PnlValueView(value: deger)
+            }
+        }
+    }
+
     // MARK: - Helper View (Değer veya Loading Gösterir)
     @ViewBuilder
     func PnlValueView(value: Double) -> some View {
@@ -98,6 +143,7 @@ struct ActivityPnl: View, Equatable {
             Text("--.--")
                 .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                .skSatirSarar(dogalEn: true)
         } else {
             // X381 · Onay 292 Kalem 1: renk basılan sanal $'ın (cent) yönünden; «$0.00» nötr (`rdlSoluk`, satır rolü).
             let color: Color = skYonRengi(P1XSymbol.yon(value), kar: Color.brandGreen, zarar: Color.brandRed)
@@ -128,8 +174,9 @@ struct ActivityPnl: View, Equatable {
                 .foregroundStyle(color)
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                // #470: değer doğal eninde tek satır — küçülmez, kesilmez; sığmazsa satır dizilişi değişir
+                // (`ViewThatFits`, yukarıda). FACT tam basılır (§7b.5), ölçek tabanı da yok (rol kuralı).
+                .skSatirSarar(dogalEn: true)
                 // VoiceOver ile EKRAN aynı sayıyı söyler (sanal $; P1X adı
                 // görünmez/duyulmaz, h.34).
                 .accessibilityValue(P1XSymbol.dolar(value, dil: AppLocale.paraDili))
