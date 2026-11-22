@@ -183,7 +183,7 @@ P14B_EKLER = [
     "                GridRow {\n"
     "                    Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)\n"
     "                        .gridColumnAlignment(.leading).skSatirSarar()\n"
-    "                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()\n"
+    "                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skSatirSarar(dogalEn: true)\n"
     "                        .gridCellColumns(2)\n"
     "                }\n"
     "            }\n",
@@ -198,7 +198,11 @@ P14B_YERINE = [("baslik: simdiBaslik ?? SKIkiPlan.now.ad))", "baslik: SKIkiPlan.
                # #469 (ref402 AX1 «AVG + FEE» %93'e küçülüyordu): satır etiketi küçülmez, sözcük arasından sarar; taban
                # özetine dönerken iki taban satırı (tam satır + satır) eski `skTekSatir`e çevrilir.
                (".gridColumnAlignment(.leading).skSatirSarar()", ".gridColumnAlignment(.leading).skTekSatir()"),
-               (".gridColumnAlignment(.leading).skSatirSarar()", ".gridColumnAlignment(.leading).skTekSatir()")]
+               (".gridColumnAlignment(.leading).skSatirSarar()", ".gridColumnAlignment(.leading).skTekSatir()"),
+               # #469: değer hücresi küçülmez (doğal en); ızgara sığmazsa etiket sütunu sarar (ref402 AX1 %94 küçülüyordu).
+               ("foregroundStyle(t.renk).skSatirSarar(dogalEn: true)", "foregroundStyle(t.renk).skTekSatir()"),
+               ("foregroundStyle(s.simdiRengi).skSatirSarar(dogalEn: true)", "foregroundStyle(s.simdiRengi).skTekSatir()"),
+               ("foregroundStyle(s.parcaliRengi).skSatirSarar(dogalEn: true)", "foregroundStyle(s.parcaliRengi).skTekSatir()")]
 DAGITIMSIZ = "        if let k = SKYaymaKurulumu(baglam.ders.sabitler) {\n"
 
 

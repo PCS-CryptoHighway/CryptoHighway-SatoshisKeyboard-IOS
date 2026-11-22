@@ -193,7 +193,7 @@ struct SKIkiPlanTablosu: View {
                 GridRow {
                     Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
                         .gridColumnAlignment(.leading).skSatirSarar()
-                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
+                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skSatirSarar(dogalEn: true)
                         .gridCellColumns(2)
                 }
             }
@@ -201,7 +201,7 @@ struct SKIkiPlanTablosu: View {
                 GridRow {
                     Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
                         .gridColumnAlignment(.leading).skSatirSarar()
-                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
+                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skSatirSarar(dogalEn: true)
                         .gridCellColumns(2)
                 }
             }
@@ -212,8 +212,8 @@ struct SKIkiPlanTablosu: View {
         GridRow {
             Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
                 .gridColumnAlignment(.leading).skSatirSarar()
-            Text(verbatim: s.simdi).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.simdiRengi).skTekSatir()
-            Text(verbatim: s.parcali).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.parcaliRengi).skTekSatir()
+            Text(verbatim: s.simdi).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.simdiRengi).skSatirSarar(dogalEn: true)
+            Text(verbatim: s.parcali).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.parcaliRengi).skSatirSarar(dogalEn: true)
         }
     }
 }
