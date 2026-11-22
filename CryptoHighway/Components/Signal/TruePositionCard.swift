@@ -48,7 +48,8 @@ struct TruePositionCard: View {
                                 )
                                 .foregroundStyle(Color.rdlVurguUstuMetin.opacity(0.5))
                         }
-                        Text("Execute")
+                        // #473: düğme sözü uygulama dilinden (AppLocale), cihaz dilinden değil — TR «Uygula» (tablo `"Execute"`; KARAR 58 b, Onay 285 d).
+                        Text(AppLocale.t("Execute"))
                             .rdlYazi(.dugme)
                             .foregroundStyle(isExecuteBlocked ? Color.rdlVurguUstuMetin.opacity(0.5) : Color.rdlVurguUstuMetin)
                         if !isExecuteBlocked {
