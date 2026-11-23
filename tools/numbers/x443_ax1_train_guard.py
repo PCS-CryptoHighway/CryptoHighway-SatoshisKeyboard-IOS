@@ -113,6 +113,19 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      «CryptoHighway' / e…») `markaBolunur` (U+200B yalnız «Crypto|Highway» arasında; markdown + satır sonu korunur) ve
      dikeyde doğal boyunda; küçültme yok.
      Hoş geldin amblemi erişilebilirlik boyunda 220 → 150 (yer yazıya kalır; yazı küçülmez).
+  R21 KAYIT AİLESİNİN YAN YANA KOTASYONU KESİLMEZ (#490, TF 2017 son tarama 14 · 4c6582cf TR/EN AX1 402 pt açık pozisyon
+     kartı: «Likida… ⓘ», «Ödenen… ⓘ», «Borçla… ⓘ» / «Liquid…», «Costs…», «Borrow…» kesik, giriş değeri küçük punto) —
+     kök: iki `SKKotasyonSatiri` elle `HStack(spacing: 16)` içinde, tek satır sözleşmesinde (`skTekSatir`) yarım ene
+     sığmayan etiket kesiliyor, değer 0,76'ya iniyordu. (a) TEK bileşen `SKKotasyonCiftleri` (`SKKotasyonSatiri.swift`):
+     `ViewThatFits(in: .horizontal)` — hücreler (etiket · ⓘ · değer) DOĞAL eninde (`skSatirSarar(dogalEn: true)`) sıranın eşit
+     sırası `SKIkiYariSira` (sığarsa eşit yarımlar, taban hizalı) ile yan yana
+     ya da BÜTÜN hücreler alt alta `SKKotasyonSatiri(…, etiketSarar: true)`; blokta `skTekSatir` / `minimumScaleFactor` /
+     `lineLimit(` yok; (b) `SKPozisyonPaneli.swift`te elle çift (`HStack(spacing: normalize(16))`) yok; açık kartın dl'i
+     `SKKotasyonCiftleri(siralar: Self.dlSiralari(…))` ve `dlSiralari` yedi sözün hepsini (entry · mark · size · liq ·
+     costs paid · borrow · trailing) taşır; CH_13 satırı `SKKotasyonCiftleri`; (c) Terminal kotasyon tablosu
+     (`SKKotasyonListesi`) `skKotasyonEtiketiSarar` ortamında; (d) DEBUG ölçüm kökü `SKX490PozisyonOlcumu`
+     (`-sk_x490_pozisyon_olcum`) aynı `dlSiralari` + `SKClassicPozisyonSatiri` ile çizer ve `AppCoordinator` onu açar.
+     Vakum: dört blok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -244,7 +257,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -680,6 +693,7 @@ def main() -> int:
     yasa_481(yasa)
     yasa_483(yasa)
     yasa_485(yasa)
+    yasa_490(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -689,7 +703,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R18 Ranked kulvar kartı taşmaz ({_R18_SAY[0]} ViewThatFits satırı) · R19 imzalı işlem kaydı kesilmez ({_R19_SAY[0]} başlık) · R20 onboarding marka adı kesilmez · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R18 Ranked kulvar kartı taşmaz ({_R18_SAY[0]} ViewThatFits satırı) · R19 imzalı işlem kaydı kesilmez ({_R19_SAY[0]} başlık) · R20 onboarding marka adı kesilmez · R21 kayıt ailesinin yan yana kotasyonu kesilmez ({_R21_SAY[0]} blok) · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -1070,7 +1084,7 @@ def yasa_483(yasa: dict[str, list[str]]) -> None:
     if "ViewThatFits(in: .horizontal) {" not in uc or "VStack(alignment: .trailing" not in uc:
         yasa["R19"].append("SKIslemSatirKarti: imza sırası sığmazsa alt alta (`ViewThatFits`) dizilmiyor")
     for ad, bas, son in (("açık kart başlığı", "private func baslik(", "\n    }\n"),
-                         ("CH_13 satırı", "private struct SKClassicPozisyonSatiri", "HStack(spacing: normalize(16))"),
+                         ("CH_13 satırı", "struct SKClassicPozisyonSatiri: View {", "SKKotasyonCiftleri(siralar:"),
                          ("karne başlığı", "struct SKKapanisKarnesi: View {", "VStack(spacing: normalize(4)) {\n                SKKotasyonSatiri")):
         b = blok(pz, bas, son) or ""
         if ad == "karne başlığı":
@@ -1151,6 +1165,68 @@ def yasa_485(yasa: dict[str, list[str]]) -> None:
     ma = blok(kod, "private func markaAdi(", "\n    }\n") or ""
     if ".fixedSize()" not in ma or ".font(.inter(32, weight: .bold))" not in ma:
         yasa["R20"].append("`markaAdi` doğal eninde tek satır (`fixedSize()`) / tek punto (32 pt kalın) değil")
+
+
+_R21_SAY = [0]
+
+
+def yasa_490(yasa: dict[str, list[str]]) -> None:
+    yasa.setdefault("R21", [])
+    yollar = {"kot": U / "SK/Bilesen/SKKotasyonSatiri.swift", "poz": U / "SK/Terminal/SKPozisyonPaneli.swift",
+              "emir": U / "SK/Terminal/SKEmirPaneli.swift", "olc": U / "SK/Terminal/SKX490PozisyonOlcumu.swift",
+              "koord": U / "Coordinators/AppCoordinator.swift"}
+    try:
+        kod = {a: yorumsuz(y.read_text(encoding="utf-8")) for a, y in yollar.items()}
+    except OSError as e:
+        yasa["V1"].append(f"R21 dosyası okunamadı: {e}")
+        return
+    cf = blok(kod["kot"], "struct SKKotasyonCiftleri: View {", "struct SKBirimListesi: View {") or ""
+    if not cf:
+        yasa["V1"].append("R21: `SKKotasyonCiftleri` bulunamadı (vakum)")
+    else:
+        _R21_SAY[0] += 1
+        for y in KUCULTME:
+            if y in cf:
+                yasa["R21"].append(f"SKKotasyonCiftleri: `{y.strip('.(')}` — AX1'de etiket «Likida…» kesilir / değer küçülür")
+        if "ViewThatFits(in: .horizontal) {" not in cf:
+            yasa["R21"].append("SKKotasyonCiftleri: yan yana sığmazsa alt alta (`ViewThatFits`) dizilmiyor")
+        yy = (blok(cf, "private static func etiket(", "\n    }\n") or "") + (blok(cf, "private static func deger(", "\n    }\n") or "")
+        if yy.count(".skSatirSarar(dogalEn: true)") < 2:
+            yasa["R21"].append("SKKotasyonCiftleri: yan yana hücrede etiket ve değer doğal eninde değil — yarım ende küçülür / kesilir")
+        if "SKIkiYariSira(bosluk: normalize(16)) {" not in cf or "VerticalAlignment.firstTextBaseline" not in cf \
+                or "return ideal.map { _ in yari }" not in cf:
+            yasa["R21"].append("SKKotasyonCiftleri: yan yana sıra `SKIkiYariSira` (sığarsa eşit yarımlar, taban hizalı) değil — "
+                               "L'deki iki yarım düzen kayar, ⓘ'lı hücrenin yazısı aşağı iner")
+        if "etiketSarar: true)" not in cf or "siralar.joined()" not in cf:
+            yasa["R21"].append("SKKotasyonCiftleri: alt alta dalı bütün hücreleri `SKKotasyonSatiri(…, etiketSarar: true)` ile çizmiyor")
+    pz = kod["poz"]
+    if "HStack(spacing: normalize(16))" in pz:
+        yasa["R21"].append("SKPozisyonPaneli: elle yan yana kotasyon çifti (`HStack(spacing: normalize(16))`) — AX1'de «Likida…» kesilir")
+    st = blok(pz, "private func satirlar(", "\n    }\n") or ""
+    dl = blok(pz, "static func dlSiralari(", "\n    }\n") or ""
+    if "SKKotasyonCiftleri(siralar: Self.dlSiralari(" not in st or not dl:
+        yasa["R21"].append("SKPozisyonKarti: dl `SKKotasyonCiftleri(siralar: Self.dlSiralari(…))` değil — ölçüm kökü kartı görmez")
+    else:
+        _R21_SAY[0] += 1
+        eksik = [k for k in ("entry", "mark", "size", "liq", "odenen", "odunc", "trail") if f'"sk.terminal.poz.{k}"' not in dl]
+        if eksik:
+            yasa["R21"].append(f"SKPozisyonKarti.dlSiralari: söz eksik ({', '.join(eksik)}) — eksiltme yasak")
+    cs = blok(pz, "struct SKClassicPozisyonSatiri: View {", "SKYuzeyDurumu(") or ""
+    if "SKKotasyonCiftleri(siralar:" not in cs:
+        yasa["R21"].append("SKClassicPozisyonSatiri: Entry | Liquidation `SKKotasyonCiftleri` değil — AX1'de kesilir")
+    else:
+        _R21_SAY[0] += 1
+    kl = blok(kod["emir"], "struct SKKotasyonListesi: View {", "struct SKGirdiAlani: View {") or ""
+    if not kl:
+        yasa["V1"].append("R21: `SKKotasyonListesi` bulunamadı (vakum)")
+    elif ".environment(\\.skKotasyonEtiketiSarar, true)" not in kl:
+        yasa["R21"].append("SKKotasyonListesi: kotasyon tablosu sarma ortamında değil — AX1'de «Close fee (est.)» küçülür / kesilir")
+    else:
+        _R21_SAY[0] += 1
+    o = kod["olc"]
+    if "SKPozisyonKarti.dlSiralari(" not in o or "SKClassicPozisyonSatiri(pozisyon:" not in o \
+            or "SKX490PozisyonOlcumu()" not in kod["koord"]:
+        yasa["R21"].append("SKX490PozisyonOlcumu: ölçüm kökü kartın gerçek dl'ini / CH_13 satırını çizmiyor ya da AppCoordinator açmıyor")
 
 
 if __name__ == "__main__":

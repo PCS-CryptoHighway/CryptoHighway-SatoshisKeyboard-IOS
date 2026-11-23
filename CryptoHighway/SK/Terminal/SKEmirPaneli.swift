@@ -299,6 +299,9 @@ struct SKKotasyonListesi: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        // #490: kayıt ailesinin kotasyon tablosu (açık kart · karne ile aynı rol) AX1'de kesilmez / küçülmez — etiket
+        // sözcük arasından sarar ya da değer altta sağa dayalı (`SKKotasyonSatiri` üst üste dalı). L'de sığan satır aynen.
+        .environment(\.skKotasyonEtiketiSarar, true)
     }
 }
 

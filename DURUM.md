@@ -1,3 +1,14 @@
+## 2026-11-23 · iOS #490 · AX1 açık pozisyon kartı alt satırları kesik + küçük (tarama 14, 4c6582cf) · dal `sk-490-pozisyon-alt-satir` ← origin/sk 4c6582cf0 · **sk'ye push yok** (iniş alfanın)
+
+- **Kök:** açık kartın yan yana satırları (Entry|Mark · Size|Liquidation · Costs paid|Borrow so far) ve CH_13 Entry|Liquidation iki `SKKotasyonSatiri`yle elle `HStack(spacing: 16)`; satır tek satır sözleşmesinde (`skTekSatir`) → yarım ene sığmayan etiket «Likida…», değer 0,76'ya küçülüyordu.
+- **Kod:** tek bileşen `SKKotasyonCiftleri` (`SKKotasyonSatiri.swift`): her sıra `SKIkiYariSira` (iki hücre de yarıma sığarsa eşit yarımlar, değilse doğal en + artanın yarısı; taban hizalı), yazılar doğal eninde; blok sığmazsa BÜTÜN hücreler alt alta `SKKotasyonSatiri(etiketSarar: true)`. Açık kart dl'i `SKPozisyonKarti.dlSiralari` (yedi söz aynen), CH_13 satırı aynı bileşen. Aynı aile: Terminal kotasyon tablosu (`SKKotasyonListesi`) `skKotasyonEtiketiSarar` ortamında. Karne makbuzu #483'te zaten sarıyordu.
+- **Nöbet:** `x443_ax1_train_guard` **R21** (+10 mutasyon M203–M212) → **208/208**. `x316_poz_rol_guard` hücre rolünü (`.init(etiket:`) tanır, mutasyonu 5/5. `x25_olcer_aralik` tabanı değişmedi (880; ölçülen 886).
+- **Kanıt:** Debug + Release `** BUILD SUCCEEDED **` (`~/sk-data/dd/490`), pinler temiz · filo `SK_SUNUCU_WORKTREE=Server` (12fdb77f = origin/sk) **✅ 705 NÖBET, KIRMIZI YOK**.
+- **Kare** (kendi simim `SK-490` iPhone 17 Pro iOS 27.0, 402 pt, hesapsız Debug kökü `-sk_x490_pozisyon_olcum`, sayılar tarama 14 karesinden): `TF-2017-kanit/x490-pozisyon-alt-satir/{tr,en}-{AX1,L}-402-sim.png` + `-x490-ref402.png` + `-x490-sonuc.txt` (dördü de `kesik=0 olcekli=0 tasan=0`). AX1: altı hücre alt alta, tam etiket, tek punto. L: iki yan; yarıma sığmayan sıra (TR «Ödenen maliyet», EN «Size|Liquidation», «Costs paid|Borrow so far») doğal enle, ikinci sütun başı kayar — eskiden o sıra küçülüyordu.
+- **Ölçülemedi:** canlı açık pozisyon kartı (kendi simimde hesap yok; ⓘ glifi katalogsuz kökte çizilmez, ayağı yerleşimde) → son taramada canlı kare.
+- **Not:** ağaç önce `IOS/IOS-490` içinde açılmıştı (köprü kardeş `Server`ı bulamadı, 155 sahte kırmızı) → `git worktree move` ile `IOS-490`.
+- **Kilit:** #137 10:08–10:12 · 10:17–10:19 · 10:22–10:24 · 10:29–10:32 · 10:36–10:39.
+
 ## 2026-11-23 · iOS #485 · AX1 TR onboarding sayfa 1 «CryptoHighw…» kesik (Release 189eca68, hesapsız açılış) · dal `sk-485-acilis-baslik-ax1` ← 2a4d4c9c6 · **push yok** (iniş alfanın)
 
 - **Kök (iki kat):** (1) hoş geldin başlığı tek kelimelik `Text("CryptoHighway")`; 402 pt AX1'de sığmayınca «…». (2) Sayfa ekrana sığmıyordu; SwiftUI dikey yer için yazıları tek satıra ezip kesiyordu (ad iki satıra inince slogan «Streak'ini bü…» oldu).

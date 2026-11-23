@@ -72,7 +72,9 @@ KULV = U / "SK/Terminal/SKKulvarPaneli.swift"
 X469 = U / "SK/Terminal/SKX469RozetOlcumu.swift"
 GECM = U / "SK/Terminal/SKIslemGecmisi.swift"
 POZP = U / "SK/Terminal/SKPozisyonPaneli.swift"
-KORUNAN = [ONB, AUTHO, KULV, X469, GECM, POZP, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+EMIR = U / "SK/Terminal/SKEmirPaneli.swift"
+X490 = U / "SK/Terminal/SKX490PozisyonOlcumu.swift"
+KORUNAN = [EMIR, X490, ONB, AUTHO, KULV, X469, GECM, POZP, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -397,6 +399,32 @@ MUT = [
      "                        .fixedSize(horizontal: false, vertical: true)\n                        .minimumScaleFactor(0.6)\n                        .foregroundStyle(LinearGradient", "R20"),
     ("M201 markaBolunur satır sonunu yutar", AUTHO, "(interpretedSyntax: .inlineOnlyPreservingWhitespace)", "(interpretedSyntax: .full)", "R20"),
     ("M202 amblem AX1'de yine 220", ONB, "dinamikTip.isAccessibilitySize ? 150 : 220", "dinamikTip.isAccessibilitySize ? 220 : 220", "R20"),
+    # R21 — #490 açık pozisyon kartının yan yana kotasyonu (AX1 «Likida…», «Ödenen…», «Borçla…»)
+    ("M203 çift hücre etiketi yeniden küçülür", KOT,
+     "                .foregroundStyle(Color.rdlSoluk)\n                .skSatirSarar(dogalEn: true)\n            if let bilgi = h.bilgi {",
+     "                .foregroundStyle(Color.rdlSoluk)\n                .skTekSatir()\n            if let bilgi = h.bilgi {", "R21"),
+    ("M204 çift hücre değeri yeniden küçülür", KOT,
+     "            .foregroundStyle(SKKotasyonSatiri<EmptyView>.gorunenRenk(deger: h.deger, renk: h.renk))\n            .skSatirSarar(dogalEn: true)",
+     "            .foregroundStyle(SKKotasyonSatiri<EmptyView>.gorunenRenk(deger: h.deger, renk: h.renk))\n            .lineLimit(1)", "R21"),
+    ("M205 çiftler sığmazsa alt alta inmez", KOT,
+     "    var body: some View {\n        ViewThatFits(in: .horizontal) {\n            VStack(spacing: normalize(4)) {\n                // Yan yana",
+     "    var body: some View {\n        Group {\n            VStack(spacing: normalize(4)) {\n                // Yan yana", "R21"),
+    ("M206 alt alta dalı etiketi sarmaz", KOT,
+     "degerRengi: h.renk, etiketSarar: true)", "degerRengi: h.renk)", "R21"),
+    ("M207 açık kart dl'i yeniden elle çift", POZP,
+     "        SKKotasyonCiftleri(siralar: Self.dlSiralari(pozisyon, isaret: m,",
+     "        HStack(spacing: normalize(16)) { EmptyView() }\n        return SKKotasyonCiftleri(siralar: Self.dlSiralari(pozisyon, isaret: m,", "R21"),
+    ("M208 dl'den Borrow so far düşer", POZP,
+     'AppLocale.t("sk.terminal.poz.odunc", value: "Borrow so far")', 'AppLocale.t("sk.terminal.poz.borc", value: "Borrow so far")', "R21"),
+    ("M209 CH_13 satırı elle çift", POZP,
+     "            SKKotasyonCiftleri(siralar: [[\n                .init(etiket: AppLocale.t(\"sk.terminal.poz.entry\"",
+     "            SKKotasyonCiftleri(siralar2: [[\n                .init(etiket: AppLocale.t(\"sk.terminal.poz.entry\"", "R21"),
+    ("M210 kotasyon tablosu sarma ortamı düşer", EMIR,
+     "        .environment(\\.skKotasyonEtiketiSarar, true)\n    }\n}", "    }\n}", "R21"),
+    ("M212 sığan sıra eşit yarımı kaybeder", KOT,
+     "        if (ideal.max() ?? 0) <= yari { return ideal.map { _ in yari } }", "", "R21"),
+    ("M211 ölçüm kökü gerçek dl'i çizmez", X490,
+     "SKKotasyonCiftleri(siralar: SKPozisyonKarti.dlSiralari(", "SKKotasyonCiftleri(siralar: SKPozisyonKarti.dlSatirlari(", "R21"),
 ]
 
 
@@ -436,7 +464,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 + #483 + #485 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 + #483 + #485 + #490 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 

@@ -104,7 +104,10 @@ struct SKPozisyonKarti: View {
     /// SK·AI'ın kurduğu CLOSE tuşu bu kadar süre kurulu kalır (prototip `armedClose` 8 s).
     static let kuruluSuresiMs = 8_000
 
-    private var cekirdek: SKAcikPozisyon {
+    private var cekirdek: SKAcikPozisyon { Self.cekirdek(pozisyon, capa: yerelCapa) }
+
+    /// Kartın çekirdek pozisyonu (`yerelCapa` = yerel trailing önizleme çapası). #490 ölçüm kökü de aynı yoldan kurar.
+    static func cekirdek(_ pozisyon: SKPozisyonDTO, capa yerelCapa: Double?) -> SKAcikPozisyon {
         SKAcikPozisyon(
             yon: SKYon(rawValue: pozisyon.side) ?? .long, marj: pozisyon.marginUsd,
             buyukluk: pozisyon.sizeUsd, miktar: pozisyon.qty, girisFiyati: pozisyon.entryPrice,
@@ -120,7 +123,6 @@ struct SKPozisyonKarti: View {
     private var long: Bool { pozisyon.side == "long" }
     /// FUN / RANKED rozeti — `yazi_rolu` R5: yerele SABİT büyütme (ASCII mod adı; Türkçe i→I tuzağı yok).
     private var modAdi: String { SKModRozeti.ad(pozisyon.mode) }
-    private var odenen: Double { pozisyon.costsSoFar.open + pozisyon.costsSoFar.impact + pozisyon.costsSoFar.slipEntry }
 
     var body: some View {
         SKTerminalBeslemeOkuyucu(sembol: pozisyon.marketId) { d, tik, _ in
@@ -236,31 +238,32 @@ struct SKPozisyonKarti: View {
     // ── dl: entry · mark · size · liq · costs paid · borrow · trailing ────
 
     private func satirlar(_ m: SKPozisyonIsareti?) -> some View {
+        SKKotasyonCiftleri(siralar: Self.dlSiralari(pozisyon, isaret: m, trailFiyati: SKPerpsKotasyon.trailDurusFiyati(cekirdek)))
+    }
+
+    /// #490 (TF 2017 son tarama 14, AX1 «Likida… ⓘ» · «Ödenen… ⓘ» · «Borçla… ⓘ», giriş değeri küçük): dl çiftleri tek
+    /// bileşen `SKKotasyonCiftleri` — yan yana sığmazsa altı hücre (ve trailing) alt alta; kesme / küçültme yok.
+    static func dlSiralari(_ pozisyon: SKPozisyonDTO, isaret m: SKPozisyonIsareti?, trailFiyati: Double?) -> [[SKKotasyonCiftleri.Hucre]] {
         let p = { (v: Double?) -> String in v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—" }
-        return VStack(spacing: normalize(4)) {
-            HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: p(pozisyon.entryPrice))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "Mark"), deger: p(m?.fiyat))
-            }
-            HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "Size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"),
-                                 // TF 2009 K2: tek kaynak sunucu — form (`SKKotasyonDTO.liqPrice`) ile
-                                 // aynı kaynak sınıfı ve aynı biçimleyici (`SKSanalDolar.fiyat`).
-                                 deger: p(pozisyon.liqPrice),
-                                 bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
-            }
-            HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "Costs paid"),
-                                 deger: SKSanalDolar.metin(odenen, dil: AppLocale.paraDili), bilgi: "terminal.costs")
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "Borrow so far"),
-                                 deger: m.map { SKSanalDolar.metin($0.odunc, dil: AppLocale.paraDili) } ?? "—", bilgi: "terminal.costs")
-            }
-            if pozisyon.trailPct != nil {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "Trailing stop at"),
-                                 deger: p(SKPerpsKotasyon.trailDurusFiyati(cekirdek)), bilgi: "terminal.orders")
-            }
+        let odenen = pozisyon.costsSoFar.open + pozisyon.costsSoFar.impact + pozisyon.costsSoFar.slipEntry
+        var s: [[SKKotasyonCiftleri.Hucre]] = [
+            [.init(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: p(pozisyon.entryPrice)),
+             .init(etiket: AppLocale.t("sk.terminal.poz.mark", value: "Mark"), deger: p(m?.fiyat))],
+            [.init(etiket: AppLocale.t("sk.terminal.poz.size", value: "Size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili)),
+             // TF 2009 K2: tek kaynak sunucu — form (`SKKotasyonDTO.liqPrice`) ile
+             // aynı kaynak sınıfı ve aynı biçimleyici (`SKSanalDolar.fiyat`).
+             .init(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"), deger: p(pozisyon.liqPrice),
+                   bilgi: "terminal.liquidation", renk: .rdlZarar)],
+            [.init(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "Costs paid"),
+                   deger: SKSanalDolar.metin(odenen, dil: AppLocale.paraDili), bilgi: "terminal.costs"),
+             .init(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "Borrow so far"),
+                   deger: m.map { SKSanalDolar.metin($0.odunc, dil: AppLocale.paraDili) } ?? "—", bilgi: "terminal.costs")],
+        ]
+        if pozisyon.trailPct != nil {
+            s.append([.init(etiket: AppLocale.t("sk.terminal.poz.trail", value: "Trailing stop at"),
+                            deger: p(trailFiyati), bilgi: "terminal.orders")])
         }
+        return s
     }
 
     // ── TP · SL · TRAIL % düzenleme ───────────────────────────────────────
@@ -379,7 +382,7 @@ struct SKPozisyonKarti: View {
 
 // MARK: - CH_13 satırı (tek liste)
 
-private struct SKClassicPozisyonSatiri: View {
+struct SKClassicPozisyonSatiri: View {
     let pozisyon: SKPozisyonDTO
 
     var body: some View {
@@ -400,11 +403,12 @@ private struct SKClassicPozisyonSatiri: View {
                     .frame(minHeight: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             }, bosluk: normalize(6))
-            HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
-                                 degerRengi: .rdlZarar)
-            }
+            // #490: kayıt ailesinin yan yana kotasyon bloğu (`SKKotasyonCiftleri`): sığmazsa alt alta, kesme / küçültme yok.
+            SKKotasyonCiftleri(siralar: [[
+                .init(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili)),
+                .init(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
+                      renk: .rdlZarar),
+            ]])
             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.classic", value: "Classic position · managed in the Classic view"))
         }
         .padding(RDLOlcu.yogunKartIcBosluk)
