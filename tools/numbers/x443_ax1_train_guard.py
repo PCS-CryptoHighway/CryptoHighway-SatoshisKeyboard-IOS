@@ -987,7 +987,7 @@ def yasa_485(yasa: dict[str, list[str]]) -> None:
                            "«Crypto» / «Highway» olmalı, harf ortasından bölünmez")
     if re.search(r'(?<!markaAdi\()Text\("CryptoHighway"\)', hg):
         yasa["R19"].append("hoş geldin sayfasında `markaAdi` dışında çıplak «CryptoHighway» yazısı (doğal en değil, kesilir)")
-    if 'accessibilityLabel(Text(verbatim: "CryptoHighway"))' not in hg or ".accessibilityElement(children: .ignore)" not in hg:
+    if 'accessibilityLabel(AppLocale.t("a11y.brand.mark"))' not in hg or ".accessibilityElement(children: .ignore)" not in hg:
         yasa["R19"].append("iki satırlı ad VoiceOver'da tek öğe «CryptoHighway» değil («Crypto», «Highway» diye iki kez okunur)")
     sayfalar = ("welcomePage", "lfaPage", "streakPage", "forgePage", "finalPage")
     if any(f"sayfaKabi {{ {s} }}.tag({i})" not in kod for i, s in enumerate(sayfalar)):
@@ -1006,7 +1006,7 @@ def yasa_485(yasa: dict[str, list[str]]) -> None:
     except OSError as e:
         yasa["V1"].append(f"R19 AuthOptions okunamadı: {e}")
         ao = ""
-    m = re.search(r'Text\(Self\.markaBolunur\(NSLocalizedString\("welcome_message", comment: ""\)\)\)((?:\n\s+\.[^\n]+)*)', ao)
+    m = re.search(r'Text\(Self\.markaBolunur\(AppLocale\.t\("welcome_message"\)\)\)((?:\n\s+\.[^\n]+)*)', ao)
     if ao and (not m or 'Text(LocalizedStringKey("welcome_message"))' in ao):
         yasa["R19"].append("AuthOptions karşılama başlığı `markaBolunur` ile çizilmiyor (AX1 «CryptoHighway' / e…»)")
     elif ao and ".fixedSize(horizontal: false, vertical: true)" not in m.group(1):

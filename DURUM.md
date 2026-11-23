@@ -1,3 +1,12 @@
+## 2026-11-23 · iOS #485 · AX1 TR onboarding sayfa 1 «CryptoHighw…» kesik (Release 189eca68, hesapsız açılış) · dal `sk-485-acilis-baslik-ax1` ← 2a4d4c9c6 · **push yok** (iniş alfanın)
+
+- **Kök (iki kat):** (1) hoş geldin başlığı tek kelimelik `Text("CryptoHighway")`; 402 pt AX1'de sığmayınca «…». (2) Sayfa ekrana sığmıyordu; SwiftUI dikey yer için yazıları tek satıra ezip kesiyordu (ad iki satıra inince slogan «Streak'ini bü…» oldu).
+- **Ad yazımı kararı (kaynak):** kodda ve sözlükte ad tek parça «CryptoHighway» (`Localizable.strings:47`, `a11y.brand.mark`, `SKUyanisMetin.swift:49`); boşluklu «Crypto Highway» hiçbir yerde yok. Ad iki gerçek sözcükten bitişik (büyük H) → tek doğal sınır «Crypto | Highway». Tek satıra sığarsa ad bitişik kalır; sığmazsa yalnız orada satıra iner.
+- **Kod:** `Onboarding` başlığı `ViewThatFits` (tek satır doğal en → «Crypto» / «Highway»), VoiceOver tek öğe `a11y.brand.mark`. Beş sayfa `sayfaKabi` (sığarsa sayfa boyunda ortada, sığmazsa dikey kayar); slogan, dört başlık, üç alt başlık dikey `fixedSize`. Amblem erişilebilirlik boyunda 220 → 150 (yazı küçülmez; AX1 TR sayfa 1 artık kaymadan sığıyor). Aynı rol, hesapsız sonraki ekran: `AuthOptions` karşılama başlığı AX1 TR «CryptoHighway' / e…» idi → `markaBolunur` (U+200B yalnız Crypto|Highway arasında, markdown + satır sonu korunur, `AppLocale.t`) + dikey `fixedSize`. Sözlük baytı değişmedi. DEBUG `-sk_x485_onboarding_sayfa N` (kare için).
+- **Nöbet:** `x443_ax1_train_guard` R19 · mutasyon M160–M176 (17), toplam 172/172.
+- **Ayrı iş açıldı:** #488 SK eşiği (`-skEsik`, bugün Release'de kapalı) AX1 TR slogan + ayarlar satırı `skTekSatir` ile kesik.
+- **Kare** (kendi sim `SK-485` iPhone 17 Pro iOS 27.0, hesapsız): `TF-2017-kanit/x485-marka/` — TR + EN AX1 sayfa 1–5 + AuthOptions, TR + EN L sayfa 1 + AuthOptions, Release TR AX1.
+
 ## 2026-11-23 · iOS #474 · SK Terminal FUN ↔ RANKED: tek kök (sahte ÇEVRİMDIŞI + seçilisiz hap + çift `sk.terminal.canli`) · dal `sk-474-terminal-tek-surucu` ← origin/sk 5168837ea · **push yok** (iniş alfanın)
 
 - **Ölçüm** (Debug, kendi klonum `SK-474`, geçici `X474` NSLog + DEBUG dokunuş probu, commit edilmedi; günlükler `TF-2017-kanit/474-kare/{once,sonra}/`):

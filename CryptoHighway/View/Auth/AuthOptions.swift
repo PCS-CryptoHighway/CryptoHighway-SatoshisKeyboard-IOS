@@ -171,7 +171,7 @@ struct AuthOptions: View {
 
                     // #485 (TF AX1 TR 402 pt hesapsız: «CryptoHighway' / e…»): marka adı harf ortasından / kesme işaretinden
                     // bölünmez, satır kesilmez. Ad tek satırda aynı görünür; sığmazsa yalnız kendi sınırından (Crypto | Highway).
-                    Text(Self.markaBolunur(NSLocalizedString("welcome_message", comment: "")))
+                    Text(Self.markaBolunur(AppLocale.t("welcome_message")))
                         .font(.inter(normalize(32), weight: .bold))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

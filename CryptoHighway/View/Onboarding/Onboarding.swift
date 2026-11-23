@@ -22,7 +22,9 @@ struct Onboarding: View {
     /// kare). Release'de her zaman 0.
     private static var ilkSayfa: Int {
         #if DEBUG
-        return min(max(UserDefaults.standard.integer(forKey: "sk_x485_onboarding_sayfa"), 0), 4)
+        let arg = ProcessInfo.processInfo.arguments
+        guard let i = arg.firstIndex(of: "-sk_x485_onboarding_sayfa"), i + 1 < arg.count, let n = Int(arg[i + 1]) else { return 0 }
+        return min(max(n, 0), 4)
         #else
         return 0
         #endif
@@ -160,7 +162,7 @@ struct Onboarding: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "CryptoHighway"))
+                .accessibilityLabel(AppLocale.t("a11y.brand.mark"))
                 .accessibilityAddTraits(.isHeader)
 
                 // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
