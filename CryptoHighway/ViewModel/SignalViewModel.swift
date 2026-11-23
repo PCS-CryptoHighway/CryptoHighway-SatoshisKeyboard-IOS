@@ -440,6 +440,30 @@ final class SignalViewModel: ObservableObject {
     /// Pozitif aksiyon → merkez $+5 pop (.realizePop); no-op/bilgi → sade pill.
     /// Ses Signal.swift execute yolunda .win ile çalınır → pop sound=.silent.
     private func showExecuteToast(for result: ExecuteSignalData) {
+        // #480 — KISMİ UYGULAMA SESSİZ KALMAZ. Sunucu bir varlığı açıp ötekini
+        // açamazsa 200 döner ve düşen satır `results[].status == "FAILED"` taşır
+        // (hiçbiri açılmazsa 500 · SIGNAL_APPLY_FAILED → `onFailure` yolu). Kutlama
+        // açılanı kutlar; düşen semboller ayrıca hata tostuyla söylenir (mevcut
+        // anahtarlar: başlık failTitle, gövde errors.http.serverError).
+        let dusenler = (result.results ?? [])
+            .filter { $0.status == "FAILED" }
+            .map { $0.symbol.hasSuffix("USD") ? String($0.symbol.dropLast(3)) : $0.symbol }
+        defer {
+            if !dusenler.isEmpty {
+                SFXManager.shared.playEnhanced(ActionSound.error)
+                HapticManager.fire(.error)
+                NotificationCenter.default.post(
+                    name: .showInAppToast,
+                    object: nil,
+                    userInfo: [
+                        "title": AppLocale.t("signal.execute.failTitle"),
+                        "message": dusenler.joined(separator: ", ") + " · " + AppLocale.t("errors.http.serverError"),
+                        "icon": "exclamationmark.triangle.fill",
+                        "color": Color.hataMercanHex,
+                    ]
+                )
+            }
+        }
         // Pozitif aksiyon varyantları — merkez pop (punchy hero/sub).
         // #459 — kutlama yazıları sabit İngilizceydi (TR oyuncu «STREAK EXECUTED»
         // görüyordu); mühür yoktu. Artık anahtarlı; STREAK özel ad (KARAR 121 a).
