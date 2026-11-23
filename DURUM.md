@@ -32,6 +32,18 @@
 - **Gezerken:** AX1 TR onboarding başlığı «CryptoHighw…» kesik → #485 açıldı. «İMZALI İŞLEM KAYDI» kesiği #483'te.
 - **Kilit:** #137 03:45–03:49 · 04:02–04:03.
 
+## 2026-11-23 · iOS #482 · SK Terminal hızlı FUN ↔ RANKED: seçili hap dokunuşun karesinde, içerik ardından · dal `sk-482-hap-anlik` ← origin/sk 2a4d4c9c6 · **push yok** (iniş alfanın)
+
+- **Ölçüm** (Debug, kendi klonum `SK-482` ← `SK-x248`, geçici `X482` os_log + ana iş parçacığı bekçisi, commit edilmedi; XCUITest `Hap482Olcum` 6 dokunuş + `simctl` 0,33 sn aralı 100 kare; hap piksel sınıflayıcı; kanıt `TF-2017-kanit/482-kare/`):
+  - Önce: geçiş başına ana iş parçacığı 2,2–3,7 sn durdu (yük 600–1000). Duruş boyunca ESKİ hap seçili kaldı (dokunuş ~2,5 sn yanıtsız), duruş bitince ilk karede iki hap da seçilisiz: yeni hap «basılı-soluk, seçimsiz», eski hap seçimsiz; dolgu ~0,7–1 sn'de belirdi. Seçilisiz kare: TR 10/100 · EN 11/100 (6 geçiş). Tarama 13 hızlı dizisinde her dokunuş bu animasyonu yeniden başlattı → ~4–5 sn seçilisiz.
+  - Time Profiler (EN, yük ~950, sayılar «ölçülemedi», yalnız pay): ana iş parçacığı örneklerinin %44,9'u `UygulamaDili.kod` (UserDefaults, `CFPrefs createSynchronizeMessage` %35) → #478'in işi; `SKRaySatiri` gövdesi %0,3–0,7.
+- **Kök:** (1) pil dokunuşu `durum.sec`i doğrudan yazıyordu — seçim ağır güncellemenin içinde, hap duruş bitince çiziliyordu; duruşta gelen dokunuşlar sırayla birer duruş daha açıyordu. (2) `.plain` stilin bırakış animasyonu etiketteki dolgu + yazı rengi değişimini taşıyordu; duruşlu iş parçacığında animasyon kare alamadı.
+- **Düzeltme** (`SKRaySatiri`): dokunuş yalnız hafif yerel seçimi (`hapSecimi`, animasyonsuz) yazar; ağır yarı (`pilUygula` = eski gövde aynen: `durum.sec` + rayın köküne `cipGit`) 80 ms ertelenir, önceki bekleyen iptal (son dokunuş kazanır). Hap ve aynı roldeki ray çipi etiketinde `.transaction { $0.animation = nil }`. #474 korunanlarına dokunulmadı (tek kök, mod parametre, kotasyon görevi modu içerir, SK·AI Fun açık/Ranked kapalı, tepeye animasyonsuz). Eksiltme yok.
+- **Sonra:** seçilisiz kare TR 0/100 · EN 0/100 (geçici günlüklü), temiz build TR 0/100 · EN 0/100. Yeni hap + ESKİ içerik kareleri (seçim önce, içerik ardından): TR 35 · EN 39 (önce 0). Duruşun kendisi değişmedi (2,1–3,4 sn, yük 500–1000) — #476/#478.
+- **Ölçülemedi:** insan parmağındaki kuyruk birikmesi (XCUITest olay sentezi uygulamanın olayı almasını bekliyor, dokunuşlar duruşun arkasına diziliyor; iOS Simulator MCP erişimi `SK-482` için verilmedi); perf sayıları (yük < 40 hiç olmadı); Release sim koşusu.
+- **Nöbet:** `x482_hap_anlik_guard` (H1–H5 + V1) · mutasyon 21/21 (M0 = düzeltme geri alındı). Taban 702.
+- **Kilit:** #137 03:36–03:38 · 03:42–03:45 · 03:47–03:51 · 03:56–03:59 · 04:04–04:07 · 04:12–04:15 · 04:21–04:24 · 04:32–04:35 (03:47 alımı 03:45 bırakışından 2 dk sonra — 5 dk kuralına uymadı; sonrakiler ≥ 300 sn).
+
 ## 2026-11-23 · iOS #474 · SK Terminal FUN ↔ RANKED: tek kök (sahte ÇEVRİMDIŞI + seçilisiz hap + çift `sk.terminal.canli`) · dal `sk-474-terminal-tek-surucu` ← origin/sk 5168837ea · **push yok** (iniş alfanın)
 
 - **Ölçüm** (Debug, kendi klonum `SK-474`, geçici `X474` NSLog + DEBUG dokunuş probu, commit edilmedi; günlükler `TF-2017-kanit/474-kare/{once,sonra}/`):
