@@ -136,6 +136,30 @@ struct SKRaySatiri: View {
     /// Bu dünyanın pili — Pro'da seçili coin'in piyasaları (M1-E · E-2).
     private var pilim: SKPil { dunya.pil(proCoin: durum.proCoin) }
 
+    /// ═══ #482 · SEÇİLİ HAP DOKUNUŞLA AYNI KAREDE, İÇERİK ARDINDAN ═══════════
+    /// TF 2017 tarama 13 (`TF-2017-kanit/son-tarama-13-2a4d4c9c/{tr,en}/w*-L-x474-hizli-dizi/`): hızlı
+    /// FUN ↔ RANKED dizisinde ~4–5 sn HİÇBİR hap seçili görünmedi, dokunuşlar birikti. Ölçülen kök iki parça
+    /// (`TF-2017-kanit/482-kare/`, `X482` geçici günlüğü + piksel sayımı):
+    ///  1. Seçim durumu AĞIR güncellemenin İÇİNDEYDİ: dokunuş doğrudan `durum.sec` yazıyordu; aynı güncellemede
+    ///     bütün terminal + kabuk gövdeleri koştu, ana iş parçacığı geçiş başına 2,3–3,2 sn (Debug, yük ~600)
+    ///     durdu ve hap ancak duruş BİTİNCE çizildi. Duruş sürerken gelen dokunuşlar kuyrukta bekledi, her biri
+    ///     sırayla bir duruş daha açtı (birikme).
+    ///  2. Seçim ANİMASYONLU çiziliyordu: `.plain` düğme stili bırakışta etiketini örtük animasyonla geri getirir;
+    ///     o işlemde değişen dolgu ve yazı rengi de onunla soldu-belirdi. Duruşlu ana iş parçacığında animasyon
+    ///     kare alamadı: ilk karede yeni hap «basılı-soluk, seçilisiz», eskisi seçimsiz (iki hap da seçilisiz),
+    ///     dolgu ~1 sn'de belirdi; hızlı dizide her dokunuş animasyonu yeniden başlattı.
+    /// Çözüm: dokunuş yalnız HAFİF yerel seçimi yazar (bu satırın gövdesi, animasyonsuz) — hap o karede seçili
+    /// çizilir; ağır `durum.sec` bir sonraki çalışma döngüsüne ertelenir (`hapErteleme`), önceki bekleyen
+    /// uygulama İPTAL edilir: kuyrukta biriken dokunuşlardan yalnız SONUNCUSU uygulanır.
+    @State private var hapSecimi: String?
+    @State private var hapUygulama: Task<Void, Never>?
+    /// Ağır uygulamadan önceki pay: ana döngü bir kez uyusun (hafif kare çizilsin) ve kuyrukta bekleyen
+    /// dokunuşlar birleşsin. Bir kare değil, birkaç: dokunuş olayları duruştan sonra art arda boşalır.
+    private static let hapErteleme: Duration = .milliseconds(80)
+
+    /// Hapın ÇİZİLEN değeri: bekleyen dokunuş varsa o, yoksa kabuğun değeri.
+    private var gorunenPil: String { hapSecimi ?? pilDegeri }
+
     var body: some View {
         // X265 · SEÇİLİ ÇİP GÖRÜNÜR DOĞAR: içerikte çizilen çubuk (yapışkan LFA kartlı
         // çip sayfası) sayfayla birlikte YENİ doğar; ray kaydırması başa dönüyor, seçili
@@ -199,7 +223,7 @@ struct SKRaySatiri: View {
     private var pil: some View {
         HStack(spacing: 0) {
             ForEach(pilim.secenekler, id: \.anahtar) { secenek in
-                let secili = secenek.anahtar == pilDegeri
+                let secili = secenek.anahtar == gorunenPil
                 Button {
                     hapticFeedback(style: .light)
                     pilSec(secenek.anahtar)
@@ -222,6 +246,9 @@ struct SKRaySatiri: View {
                             }
                         }
                         .contentShape(Self.hedefSekli)
+                        // #482: seçim (dolgu + yazı rengi) ANİMASYONSUZ değişir — `.plain` stilin bırakış
+                        // animasyonu bu katmana inmez; basılı soluklaşma (stilin kendi geri bildirimi) aynen kalır.
+                        .transaction { $0.animation = nil }
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
@@ -252,6 +279,24 @@ struct SKRaySatiri: View {
     ///   adım ilerletir — §0.3'ün kendi cümlesi de "döngü görünür" diyor.
     ///   Doğrudan seçim h.43 kararıyla birlikte M1-E'de.
     private func pilSec(_ anahtar: String) {
+        // #482 · önce HAFİF seçim (bu gövde yalnız), animasyonsuz: hap dokunuşun karesinde seçili.
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) { hapSecimi = anahtar }
+        // Ağır uygulama ertelenir; önceki bekleyen iptal — son dokunuş kazanır.
+        hapUygulama?.cancel()
+        hapUygulama = Task { @MainActor in
+            try? await Task.sleep(for: Self.hapErteleme)
+            guard !Task.isCancelled else { return }
+            pilUygula(anahtar)
+            // Kabuk artık aynı değeri söylüyor: yerel seçim aynı güncellemede düşer (hap kımıldamaz).
+            hapSecimi = nil
+            hapUygulama = nil
+        }
+    }
+
+    /// Pilin AĞIR yarısı (eski `pilSec` gövdesi, aynen): kabuk durumu + rayın köküne gidiş.
+    private func pilUygula(_ anahtar: String) {
         if dunya == .pro {
             // Piyasa pili (KARAR): coin döngüsü tekrar basışın; pil o coinin
             // piyasasını seçer (BTC · ETH/PAXG · SOL/KEY). Kök değişmez.
@@ -316,6 +361,8 @@ struct SKRaySatiri: View {
                     }
                 }
                 .contentShape(Self.hedefSekli)
+                // #482 aynı rol (ray seçim göstergesi): çipin seçimi de `.plain` bırakış animasyonuyla solmaz.
+                .transaction { $0.animation = nil }
         }
         .buttonStyle(.plain)
         .disabled(!hazir)
