@@ -113,6 +113,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #483 — `-sk_x483_kayit_olcum`: Terminal imzalı işlem kaydı + kapanış karnesi (gerçek bileşenler, oturumsuz kök;
+        // ağ/yazım/hesap yok, kayıt Terminal probunun `kapali-satir` durumu). Kare `simctl io screenshot`.
+        if SKX483KayitOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)   // Terminal SK kabuğunda: oyuncunun teması (lansman Default = mono gövde)
+            window?.rootViewController = UIHostingController(rootView: SKX483KayitOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // #470 — `-sk_x470_activity_olcum`: Classic › Activity PNL satırı + kart alt satırı (gerçek bileşenler, oturumsuz kök;
         // ağ/yazım/hesap yok). Kare `simctl io screenshot`, yazı boyu simin `content_size`ı.
         if SKX470ActivityOlcumu.acik {
