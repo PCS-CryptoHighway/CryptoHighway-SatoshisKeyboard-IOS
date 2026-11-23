@@ -894,6 +894,14 @@ final class SKTerminalServisi {
         default: break
         }
     }
+
+    /// #483 ölçüm kökü (`SKX483KayitOlcumu`): kapalı satır durumunu (imzalı kayıt + ay maliyeti) sabit bir fiyatla kurar —
+    /// probun aynı yolu, canlı tik beklenmez (ağ yok). Yalnız DEBUG ölçüm kökünden çağrılır.
+    func x483OlcumuKur(fiyat: Double) {
+        acik = true
+        neden = nil
+        kareProbuDurumu("kapali-satir", fiyat: fiyat)
+    }
     #endif
 }
 
