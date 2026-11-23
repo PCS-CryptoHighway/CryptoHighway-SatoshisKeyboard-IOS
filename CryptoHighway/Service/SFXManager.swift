@@ -394,6 +394,7 @@ final class SFXManager {
                 let cagri = (CACurrentMediaTime() - c0) * 1000
                 print(String(format: "[sfx478] t=%.1fs select hazır=%d çağrı=%.2fms · %@",
                              c0 - t0, hazir ? 1 : 0, cagri, self.olcumDurumu()))
+                fflush(stdout)
                 if !hazir {
                     DispatchQueue.global(qos: .utility).async {
                         while true {
@@ -403,6 +404,7 @@ final class SFXManager {
                         }
                         print(String(format: "[sfx478] t=%.1fs select çaldı (istek üzerine) +%.0fms",
                                      c0 - t0, (CACurrentMediaTime() - c0) * 1000))
+                        fflush(stdout)
                     }
                 }
             }

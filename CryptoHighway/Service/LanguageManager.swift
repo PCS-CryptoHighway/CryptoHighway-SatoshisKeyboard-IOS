@@ -29,7 +29,31 @@ class LanguageManager {
             UserDefaults.standard.set([lang], forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
         }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-sk_dil_olc") { dilOlcumu() }
+        #endif
     }
+
+    #if DEBUG
+    /// Ölçüm (#478, yalnız DEBUG): `-sk_dil_olc` ile açılıştan 6 sn sonra dil
+    /// GERÇEK yoldan (`setLanguage`) çevrilir, 12 sn sonra geri alınır. Her
+    /// adımda `UygulamaDili.kod` ve bir `AppLocale.t` çevirisi yazmadan hemen
+    /// önce ve hemen sonra okunur — önbellek bayat kalırsa «sonra» eski dili
+    /// gösterir. Kareler dışarıdan (simctl) aynı anlarda alınır.
+    private func dilOlcumu() {
+        for an in [6.0, 12.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + an) { [weak self] in
+                guard let self else { return }
+                let once = UygulamaDili.kod
+                let hedef = once == "tr" ? "en" : "tr"
+                let onceMetin = AppLocale.t("page.language")
+                self.setLanguage(hedef)
+                print("[dil478] t=\(Int(an)) sn \(once)→\(hedef) · kod sonra=\(UygulamaDili.kod) · page.language «\(onceMetin)» → «\(AppLocale.t("page.language"))»")
+                fflush(stdout)
+            }
+        }
+    }
+    #endif
     
     var locale: Locale {
         return Locale(identifier: currentLanguage)
