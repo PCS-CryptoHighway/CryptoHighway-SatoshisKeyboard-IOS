@@ -85,6 +85,11 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      (`ViewThatFits`: yan yana ya da çip üstte, eylem altında); `footerRow` içinde elle `HStack` yok; (c) bu dört dosyada
      ve ortak bileşende `skTekSatir` / `minimumScaleFactor` / `lineLimit(` YOK (başlık, açıklama, çip, sayı küçülmez,
      kesilmez; sığmazsa sözcük arasından sarar). Vakum: üç kart çağrısı.
+  R19 MARKA ADI KESİLMEZ (#485, TF Release 189eca68 TR AX1 402 pt hesapsız açılış: onboarding sayfa 1 «CryptoHighw…») —
+     `Onboarding.swift` hoş geldin başlığı `ViewThatFits(in: .horizontal)`: «CryptoHighway» tek satır doğal eninde ya da
+     adın kendi sınırından iki satır («Crypto» / «Highway»; iki parça birleşince aynı ad, harf ortasından bölünme yok);
+     parçalar tek yardımcı `markaAdi` (32 pt kalın, `fixedSize()`), VoiceOver tek öğe «CryptoHighway» + başlık. Dosyanın
+     hiçbir yerinde (beş sayfa başlığı dahil) `skTekSatir` / `minimumScaleFactor` / `lineLimit(` yok.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -649,6 +654,7 @@ def main() -> int:
     yasa_469(yasa)
     yasa_carpan_x(yasa)
     yasa_470(yasa)
+    yasa_485(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -658,7 +664,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R19 onboarding marka adı kesilmez · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -946,6 +952,40 @@ def yasa_470(yasa: dict[str, list[str]]) -> None:
             _R17_SAY[0] += 1
     if _R17_SAY[0] == 0 and not yasa["R17"]:
         yasa["V1"].append("R17: kart alt satırı bulunamadı (vakum)")
+
+
+ONB = U / "View/Onboarding/Onboarding.swift"
+
+
+def yasa_485(yasa: dict[str, list[str]]) -> None:
+    yasa.setdefault("R19", [])
+    try:
+        kod = yorumsuz(ONB.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R19 dosyası okunamadı: {e}")
+        return
+    for n, s in enumerate(kod.splitlines(), 1):
+        for y in KUCULTME:
+            if y in s:
+                yasa["R19"].append(f"View/Onboarding/Onboarding.swift:{n}: `{y.strip('.(')}` — AX1'de başlık küçülür / kesilir "
+                                   "(«CryptoHighw…»)")
+    hg = blok(kod, "private var welcomePage: some View", "private func markaAdi(") or ""
+    if not hg:
+        yasa["V1"].append("R19: Onboarding hoş geldin sayfası / `markaAdi` bulunamadı (vakum)")
+        return
+    if "ViewThatFits(in: .horizontal) {" not in hg or 'markaAdi(Text("CryptoHighway"))' not in hg:
+        yasa["R19"].append("hoş geldin başlığı tek satır → iki satır `ViewThatFits` değil (AX1 «CryptoHighw…» kesilir)")
+    parca = re.findall(r'markaAdi\(Text\(verbatim: "([^"]+)"\)\)', hg)
+    if parca != ["Crypto", "Highway"]:
+        yasa["R19"].append(f"marka adı iki satırı adın kendi sınırından değil ({' / '.join(parca) or 'yok'}) — "
+                           "«Crypto» / «Highway» olmalı, harf ortasından bölünmez")
+    if re.search(r'(?<!markaAdi\()Text\("CryptoHighway"\)', hg):
+        yasa["R19"].append("hoş geldin sayfasında `markaAdi` dışında çıplak «CryptoHighway» yazısı (doğal en değil, kesilir)")
+    if 'accessibilityLabel(Text(verbatim: "CryptoHighway"))' not in hg or ".accessibilityElement(children: .ignore)" not in hg:
+        yasa["R19"].append("iki satırlı ad VoiceOver'da tek öğe «CryptoHighway» değil («Crypto», «Highway» diye iki kez okunur)")
+    ma = blok(kod, "private func markaAdi(", "\n    }\n") or ""
+    if ".fixedSize()" not in ma or ".font(.inter(32, weight: .bold))" not in ma:
+        yasa["R19"].append("`markaAdi` doğal eninde tek satır (`fixedSize()`) / tek punto (32 pt kalın) değil")
 
 
 if __name__ == "__main__":

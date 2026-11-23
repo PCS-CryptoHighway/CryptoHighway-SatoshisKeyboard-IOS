@@ -58,6 +58,7 @@ COINA = U / "Components/CryptoMarket/CoinAction.swift"
 STRK = U / "SK/Ekranlar/SKStreakKoku.swift"
 ARKB = U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
 P06P = U / "SK/Train/SKP06Parcalari.swift"
+ONB = U / "View/Onboarding/Onboarding.swift"
 P07P = U / "SK/Train/SKP07Parcalari.swift"
 LIKP = U / "SK/Train/Kalip/SKKalipLikidite.swift"
 ACT = U / "NewComponents/Activity"
@@ -66,7 +67,7 @@ AMKT = ACT / "CryptoMarketActivityCard.swift"
 ADLY = ACT / "DailyChallengeActivityCard.swift"
 ALFA = ACT / "LFAActivityCard.swift"
 AALT = ACT / "ActivityKartAltSatiri.swift"
-KORUNAN = [APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [ONB, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -306,6 +307,19 @@ MUT = [
      ".lineLimit(2)   // #470: açıklama iki satırda kesilmez", "R17"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
+    ("M160 marka adı yeniden tek Text (CryptoHighw…)", ONB, "                ViewThatFits(in: .horizontal) {\n                    markaAdi(Text(\"CryptoHighway\"))",
+     "                Group {\n                    markaAdi(Text(\"CryptoHighway\"))", "R19"),
+    ("M161 marka adı harf ortasından bölünür", ONB, 'markaAdi(Text(verbatim: "Crypto"))\n                        markaAdi(Text(verbatim: "Highway"))',
+     'markaAdi(Text(verbatim: "CryptoHigh"))\n                        markaAdi(Text(verbatim: "way"))', "R19"),
+    ("M162 marka adı doğal en değil", ONB, "            .foregroundStyle(Color.brandCyan)\n            .fixedSize()\n",
+     "            .foregroundStyle(Color.brandCyan)\n", "R19"),
+    ("M163 marka adı yeniden küçülür", ONB, "            .foregroundStyle(Color.brandCyan)\n            .fixedSize()\n",
+     "            .foregroundStyle(Color.brandCyan)\n            .minimumScaleFactor(0.6)\n            .fixedSize()\n", "R19"),
+    ("M164 sayfa başlığı tek satırda kesilir", ONB, '                Text(AppLocale.t("lfa.name"))\n                    .font(.inter(24, weight: .bold))',
+     '                Text(AppLocale.t("lfa.name"))\n                    .font(.inter(24, weight: .bold))\n                    .lineLimit(1)', "R19"),
+    ("M165 iki satırlı ad VoiceOver'da iki öğe", ONB, '                .accessibilityLabel(Text(verbatim: "CryptoHighway"))\n', "", "R19"),
+    ("M166 çıplak ad markaAdi dışında", ONB, "                Text(AppLocale.t(\"onboarding.s1.tagline\"))",
+     "                Text(\"CryptoHighway\")\n                Text(AppLocale.t(\"onboarding.s1.tagline\"))", "R19"),
 ]
 
 
@@ -345,7 +359,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #485 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 

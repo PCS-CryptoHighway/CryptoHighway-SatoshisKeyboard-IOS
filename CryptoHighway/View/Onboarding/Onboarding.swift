@@ -137,9 +137,18 @@ struct Onboarding: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .rdlYazi(.bolum)
 
-                Text("CryptoHighway")
-                    .font(.inter(32, weight: .bold))
-                    .foregroundStyle(Color.brandCyan)
+                // #485 (TF AX1 TR 402 pt «CryptoHighw…»): marka adı kesilmez, küçülmez, harf ortasından bölünmez.
+                // Tek satır doğal eninde sığmazsa adın kendi sınırından (Crypto | Highway) iki satır; yazım aynı.
+                ViewThatFits(in: .horizontal) {
+                    markaAdi(Text("CryptoHighway"))
+                    VStack(spacing: 0) {
+                        markaAdi(Text(verbatim: "Crypto"))
+                        markaAdi(Text(verbatim: "Highway"))
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "CryptoHighway"))
+                .accessibilityAddTraits(.isHeader)
 
                 // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
                 Text(AppLocale.t("onboarding.s1.tagline"))
@@ -189,6 +198,14 @@ struct Onboarding: View {
             Spacer()
         }
         .padding(.horizontal, normalizeWidth(20))
+    }
+
+    /// #485: marka adının tek parçası — doğal eninde tek satır (`fixedSize`), satır sınırı / ölçek tabanı yok.
+    private func markaAdi(_ metin: Text) -> some View {
+        metin
+            .font(.inter(32, weight: .bold))
+            .foregroundStyle(Color.brandCyan)
+            .fixedSize()
     }
 
     // MARK: - Page 2: LFA Core
