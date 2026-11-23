@@ -18,6 +18,13 @@
 //  Ay maliyeti `GET /trades` `monthCostsUsd` (UTC ay); istemci toplamaz.
 //  Sunucu yoksa satır yok, tek satır neden (uydurma $0 yok).
 //
+//  ═══ KESİLMEZ (#483, TF 2017 son tarama 13 · 2a4d4c9c EN AX1 402 pt) ════════
+//  Başlık, sütun başlığı («TRADE · … · P…»), satırın PnL yüzdesi («−1.…») ve maliyet parçası («c…») tek satır
+//  sözleşmesinde 0,76'ya küçülüp «…» ile kesiliyordu. Rol kuralı: kesme yok · küçültme yok · sığmazsa alt alta ·
+//  kelime ortasından bölünme yok. Başlık ve sütun başlığı SARAR (`SKYuzeyEtiketi(sarar: true)`, sütun adları okuma
+//  birimi); satırın ilk sırası `SKDefterIkiYan` (taraf · piyasa · rozet | PnL; sığmazsa PnL altta sağa dayalı); ikinci
+//  sıra okuma birimleriyle (giriş → · çıkış · maliyet · sebep) sözcük arasından sarar; imza sırası `ViewThatFits`.
+//
 
 import SwiftUI
 
@@ -27,7 +34,7 @@ struct SKIslemGecmisi: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
             HStack(spacing: normalize(6)) {
-                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kayit.baslik", value: "SIGNED TRADE RECORD"))
+                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kayit.baslik", value: "SIGNED TRADE RECORD"), sarar: true)
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "terminal.history")
             }
@@ -43,8 +50,11 @@ struct SKIslemGecmisi: View {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.bos",
                                                      value: "Closed trades appear here, each signed with its price and timestamp."))
                 } else {
+                    // #483: sütun adları okuma birimi (bölünmez boşluk); satır yalnız « · » aralarından sarar.
                     SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kayit.sutunlar",
-                                                      value: "TRADE · ENTRY → EXIT · COSTS · PNL · SIGNATURE"))
+                                                      value: "TRADE · ENTRY → EXIT · COSTS · PNL · SIGNATURE")
+                                       .components(separatedBy: " · ").map(SKOkumaBirimi.bir).joined(separator: " · "),
+                                   sarar: true)
                     VStack(spacing: 0) {
                         ForEach(servis.islemler.prefix(12)) { t in
                             SKIslemSatirKarti(kayit: t)
@@ -74,17 +84,17 @@ struct SKIslemSatirKarti: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
-            // (1) TARAF PİYASA k.x + FUN|RANKED rozeti | PNL, %
-            HStack(spacing: normalize(6)) {
+            // (1) TARAF PİYASA k.x + FUN|RANKED rozeti | PNL, % — #483: iki yan; sığmazsa PnL altta sağa dayalı.
+            SKDefterIkiYan(sol: { sarar in
                 Text(verbatim: AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short"))
                     .rdlYazi(.satirMetni).bold()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                    .skTekSatir()
-                Text(verbatim: "\(kayit.marketId) \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage, dil: AppLocale.paraDili))")
+                    .skSatirSarar(dogalEn: !sarar)
+                Text(verbatim: SKOkumaBirimi.bir("\(kayit.marketId) \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage, dil: AppLocale.paraDili))"))
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
                 Text(verbatim: SKModRozeti.ad(kayit.mode))
                     .rdlYazi(.rozet)
                     .foregroundStyle(Color.rdlSoluk)
@@ -92,38 +102,52 @@ struct SKIslemSatirKarti: View {
                     .frame(minHeight: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
                     .skSatirSarar(dogalEn: true)
-                Spacer(minLength: normalize(8))
-                Text(verbatim: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili) + " " + SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd), dil: AppLocale.paraDili))
+            }, sag: { sarar in
+                // Tutar ve yüzde ayrı okuma birimi: yığında yüzde tutarın altına sarar, ortadan bölünmez.
+                Text(verbatim: SKOkumaBirimi.bir(SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili)) + " " + SKOkumaBirimi.bir(SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd), dil: AppLocale.paraDili)))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(skParaYonRengi(kayit.pnlNetUsd))
-                    .skTekSatir()
-            }
-            // (2) entry → exit · costs · neden
-            Text(verbatim: "\(SKSanalDolar.fiyat(kayit.entryPrice, dil: AppLocale.paraDili)) → \(SKSanalDolar.fiyat(kayit.exitPrice, dil: AppLocale.paraDili)) · "
-                 + AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili))
-                 + " · " + SKIslemSebebi.metin(kayit.reason))
+                    .multilineTextAlignment(.trailing)
+                    .skSatirSarar(dogalEn: !sarar)
+            }, bosluk: normalize(6))
+            // (2) entry → exit · costs · neden — #483: okuma birimleri; satır yalnız birimlerin arasından sarar.
+            Text(verbatim: SKOkumaBirimi.bir("\(SKSanalDolar.fiyat(kayit.entryPrice, dil: AppLocale.paraDili)) →") + " " + SKOkumaBirimi.bir("\(SKSanalDolar.fiyat(kayit.exitPrice, dil: AppLocale.paraDili))") + " · "
+                 + SKOkumaBirimi.bir(AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili)))
+                 + " · " + SKOkumaBirimi.bir(SKIslemSebebi.metin(kayit.reason)))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(kayit.reason == "liquidation" ? Color.rdlZarar : Color.rdlSoluk)
-                .skTekSatir()
-            // (3) imza 10 kr. + Verify (sağa yaslı)
-            HStack(spacing: normalize(6)) {
-                Spacer(minLength: 0)
-                if let kod = SKIslemDogrulama.kisaKod(kayit) {
-                    Text(verbatim: kod)
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                    dogrulaDugmesi
-                } else {
-                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"))
+                .skSatirSarar()
+            // (3) imza 10 kr. + Verify (sağa yaslı) — #483: sığmazsa kod üstte, düğme altında (ikisi de sağa dayalı).
+            if let kod = SKIslemDogrulama.kisaKod(kayit) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: normalize(6)) {
+                        Spacer(minLength: 0)
+                        imzaKodu(kod)
+                        dogrulaDugmesi
+                    }
+                    VStack(alignment: .trailing, spacing: normalize(2)) {
+                        imzaKodu(kod)
+                        dogrulaDugmesi
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
+            } else {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .padding(.vertical, normalize(6))
         .accessibilityElement(children: .contain)
+    }
+
+    private func imzaKodu(_ kod: String) -> some View {
+        Text(verbatim: kod)
+            .rdlYazi(.satirMetni)
+            .monospacedDigit()
+            .foregroundStyle(Color.rdlSoluk)
+            .skSatirSarar(dogalEn: true)
     }
 
     private var dogrulaDugmesi: some View {

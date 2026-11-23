@@ -191,16 +191,23 @@ struct SKPozisyonKarti: View {
 
     // ── Başlık: taraf · piyasa · kaldıraç · mod | pnl ─────────────────────
 
+    /// #483 (TF 2017 son tarama 13, EN AX1 kayıt satırları kesik): kayıt ailesinin başlığı (açık kart · karne · satır kartı)
+    /// tek düzen `SKDefterIkiYan` — sol grup (taraf · piyasa · kaldıraç · mod, klavye) ve sağ grup (PnL, yüzde) yan yana
+    /// sığmazsa sağ grup altta sağa dayalı; yazı okuma birimleriyle sözcük arasından sarar. Kesme / küçültme yok.
+    static func taraf(_ long: Bool, _ marketId: String, _ kaldirac: Double, mod: String? = nil) -> String {
+        ([SKOkumaBirimi.bir((long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")) + " " + marketId,
+          SKOkumaBirimi.bir("· " + SKKlavyeMerdiveni.kaldiracYazisi(kaldirac, dil: AppLocale.paraDili))]
+         + (mod.map { [SKOkumaBirimi.bir("· " + $0)] } ?? [])).joined(separator: " ")
+    }
+
     private func baslik(_ m: SKPozisyonIsareti?) -> some View {
-        HStack(alignment: .top, spacing: normalize(8)) {
+        SKDefterIkiYan(sol: { sarar in
             VStack(alignment: .leading, spacing: normalize(4)) {
-                Text(verbatim: (long ? "↑ " : "↓ ")
-                     + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage, dil: AppLocale.paraDili)) · " + modAdi)
+                Text(verbatim: Self.taraf(long, pozisyon.marketId, pozisyon.leverage, mod: modAdi))
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
                 // Klavye adı SUNUCUNUN özetinden (`PositionDTO.keyboard`, prototip
                 // `PositionPanel` `displayName(keyboard)`). Tur 14: önce kaldıraçtan
                 // `arti: 0` ile türetiliyordu → Paragon +30 "+0" okunurdu. Yoksa ad yok.
@@ -208,10 +215,10 @@ struct SKPozisyonKarti: View {
                     Text(verbatim: kb.name)
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: !sarar)
                 }
             }
-            Spacer(minLength: 0)
+        }, sag: { sarar in
             VStack(alignment: .trailing, spacing: normalize(4)) {
                 SKYuzeyDegeri(metin: m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) } ?? "—",
                               renk: m.map { skParaYonRengi($0.pnlNet) } ?? .rdlSoluk)
@@ -221,9 +228,9 @@ struct SKPozisyonKarti: View {
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(m.map { skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi($0.pnlPct, tutar: $0.pnlNet)) } ?? Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: true)
             }
-        }
+        })
     }
 
     // ── dl: entry · mark · size · liq · costs paid · borrow · trailing ────
@@ -378,14 +385,13 @@ private struct SKClassicPozisyonSatiri: View {
     var body: some View {
         let long = pozisyon.side == "long"
         VStack(alignment: .leading, spacing: normalize(4)) {
-            HStack(spacing: normalize(6)) {
-                Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                     + " \(pozisyon.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(pozisyon.leverage, dil: AppLocale.paraDili))")
+            SKDefterIkiYan(sol: { sarar in
+                Text(verbatim: SKPozisyonKarti.taraf(long, pozisyon.marketId, pozisyon.leverage))
                     .rdlYazi(.satirMetni).bold()
                     .monospacedDigit()
                     .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                    .skTekSatir()
-                Spacer(minLength: 0)
+                    .skSatirSarar(dogalEn: !sarar)
+            }, sag: { _ in
                 Text(verbatim: "CH_13")
                     .rdlYazi(.rozet)
                     .skSatirSarar(dogalEn: true)
@@ -393,7 +399,7 @@ private struct SKClassicPozisyonSatiri: View {
                     .rdlTusIcBoslugu(.rozet, 6)
                     .frame(minHeight: RDLOlcu.rozetYuksekligi)
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
-            }
+            }, bosluk: normalize(6))
             HStack(spacing: normalize(16)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
@@ -444,7 +450,7 @@ struct SKKapanisKarnesi: View {
             Text(AppLocale.t("sk.terminal.karne.indir", value: "Down to the record ›"))
                 .rdlYazi(.dugme)
                 .foregroundStyle(Color.rdlVurgu)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: true)   // #483: düğme sözü küçülmez; sığmazsa ViewThatFits cümleyi üste alır
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -459,20 +465,20 @@ struct SKKapanisKarnesi: View {
                 SKYuzeyDurumu(metin: h, renk: likidasyon ? .rdlZarar : skParaYonRengi(kayit.pnlNetUsd), sarar: true)
                     .monospacedDigit()
             }
-            HStack(alignment: .top, spacing: normalize(8)) {
+            // #483: kayıt ailesinin başlığı (`SKPozisyonKarti.taraf` · `SKDefterIkiYan`): sığmazsa PnL altta sağa dayalı.
+            SKDefterIkiYan(sol: { sarar in
                 VStack(alignment: .leading, spacing: normalize(4)) {
-                    Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
-                         + " \(kayit.marketId) · \(SKKlavyeMerdiveni.kaldiracYazisi(kayit.leverage, dil: AppLocale.paraDili))")
+                    Text(verbatim: SKPozisyonKarti.taraf(long, kayit.marketId, kayit.leverage))
                         .rdlYazi(.satirMetni).bold()
                         .monospacedDigit()
                         .foregroundStyle(long ? Color.rdlVeri : Color.rdlZarar)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: !sarar)
                     Text(verbatim: SKIslemSebebi.metin(kayit.reason))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(likidasyon ? Color.rdlZarar : Color.rdlSoluk)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: !sarar)
                 }
-                Spacer(minLength: 0)
+            }, sag: { _ in
                 VStack(alignment: .trailing, spacing: normalize(4)) {
                     SKYuzeyDegeri(metin: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                   renk: skParaYonRengi(kayit.pnlNetUsd))
@@ -481,9 +487,9 @@ struct SKKapanisKarnesi: View {
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                 }
-            }
+            })
             VStack(spacing: normalize(4)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.pnl(kayit.gross, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.ucret", value: "Costs"),
@@ -504,6 +510,9 @@ struct SKKapanisKarnesi: View {
                                  deger: SKIslemDogrulama.kisaKod(kayit) ?? AppLocale.t("sk.terminal.kayit.imzasiz", value: "unsigned"),
                                  bilgi: "terminal.history")
             }
+            // #483: makbuz satırı küçülmez — EN AX1 «Close fee · from lost collateral» 0,76'ya iniyordu; sığmazsa etiket
+            // sözcük arasından sarar ya da değer altta sağa dayalı (`SKKotasyonSatiri` üst üste dalı).
+            .environment(\.skKotasyonEtiketiSarar, true)
             // dil-rol K11: EN cümle düğmenin yanına sığmıyor, "…" ile kesiliyordu.
             // Sığarsa tek satır (TR); sığmazsa cümle tam genişlikte, düğme altında.
             ViewThatFits(in: .horizontal) {
