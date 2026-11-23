@@ -21,48 +21,17 @@ import SwiftUI
 
 struct SKKulvarPaneli: View {
     var servis = SKTerminalServisi.ortak
-    @State private var gizlilikHenuz = false
     @State private var ajanAcik = false
     @EnvironmentObject private var router: MainFlowRouter
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
-            HStack(spacing: normalize(6)) {
-                SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kulvar.baslik", value: "RANKED · KEYS LANES"))
-                Spacer(minLength: 0)
-                if let k = servis.kulvar, let kesim = SKZamanYazisi.tarih(k.cutoffAt) {
-                    HStack(spacing: normalize(4)) {
-                        Text(AppLocale.t("sk.terminal.kulvar.kesim", value: "cutoff in"))
-                        Text(timerInterval: Date.now...max(Date.now, kesim), countsDown: true)
-                            .monospacedDigit()
-                    }
-                    .rdlYazi(.satirMetni)
-                    .foregroundStyle(Color.rdlVurgu)
-                    .skTekSatir()
-                }
-                SKBilgiDugmesi(kimlik: "craft.cutoff")
-            }
             if let k = servis.kulvar {
-                kulvar(AppLocale.t("sk.terminal.kulvar.islemOrt", value: "TRADE PNL AVERAGE"), k.tradePnlAvg)
-                kulvar(AppLocale.t("sk.terminal.kulvar.hesap", value: "ACCOUNT %"), k.accountPct)
-                takim
-                gizlilik
-                HStack {
-                    Spacer(minLength: 0)
-                    Button {
-                        hapticFeedback(style: .light)
-                        SKYol.leaderboards.yurut(router)
-                    } label: {
-                        Text(AppLocale.t("sk.terminal.kulvar.tahtalar", value: "Leaderboards"))
-                            .rdlYazi(.dugme)
-                            .skTekSatir()
-                            .foregroundStyle(Color.rdlVurgu)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                SKKulvarGovdesi(kayit: k) {
+                    SKYol.leaderboards.yurut(router)
                 }
             } else {
+                SKKulvarBasligi(kesim: nil)
                 SKYuzeyDurumu(metin: AppLocale.t(servis.kulvarHatasi?.metinAnahtari ?? servis.neden?.metinAnahtari
                                                  ?? "sk.terminal.kulvar.bekliyor"))
             }
@@ -72,7 +41,7 @@ struct SKKulvarPaneli: View {
             } label: {
                 Text(AppLocale.t("sk.ajan.acDugmesi", value: "SK·AI · OPEN"))
                     .rdlYazi(.dugme)
-                    .skTekSatir()
+                    .skSatirSarar()
                     .foregroundStyle(Color.rdlVeri)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .rdlTusIcBoslugu(.dugme, 8)
@@ -99,6 +68,90 @@ struct SKKulvarPaneli: View {
             .background(Color.rdlZemin)
             .presentationDragIndicator(.visible)
             .presentationDetents([.large])
+        }
+    }
+}
+
+// SK-KULVAR-481:BAS
+/// #481 (TF 2017 son tarama 13 · 2a4d4c9c AX1 TR 402 pt): kart sola taşıyordu — gizlilik satırındaki iki çip
+/// (`SKYuzdeCipi`, doğal en: `skSatirSarar(dogalEn: true)`) + ⓘ tek `HStack`teydi; AX1'de satır kart eninden genişti,
+/// kartın VStack'i en geniş çocuğu kadar açıldı ve Terminal yığını onu ortaladı → sol yarı ekran dışı, başlık «KEYS
+/// KULV…» kesik. Şimdi başlık satırı ve gizlilik satırı `ViewThatFits`: doğal eninde yan yana sığarsa tek satır (L'de
+/// bugünkü görünüm), sığmazsa alt alta. Kesme yok, küçültme yok, sözcük bölünmez. Nöbet: x443 R18.
+struct SKKulvarBasligi: View {
+    let kesim: Date?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: normalize(6)) {
+                baslik
+                Spacer(minLength: 0)
+                sayac
+            }
+            VStack(alignment: .leading, spacing: normalize(4)) {
+                baslik
+                HStack(spacing: normalize(6)) {
+                    sayac
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+
+    private var baslik: some View {
+        SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kulvar.baslik", value: "RANKED · KEYS LANES"))
+            .fixedSize()
+    }
+
+    /// «kesime 0:39» tek okuma birimi (doğal en) + ⓘ craft.cutoff.
+    @ViewBuilder
+    private var sayac: some View {
+        HStack(spacing: normalize(6)) {
+            if let kesim {
+                HStack(spacing: normalize(4)) {
+                    Text(AppLocale.t("sk.terminal.kulvar.kesim", value: "cutoff in"))
+                        .skSatirSarar(dogalEn: true)
+                    Text(timerInterval: Date.now...max(Date.now, kesim), countsDown: true)
+                        .monospacedDigit()
+                        .skSatirSarar(dogalEn: true)
+                }
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlVurgu)
+            }
+            SKBilgiDugmesi(kimlik: "craft.cutoff")
+        }
+    }
+}
+
+/// Verili kulvar kaydının gövdesi (başlık · iki kulvar · TEAM · gizlilik · Leaderboards). Ölçüm kökü
+/// (`SKX469RozetOlcumu` «TERMINAL-KULVAR») aynı gövdeyi çizer.
+struct SKKulvarGovdesi: View {
+    let kayit: SKKulvarDTO
+    let tahtalar: () -> Void
+    @State private var gizlilikHenuz = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(8)) {
+            SKKulvarBasligi(kesim: SKZamanYazisi.tarih(kayit.cutoffAt))
+            kulvar(AppLocale.t("sk.terminal.kulvar.islemOrt", value: "TRADE PNL AVERAGE"), kayit.tradePnlAvg)
+            kulvar(AppLocale.t("sk.terminal.kulvar.hesap", value: "ACCOUNT %"), kayit.accountPct)
+            takim
+            gizlilik
+            HStack {
+                Spacer(minLength: 0)
+                Button {
+                    hapticFeedback(style: .light)
+                    tahtalar()
+                } label: {
+                    Text(AppLocale.t("sk.terminal.kulvar.tahtalar", value: "Leaderboards"))
+                        .rdlYazi(.dugme)
+                        .skSatirSarar()
+                        .foregroundStyle(Color.rdlVurgu)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -130,22 +183,42 @@ struct SKKulvarPaneli: View {
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
     }
 
-    /// Hide live · Block copying — sunucu ucu yok: görünür, dokununca tek satır.
+    /// Hide live · Block copying — sunucu ucu yok: görünür, dokununca tek satır. #481: iki çip + ⓘ yan yana sığmazsa
+    /// alt alta (çip doğal eninde, sözcük bölünmez); satır kart eninden asla geniş olmaz.
     private var gizlilik: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
-            HStack(spacing: normalize(6)) {
-                SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.canliGizle", value: "Hide live positions"), sikisik: true) {
-                    gizlilikHenuz = true
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: normalize(6)) {
+                    canliGizleCipi
+                    kopyaEngelleCipi
+                    SKBilgiDugmesi(kimlik: "craft.privacy")
+                    Spacer(minLength: 0)
                 }
-                SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.kopyaEngelle", value: "Block copying"), sikisik: true) {
-                    gizlilikHenuz = true
+                VStack(alignment: .leading, spacing: normalize(6)) {
+                    canliGizleCipi
+                    HStack(spacing: normalize(6)) {
+                        kopyaEngelleCipi
+                        SKBilgiDugmesi(kimlik: "craft.privacy")
+                        Spacer(minLength: 0)
+                    }
                 }
-                SKBilgiDugmesi(kimlik: "craft.privacy")
-                Spacer(minLength: 0)
             }
             if gizlilikHenuz {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.gizlilikHenuz", value: "Privacy switches open with the social lane · not yet"))
             }
         }
     }
+
+    private var canliGizleCipi: some View {
+        SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.canliGizle", value: "Hide live positions"), sikisik: true) {
+            gizlilikHenuz = true
+        }
+    }
+
+    private var kopyaEngelleCipi: some View {
+        SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.kopyaEngelle", value: "Block copying"), sikisik: true) {
+            gizlilikHenuz = true
+        }
+    }
 }
+// SK-KULVAR-481:SON

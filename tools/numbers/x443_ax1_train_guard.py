@@ -85,6 +85,14 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      (`ViewThatFits`: yan yana ya da çip üstte, eylem altında); `footerRow` içinde elle `HStack` yok; (c) bu dört dosyada
      ve ortak bileşende `skTekSatir` / `minimumScaleFactor` / `lineLimit(` YOK (başlık, açıklama, çip, sayı küçülmez,
      kesilmez; sığmazsa sözcük arasından sarar). Vakum: üç kart çağrısı.
+  R18 RANKED › KEYS KULVARLARI KARTI TAŞMAZ (#481, TF 2017 son tarama 13 · 2a4d4c9c TR AX1 402 pt: kartın sol yarısı
+     ekran dışı, «KEYS KULV…» kesik) — kök: gizlilik satırında iki doğal enli çip (`SKYuzdeCipi`) + ⓘ tek `HStack`; AX1'de
+     satır kart eninden genişti, kart en geniş çocuğu kadar açıldı ve Terminal yığını onu ortaladı. (a) başlık satırı
+     (`SKKulvarBasligi`) ve gizlilik satırı `ViewThatFits`: yan yana ya da alt alta; başlık doğal eninde (`fixedSize`),
+     kesim sayacı doğal eninde (`skSatirSarar(dogalEn: true)`); (b) gizlilik bloğunda çip ancak yardımcıdan
+     (`canliGizleCipi` / `kopyaEngelleCipi`) iki dalda; (c) `SKKulvarPaneli.swift`te `skTekSatir` / `minimumScaleFactor` /
+     `lineLimit(` YOK; (d) panel gövdeyi `SKKulvarGovdesi` ile çizer ve ölçüm kökü (`SKX469RozetOlcumu` «TERMINAL-KULVAR»)
+     KARTIN TAMAMINI aynı gövdeyle ölçer (eskiden yalnız tek çip ölçülüyordu — kör nokta).
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -216,7 +224,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -649,6 +657,7 @@ def main() -> int:
     yasa_469(yasa)
     yasa_carpan_x(yasa)
     yasa_470(yasa)
+    yasa_481(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -658,7 +667,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R18 Ranked kulvar kartı taşmaz ({_R18_SAY[0]} ViewThatFits satırı) · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -946,6 +955,56 @@ def yasa_470(yasa: dict[str, list[str]]) -> None:
             _R17_SAY[0] += 1
     if _R17_SAY[0] == 0 and not yasa["R17"]:
         yasa["V1"].append("R17: kart alt satırı bulunamadı (vakum)")
+
+
+_R18_SAY = [0]
+KULVAR = U / "SK/Terminal/SKKulvarPaneli.swift"
+X469 = U / "SK/Terminal/SKX469RozetOlcumu.swift"
+
+
+def yasa_481(yasa: dict[str, list[str]]) -> None:
+    try:
+        k = yorumsuz(KULVAR.read_text(encoding="utf-8"))
+        o = yorumsuz(X469.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R18 dosyası okunamadı: {e}")
+        return
+    for n, s in enumerate(k.splitlines(), 1):
+        for y in KUCULTME:
+            if y in s:
+                yasa["R18"].append(f"SK/Terminal/SKKulvarPaneli.swift:{n}: `{y.strip('.(')}` — AX1'de yazı küçülür / kesilir; "
+                                   "`skSatirSarar(dogalEn: true)` ya da `skSatirSarar()`")
+    bas = blok(k, "struct SKKulvarBasligi: View", "\n}\n") or ""
+    gv = blok(bas, "var body: some View", "private var baslik") or ""
+    if not bas:
+        yasa["V1"].append("R18: SKKulvarBasligi bulunamadı")
+    elif "ViewThatFits(in: .horizontal) {" not in gv or "VStack(alignment: .leading" not in gv \
+            or gv.count("baslik") < 2 or gv.count("sayac") < 2:
+        yasa["R18"].append("SKKulvarBasligi: başlık + kesim sayacı yan yana sığmazsa alt alta dizilmiyor (AX1 «KEYS KULV…»)")
+    else:
+        _R18_SAY[0] += 1
+    if bas:
+        bs = blok(bas, "private var baslik: some View", "\n    }\n") or ""
+        if ".fixedSize()" not in bs:
+            yasa["R18"].append("SKKulvarBasligi: başlık doğal eninde değil (`fixedSize`) — yan yana dalda küçülüp kesilir")
+        sy = blok(k, "private var sayac: some View", "\n    }\n") or ""
+        if sy.count(".skSatirSarar(dogalEn: true)") < 2:
+            yasa["R18"].append("SKKulvarBasligi: kesim sayacı («kesime» + süre) doğal eninde değil")
+    gz = blok(k, "private var gizlilik: some View", "private var canliGizleCipi") or ""
+    if not gz:
+        yasa["V1"].append("R18: gizlilik satırı bulunamadı")
+    elif "ViewThatFits(in: .horizontal) {" not in gz or "VStack(alignment: .leading, spacing: normalize(6))" not in gz \
+            or gz.count("canliGizleCipi") < 2 or gz.count("kopyaEngelleCipi") < 2 or gz.count("SKBilgiDugmesi(") < 2:
+        yasa["R18"].append("gizlilik: iki çip + ⓘ yan yana sığmazsa alt alta dizilmiyor — kart sola taşar (AX1 «…OZİSYONLARI GİZLE»)")
+    elif "SKYuzdeCipi(" in gz or "HStack(spacing: normalize(6)) {\n                SKYuzdeCipi" in k:
+        yasa["R18"].append("gizlilik: çip tek dizilişte elle çizilmiş (yardımcı dışı `SKYuzdeCipi`)")
+    else:
+        _R18_SAY[0] += 1
+    pb = blok(k, "struct SKKulvarPaneli: View", "struct SKKulvarBasligi") or ""
+    if "SKKulvarGovdesi(kayit:" not in pb or "SKKulvarBasligi(kesim: nil)" not in pb:
+        yasa["R18"].append("SKKulvarPaneli: gövde ortak `SKKulvarGovdesi` / başlık `SKKulvarBasligi` değil — ölçüm kökü kartı görmez")
+    if '"TERMINAL-KULVAR"' not in o or "SKKulvarGovdesi(kayit:" not in o:
+        yasa["R18"].append("SKX469RozetOlcumu: ölçüm kökü kulvar KARTININ tamamını (`SKKulvarGovdesi`) ölçmüyor (yalnız tek çip = kör nokta)")
 
 
 if __name__ == "__main__":

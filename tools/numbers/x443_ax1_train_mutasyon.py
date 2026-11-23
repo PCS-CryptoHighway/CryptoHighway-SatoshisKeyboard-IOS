@@ -66,7 +66,9 @@ AMKT = ACT / "CryptoMarketActivityCard.swift"
 ADLY = ACT / "DailyChallengeActivityCard.swift"
 ALFA = ACT / "LFAActivityCard.swift"
 AALT = ACT / "ActivityKartAltSatiri.swift"
-KORUNAN = [APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KULV = U / "SK/Terminal/SKKulvarPaneli.swift"
+X469 = U / "SK/Terminal/SKX469RozetOlcumu.swift"
+KORUNAN = [KULV, X469, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -304,6 +306,28 @@ MUT = [
      "HStack(spacing: normalizeWidth(8)) { countdownPill; Spacer(); enterCTA }", "R17"),
     ("M159 açıklama yeniden iki satırda kesilir", AMKT, ".skSatirSarar()   // #470: açıklama iki satırda kesilmez",
      ".lineLimit(2)   // #470: açıklama iki satırda kesilmez", "R17"),
+    # R18 — #481 Ranked › KEYS KULVARLARI kartı (AX1 sola taşma)
+    ("M160 gizlilik satırı yeniden tek HStack (kart sola taşar)", KULV,
+     "            ViewThatFits(in: .horizontal) {\n                HStack(spacing: normalize(6)) {\n                    canliGizleCipi",
+     "            Group {\n                HStack(spacing: normalize(6)) {\n                    canliGizleCipi", "R18"),
+    ("M161 gizlilik yığın dalı ⓘ'yi düşürür", KULV,
+     "                        kopyaEngelleCipi\n                        SKBilgiDugmesi(kimlik: \"craft.privacy\")",
+     "                        kopyaEngelleCipi", "R18"),
+    ("M162 gizlilikte çip elle (yardımcı dışı)", KULV,
+     "                HStack(spacing: normalize(6)) {\n                    canliGizleCipi",
+     "                HStack(spacing: normalize(6)) {\n                    SKYuzdeCipi(etiket: \"\", sikisik: true) {}\n                    canliGizleCipi", "R18"),
+    ("M163 başlık satırı yeniden tek HStack", KULV,
+     "        ViewThatFits(in: .horizontal) {\n            HStack(spacing: normalize(6)) {\n                baslik",
+     "        Group {\n            HStack(spacing: normalize(6)) {\n                baslik", "R18"),
+    ("M164 başlık doğal eninde değil", KULV,
+     "RANKED · KEYS LANES\"))\n            .fixedSize()", "RANKED · KEYS LANES\"))", "R18"),
+    ("M165 kesim sayacı yeniden küçülür", KULV,
+     ".monospacedDigit()\n                        .skSatirSarar(dogalEn: true)", ".monospacedDigit()\n                        .skTekSatir()", "R18"),
+    ("M166 Leaderboards yeniden skTekSatir", KULV,
+     "                        .rdlYazi(.dugme)\n                        .skSatirSarar()", "                        .rdlYazi(.dugme)\n                        .skTekSatir()", "R18"),
+    ("M167 panel ortak gövdeyi bırakır", KULV, "SKKulvarGovdesi(kayit: k) {", "SKKulvarGovdesiEski(kayit: k) {", "R18"),
+    ("M168 ölçüm kökü yine yalnız tek çip ölçer", X469,
+     "SKKulvarGovdesi(kayit: kulvarKaydi(), tahtalar: {})", "SKYuzdeCipi(etiket: \"\", sikisik: true, sec: {})", "R18"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
 ]
@@ -345,7 +369,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 
