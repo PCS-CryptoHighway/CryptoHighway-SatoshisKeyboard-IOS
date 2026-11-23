@@ -1,4 +1,4 @@
-325
+324
 # hedef: 250 · tarih: 2026-12-31
 # strings_doctor C20 tabanı — YETİM CÜMLE-ANAHTAR.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
@@ -54,3 +54,4 @@
 # 2026-11-10 · MANDAL: taban 330 → 327 — strings_doctor otomatik kilitledi [agac: temiz].
 # 2026-11-15 · MANDAL: taban 327 → 326 — X251 «No signals yet» artık Signal'in boş hâlinde kullanılıyor (elle kilitlendi).
 # 2026-11-19 · MANDAL: taban 326 → 325 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-11-23 · MANDAL: taban 325 → 324 — strings_doctor otomatik kilitledi [agac: kirli].

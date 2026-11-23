@@ -128,6 +128,25 @@ struct ApplySignalSheet: View {
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.bottom, normalizeHeight(8))
 
+            // #480 — UYGULAMA DÜŞTÜYSE SAYFA SÖYLER. VM'in üç-duyu tostu kök katmanda
+            // (`SKKokKatmani`) çizilir ve bu sayfa onu ÖRTER: oyuncu çarkın durduğunu
+            // görüyor, hata yazısını görmüyordu (tarama 13, w5-L-x459). Söz VM'in
+            // `executeError`ından (ErrorMapper, uygulama dili); başlık mevcut anahtar.
+            if let hata = signalVM.executeError, !signalVM.isExecuteLoading {
+                VStack(spacing: normalizeHeight(4)) {
+                    Label(AppLocale.t("signal.execute.failTitle"), systemImage: "exclamationmark.triangle.fill")
+                        .rdlYazi(.dugme)
+                        .foregroundStyle(Color.rdlZararCH)   // aynı sayfanın uyarı rolü (satır 68 «Toplam %100 olmalı»)
+                    Text(hata)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlMetin.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.bottom, normalizeHeight(8))
+                .accessibilityElement(children: .combine)
+            }
+
             // Action buttons
             VStack(spacing: normalizeHeight(8)) {
                 if signalVM.isExecuteLoading {
@@ -183,6 +202,8 @@ struct ApplySignalSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .onAppear {
+            // #480: önceki açılışın hatası yeni sayfada kalmaz.
+            signalVM.executeError = nil
             resetAllocations()
         }
     }
