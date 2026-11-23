@@ -113,6 +113,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #459 — `-sk_x459_pop_vitrin <ilk|tasindi>`: Signal kutlama pop'u (gerçek `RealizePopView`, SignalViewModel'in
+        // gerçek dizeleri; canlıda 1,4 sn yaşar, kare yakalanamıyordu). Oturumsuz kök; ağ/yazım/hesap yok.
+        if SKX459PopVitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKX459PopVitrini())
+            window?.makeKeyAndVisible()
+            return
+        }
         // #490 — `-sk_x490_pozisyon_olcum`: Terminal açık pozisyon kartının yan yana satırları + CH_13 satırı (gerçek
         // bileşenler, oturumsuz kök; ağ/yazım/hesap yok). Kare `simctl io screenshot`.
         if SKX490PozisyonOlcumu.acik {

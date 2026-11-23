@@ -28,6 +28,12 @@ tost bir alert değil bir `NotificationCenter` gönderisidir.
      defterdeki özet tablodaki bayta eşit değilse 🔴 (TR sessizce değişmez).
   T6 POP — her `RealizePayload(` (merkez kutlama yazısı) heroText/subtitle/header literal taşımaz; ad yolu
      (`c.hero`) aynı fonksiyonda demet literalinden gelmez. İstisna: FOUNDER (OZEL, KARAR 121 a) · GOLD ([K]).
+  T7 VİTRİN (#459 son kapı, 2026-11-23) — Signal pop'unun Debug ölçüm kökü `SKX459PopVitrini`:
+     (a) dosya baştan sona `#if DEBUG` … `#endif`, arada `#else`/`#endif` yok (Release'te iz 0);
+     (b) `AppCoordinator` kökü `if SKX459PopVitrini.acik {` açık bir `#if DEBUG` bloğunun içinde; ad yalnız bu iki dosyada;
+     (c) vitrin GERÇEK yoldan çizer: `RealizePopHost()` + `.realizePop` gönderisi (elle `RealizePopView(` yok);
+     (d) vitrinin anahtarları + yükü SignalViewModel'in APPLIED_FIRST_TIME / ROTATED_TO_NEW_SIGNAL dallarıyla aynı
+         (`signal.pop.applied|rotated.hero|sub`, `.medium` · `.gain` · `.silent`); vitrinin tek farkı `duration: Self.ekrandaKalma` (≥ 600 sn).
   V  VAKUM — gönderi ≥ 40 · başlık ifadesi ≥ 40 · okunamayan dosya 🔴.
 
 İSTİSNA (gerekçeli, dar): `Utils/MantraVault.swift` «Mantra earned» — kazanılmış mantra tostu; gövdesi
@@ -358,6 +364,67 @@ def main() -> int:
         elif r[3] != oz or r[4] != str(len(v.encode("utf-8"))):
             hata.append(f"T5 {k} defter özeti ({r[3]}) tablodaki bayta ({oz}) eşit değil")
 
+    # T7 — #459 pop vitrini (Debug ölçüm kökü)
+    vt_say = 0
+    try:
+        vit = (U / "Components/Animations/SKX459PopVitrini.swift").read_text(encoding="utf-8")
+        koord = (U / "Coordinators/AppCoordinator.swift").read_text(encoding="utf-8")
+    except OSError as e:
+        vit = koord = ""
+        hata.append(f"T7 vitrin/AppCoordinator okunamadı: {e}")
+    if vit:
+        kod = [l.strip() for l in vit.splitlines() if l.strip() and not l.strip().startswith("//")]
+        if not kod or kod[0] != "#if DEBUG" or kod[-1] != "#endif":
+            hata.append("T7a vitrin dosyası `#if DEBUG` … `#endif` ile sarılı değil (Release'e sızar)")
+        elif any(l.startswith(("#else", "#elseif", "#endif")) for l in kod[1:-1]):
+            hata.append("T7a vitrin dosyasında arada `#else`/`#endif` var (bir kısmı Release'e derlenir)")
+        vs = yorum_soy(vit)
+        if "RealizePopHost()" not in vs or "name: .realizePop" not in vs:
+            hata.append("T7c vitrin gerçek yolu (`RealizePopHost()` + `.realizePop` gönderisi) kullanmıyor")
+        if "RealizePopView(" in vs:
+            hata.append("T7c vitrin `RealizePopView`i elle çiziyor (host yolu atlanır)")
+        for alan, beklenen in (("magnitude", ".medium"), ("tone", ".gain"), ("sound", ".silent"), ("duration", "Self.ekrandaKalma")):
+            if not re.search(r"\b" + alan + r"\s*:\s*" + re.escape(beklenen) + r"\b", vs):
+                hata.append(f"T7d vitrin yükü `{alan}: {beklenen}` değil")
+        if '"signal.pop.\\(anahtar).hero"' not in vs or '"signal.pop.\\(anahtar).sub"' not in vs \
+                or 'hal == "tasindi" ? "rotated" : "applied"' not in vs:
+            hata.append("T7d vitrin anahtarları `signal.pop.<applied|rotated>.hero|sub` değil")
+        if not re.search(r"static let ekrandaKalma: TimeInterval = (\d+)\n", vs) or \
+                int(re.search(r"static let ekrandaKalma: TimeInterval = (\d+)", vs).group(1)) < 600:
+            hata.append("T7d vitrin ekranda kalma süresi < 600 sn (kare yakalanamaz)")
+        vt_say += 1
+    if koord:
+        ks = koord.splitlines()
+        yigin: list[str] = []
+        bulundu = False
+        for l in ks:
+            t = l.strip()
+            if t.startswith("#if"):
+                yigin.append(t)
+            elif t.startswith("#endif") and yigin:
+                yigin.pop()
+            elif t.startswith(("#else", "#elseif")) and yigin:
+                yigin[-1] = "#else"
+            if "if SKX459PopVitrini.acik {" in t:
+                bulundu = True
+                if "#if DEBUG" not in yigin:
+                    hata.append("T7b AppCoordinator `SKX459PopVitrini.acik` dalı `#if DEBUG` dışında (Release'e sızar)")
+                break
+        if not bulundu:
+            hata.append("T7b AppCoordinator vitrin kökü (`if SKX459PopVitrini.acik {`) yok")
+        disarida = [str(f.relative_to(U)) for f in dosyalar
+                    if f.name not in ("SKX459PopVitrini.swift", "AppCoordinator.swift")
+                    and "SKX459PopVitrini" in f.read_text(encoding="utf-8", errors="replace")]
+        if disarida:
+            hata.append(f"T7b vitrin adı başka dosyada: {disarida}")
+    for anahtar, eylem in (("applied", "APPLIED_FIRST_TIME"), ("rotated", "ROTATED_TO_NEW_SIGNAL")):
+        if not re.search(r'case "' + eylem + r'":\s*celebration = \(AppLocale\.t\("signal\.pop\.' + anahtar
+                         + r'\.hero"\), AppLocale\.t\("signal\.pop\.' + anahtar + r'\.sub"\)\)', sig):
+            hata.append(f"T7d SignalViewModel {eylem} dalı vitrinin anahtarıyla (`signal.pop.{anahtar}`) aynı değil")
+    if not re.search(r"RealizePayload\(\s*heroText: c\.hero,\s*subtitle: c\.sub,\s*magnitude: \.medium,\s*"
+                     r"tone: \.gain,\s*sound: \.silent\s*\)", sig):
+        hata.append("T7d SignalViewModel pop yükü vitrinle aynı değil (`.medium` · `.gain` · `.silent`, süre varsayılan)")
+
     if gonderi < 40 or baslik < 40:
         hata.append(f"V vakum: gönderi {gonderi} · başlık {baslik} (taban ≥ 40)")
     if istisna != len(ISTISNA):
@@ -371,7 +438,8 @@ def main() -> int:
     print(f"✅ x459_tost_baslik_guard — T1 {gonderi} tost gönderisi, {baslik} başlık sabit literal 0 "
           f"(istisna {istisna}: MantraVault [K-BLOK]) · T2 {izlenen} ad izlendi · T3 gövde literal 0 · "
           f"T4 {len(CAPA)} anahtar EN+TR bayt · T5 defter {len(dk)} satır özet eşit · "
-          f"T6 {pop} pop yükü, sabit literal 0 (istisna FOUNDER ×2 · GOLD ×1), {pop_ad} ad izlendi")
+          f"T6 {pop} pop yükü, sabit literal 0 (istisna FOUNDER ×2 · GOLD ×1), {pop_ad} ad izlendi · "
+          f"T7 pop vitrini DEBUG, kök DEBUG içinde, gerçek host yolu, yük Signal'le aynı")
     return 0
 
 

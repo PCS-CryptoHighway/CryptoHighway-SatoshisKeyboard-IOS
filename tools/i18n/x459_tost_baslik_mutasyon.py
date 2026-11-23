@@ -20,6 +20,9 @@ EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 DEF = "tools/i18n/x459_onaysiz_tr.txt"
 LS = "CryptoHighway/Model/LFAStore.swift"
 SV = "CryptoHighway/ViewModel/SignalViewModel.swift"
+VT = "CryptoHighway/Components/Animations/SKX459PopVitrini.swift"
+AC = "CryptoHighway/Coordinators/AppCoordinator.swift"
+VT_IF = "        if SKX459PopVitrini.acik {\n"
 
 MUTASYONLAR = [
     ("M1 ONE reddi başlığı sabit İngilizceye döner", LS,
@@ -60,10 +63,35 @@ MUTASYONLAR = [
      '"signal.pop.applied.hero" = "STREAK UYGULANDI";', '"signal.pop.applied.hero" = "STREAK EXECUTED";'),
     ("M13 MantraVault istisnası bayatlar (başlık değişir, istisna listede kalır)", "CryptoHighway/Utils/MantraVault.swift",
      '"title": "Mantra earned",', '"title": AppLocale.t("lfa.action.rejected.title"),'),
+    # T7 — #459 pop vitrini (Debug ölçüm kökü)
+    ("M18 vitrin dosyası DEBUG dışında", VT, "#if DEBUG\nimport SwiftUI", "import SwiftUI"),
+    ("M19 vitrin dosyasında #else (yarısı Release)", VT, "    @StateObject private var lfa = LFAStore()",
+     "    #else\n    @StateObject private var lfa = LFAStore()"),
+    ("M20 vitrin dosyasının sonu DEBUG dışında", VT, "    }\n}\n#endif\n", "    }\n}\n#endif\nstruct SKX459Sizinti {}\n"),
+    ("M21 kök DEBUG bloğunun dışına taşınır", AC, VT_IF, "        #endif\n        #if DEBUG\n        #endif\n" + VT_IF),
+    ("M22 kök silinir", AC, VT_IF, "        if false {\n"),
+    ("M23 başka dosya vitrini çağırır", "CryptoHighway/SK/Train/SKP16Vitrini.swift", "struct SKP16Vitrini: View {",
+     "struct SKP16Vitrini: View {\n    let x459 = SKX459PopVitrini()"),
+    ("M24 vitrin host yolunu atlar (elle RealizePopView)", VT, "            .overlay(alignment: .center) { RealizePopHost() }",
+     "            .overlay(alignment: .center) { RealizePopView(spec: RealizeSpec.fromPayload(Self.yuk(Self.hal))) }"),
+    ("M25 vitrin bildirimi göndermez", VT, "NotificationCenter.default.post(name: .realizePop, object: Self.yuk(Self.hal))",
+     "_ = Self.yuk(Self.hal)"),
+    ("M26 vitrin büyüklüğü Signal'den ayrışır", VT, "            magnitude: .medium,\n            tone: .gain,\n            sound: .silent,\n            duration: Self.ekrandaKalma",
+     "            magnitude: .strong,\n            tone: .gain,\n            sound: .silent,\n            duration: Self.ekrandaKalma"),
+    ("M27 vitrin taşındı anahtarı Signal'den ayrışır", VT, 'hal == "tasindi" ? "rotated" : "applied"', 'hal == "tasindi" ? "scaled" : "applied"'),
+    ("M28 Signal ROTATED dalı başka anahtara geçer (vitrin bayatlar)", SV,
+     'case "ROTATED_TO_NEW_SIGNAL":       celebration = (AppLocale.t("signal.pop.rotated.hero"), AppLocale.t("signal.pop.rotated.sub"))',
+     'case "ROTATED_TO_NEW_SIGNAL":       celebration = (AppLocale.t("signal.pop.reopened.hero"), AppLocale.t("signal.pop.rotated.sub"))'),
+    ("M29 Signal pop yükü büyür (vitrin bayatlar)", SV,
+     "                    magnitude: .medium,\n                    tone: .gain,\n                    sound: .silent\n",
+     "                    magnitude: .massive,\n                    tone: .gain,\n                    sound: .silent\n"),
+    ("M30 vitrin süresi kısalır (kare yakalanamaz)", VT, "static let ekrandaKalma: TimeInterval = 3600", "static let ekrandaKalma: TimeInterval = 1"),
+    ("M31 vitrin süresi elden düşer (varsayılan 1,4 sn)", VT, "            sound: .silent,\n            duration: Self.ekrandaKalma\n", "            sound: .silent\n"),
 ]
 KONTROLLER = [
     ("K1 yalnız yorumda literal başlık", LS,
      '"title": AppLocale.t("lfa.action.rejected.title"),', '// "title": "Action Rejected",\n                        "title": AppLocale.t("lfa.action.rejected.title"),'),
+    ("K3 vitrinde yalnız yorum", VT, "#if DEBUG\nimport SwiftUI", "#if DEBUG\n// kontrol\nimport SwiftUI"),
     ("K2 #Preview içinde literal başlık", "CryptoHighway/NewComponents/Common/ToastMessageView.swift",
      'title: AppLocale.t("lfa.action.rejected.title"),', 'title: "Action Rejected",'),
 ]

@@ -1,3 +1,11 @@
+## 2026-11-23 · iOS #459 son kapı · Signal kutlama pop'u vitrini (TF 2017 aday 5f402be5) · dal `sk-459-pop-vitrin` ← origin/sk 5f402be50 · **sk'ye push yok** (iniş alfanın)
+
+- **Niye:** canlı yol kanıtlı (Uygula → ROTATED_TO_NEW_SIGNAL → pozisyon açıldı, `TF-2017-kanit/x459-pop-5f402be5/RAPOR.md`), pop karesi yakalanamadı: pop 1,4 sn yaşar (yazı 0,8 sn'de söner, 1,2 sn'de görünmez; `PnLCelebrationOverlay.swift:449/882/533`), `simctl io screenshot` 25 sn alarmlı.
+- **Kod (yalnız DEBUG, ürün davranışı değişmedi):** `Components/Animations/SKX459PopVitrini.swift` + `AppCoordinator` `#if DEBUG` kökü `-sk_x459_pop_vitrin <ilk|tasindi>`; gerçek `RealizePopHost` + `.realizePop` yolu, Signal'in anahtar + yükü, tek fark `ekrandaKalma` 3600 sn. İlk deneme doğrudan `RealizePopView` kökü boş kare verdi → host yolu.
+- **Nöbet:** `x459_tost_baslik_guard` **T7** (vitrin DEBUG · kök DEBUG içinde · ad tek yerde · host yolu · yük Signal'le aynı · süre ≥ 600); mutasyon **31/31 + 3 kontrol**. Filo `SK_SUNUCU_WORKTREE=Server` (e1b70d71) **✅ 705 / 0** (nöbet eklenmedi).
+- **Kanıt:** Debug + Release `** BUILD SUCCEEDED **` (`~/sk-data/dd/459`), pinler temiz; Release ikilisinde `sk_x459_pop_vitrin`/`SKX459PopVitrini`/`ekrandaKalma` 0 (Debug 2). Kare `TF-2017-kanit/x459-pop-vitrin/{tr,en}/{L,AX1}-{ilk,tasindi}.png` (SK-459-vitrin, iPhone 17 Pro 402 pt, iOS 27.0): 8/8 tek satır, kesik 0, küçülme 0; en geniş TR «STREAK UYGULANDI» ≈ 304 pt, yay tepesi (×1,3) TR AX1 «STREAK TAŞINDI» ≈ 357 pt ölçüldü. AX1 = L (pop puntosu sabit, Dynamic Type ile büyümez; mevcut tasarım, değiştirilmedi).
+- **Ölçülemedi:** hangs/ses vitrinde ölçülmedi; M0 yan yana yok.
+
 ## 2026-11-23 · iOS #490 · AX1 açık pozisyon kartı alt satırları kesik + küçük (tarama 14, 4c6582cf) · dal `sk-490-pozisyon-alt-satir` ← origin/sk 4c6582cf0 · **sk'ye push yok** (iniş alfanın)
 
 - **Kök:** açık kartın yan yana satırları (Entry|Mark · Size|Liquidation · Costs paid|Borrow so far) ve CH_13 Entry|Liquidation iki `SKKotasyonSatiri`yle elle `HStack(spacing: 16)`; satır tek satır sözleşmesinde (`skTekSatir`) → yarım ene sığmayan etiket «Likida…», değer 0,76'ya küçülüyordu.
