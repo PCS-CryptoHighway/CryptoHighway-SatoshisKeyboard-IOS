@@ -37,6 +37,12 @@ MUTASYONLAR = [
      [("let sira = Self.oncelik + ActionSound.allCases.filter { !Self.oncelik.contains($0) }", "let sira = Self.oncelik")]),
     ("M9 medya sıfırlaması kuşağı ilerletmez", "S6", SFX,
      [("        kusak += 1\n", "")]),
+    ("M10 çalma ana iş parçacığında (eşzamanlı)", "S7", SFX,
+     [("            Self.calici.async {\n                p.volume = ses", "            do {\n                p.volume = ses")]),
+    ("M11 her çalışta koşulsuz yeniden hazırlık", "S7", SFX,
+     [("                if p.isPlaying || p.currentTime != 0 { p.currentTime = 0 }\n", "                p.currentTime = 0\n")]),
+    ("M12 çalma kuyruğu düşük öncelik", "S7", SFX,
+     [('DispatchQueue(label: "cryptohighway.sfx.cal", qos: .userInteractive)', 'DispatchQueue(label: "cryptohighway.sfx.cal", qos: .background)')]),
 ]
 
 

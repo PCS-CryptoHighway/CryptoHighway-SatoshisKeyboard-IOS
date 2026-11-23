@@ -179,13 +179,34 @@ final class SFXManager {
             let buyumeli = players.count < hedef && !buyuyor
             if buyumeli { buyuyor = true }
             lock.unlock()
-            p.volume = min(1.0, baseVolume * scale)
-            p.currentTime = 0
-            p.play()
+            let ses = min(1.0, baseVolume * scale)
+            #if DEBUG
+            let istek = CACurrentMediaTime()
+            #endif
+            Self.calici.async {
+                p.volume = ses
+                // `currentTime` yazımı ses kuyruğunu YENİDEN HAZIRLAR
+                // (AudioQueuePrime): 4a5b izinde ana iş parçacığında çağrı
+                // başına 80–400 ms (yük altında, taban 2a4d'de de aynı).
+                // Boşta ve başta duran oynatıcıda yazılmaz; çalan/yarım
+                // kalan yeniden sarılır. Hepsi `calici` kuyruğunda — ana
+                // iş parçacığı çalmayı beklemez.
+                if p.isPlaying || p.currentTime != 0 { p.currentTime = 0 }
+                p.play()
+                #if DEBUG
+                Self.sonGecikmeMs = (CACurrentMediaTime() - istek) * 1000
+                #endif
+            }
             return buyumeli
         }
 
+        /// Çalma kuyruğu (#478): bütün `AVAudioPlayer.play` çağrıları tek seri
+        /// kuyrukta, en yüksek öncelikte — sıra korunur, ana iş parçacığı boş.
+        static let calici = DispatchQueue(label: "cryptohighway.sfx.cal", qos: .userInteractive)
+
         #if DEBUG
+        /// Ölçüm: son çalma isteğinden `play()` dönüşüne dek geçen süre (ms).
+        static var sonGecikmeMs: Double = -1
         var sesSayisi: Int { lock.lock(); defer { lock.unlock() }; return players.count }
         #endif
     }
@@ -389,12 +410,17 @@ final class SFXManager {
                 self.poolLock.lock()
                 let hazir = self.actionPools[.select] != nil
                 self.poolLock.unlock()
+                PlayerPool.calici.sync { PlayerPool.sonGecikmeMs = -1 }
                 let c0 = CACurrentMediaTime()
                 self.playEnhanced(ActionSound.select)
                 let cagri = (CACurrentMediaTime() - c0) * 1000
-                print(String(format: "[sfx478] t=%.1fs select hazır=%d çağrı=%.2fms · %@",
+                print(String(format: "[sfx478] t=%.1fs select hazır=%d ana iş parçacığı çağrısı=%.2fms · %@",
                              c0 - t0, hazir ? 1 : 0, cagri, self.olcumDurumu()))
                 fflush(stdout)
+                PlayerPool.calici.asyncAfter(deadline: .now() + 1) {
+                    print(String(format: "[sfx478] t=%.1fs select istek→play() %.1fms", c0 - t0, PlayerPool.sonGecikmeMs))
+                    fflush(stdout)
+                }
                 if !hazir {
                     DispatchQueue.global(qos: .utility).async {
                         while true {

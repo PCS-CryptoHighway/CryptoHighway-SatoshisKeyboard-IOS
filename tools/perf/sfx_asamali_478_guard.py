@@ -19,6 +19,10 @@ Bu nöbet `Service/SFXManager.swift`in aşamalı kuruluşunu kaynaktan okur:
   S5  açılış BÜTÜN sesleri kurar (öncelik + kalan `allCases`); çağrı noktası
       ≥ 3 olan her `ActionSound` öncelik listesinde
   S6  `mediaServicesWereReset` yeniden kurar (kuşak sayacı eski işleri düşürür)
+  S7  çalma ana iş parçacığında değil: `PlayerPool.play` gövdesi `calici` seri
+      kuyruğunda (`.userInteractive`); `currentTime = 0` (AudioQueuePrime, 4a5b
+      izinde ana iş parçacığında çağrı başına 80–400 ms) yalnız çalan/yarım
+      kalan oynatıcıda yazılır
 
 Çıkış: kırmızı yasa varsa 1.
 """
@@ -102,6 +106,14 @@ def main() -> int:
 
     s6 = ("mediaServicesWereResetNotification" in m and "self?.buildPools()" in m and "kusak += 1" in bp)
     sonuc.append(("S6", s6, "medya sıfırlaması yeniden kurar"))
+
+    cal = govde(play, "Self.calici.async")
+    s7 = (bool(cal) and "p.play()" in cal and "p.currentTime = 0" in cal
+          and "if p.isPlaying || p.currentTime != 0 { p.currentTime = 0 }" in cal
+          and play.count("p.play()") == 1 and play.count("p.currentTime = 0") == 1
+          and 'DispatchQueue(label: "cryptohighway.sfx.cal", qos: .userInteractive)' in m)
+    sonuc.append(("S7", s7, "çalma `calici` kuyruğunda, boşta oynatıcı yeniden hazırlanmaz" if s7
+                  else "çalma ana iş parçacığında ya da koşulsuz yeniden hazırlık"))
 
     kirmizi = 0
     for yasa, ok, ayr in sonuc:
