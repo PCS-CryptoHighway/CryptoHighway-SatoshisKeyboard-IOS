@@ -1,3 +1,13 @@
+## 2026-11-23 · iOS #483 · EN AX1 «SIGNED TRADE RECORD» satırları kesik (tarama 13 gözlemi) · dal `sk-483-imzali-kayit-ax1` ← origin/sk 2a4d4c9c6 · **push yok** (iniş alfanın)
+
+- **Yüzey (kaynak):** `TF-2017-kanit/son-tarama-13-2a4d4c9c/RAPOR.md:63` + `kayit/notlar.txt:12`, kare `en/w7-AX1-terminal-imzali-kayit-kesik.png`. Terminal › `SKIslemGecmisi` (`SKTerminalKoku.swift:75`): başlık, sütun başlığı («TRADE · … · P…»), satır kartı PnL yüzdesi («−1.…») ve maliyet parçası («c…») `skTekSatir` ile 0,76'ya küçülüp kesiliyordu.
+- **Kod:** `SKYuzeyEtiketi(sarar:)` (varsayılan değişmez); kayıt başlığı + sütun başlığı sarar (sütun adları okuma birimi). `SKIslemSatirKarti`: ilk sıra `SKDefterIkiYan` (sığmazsa PnL altta sağa dayalı), ikinci sıra okuma birimleriyle sarar, imza sırası `ViewThatFits`. Aynı kayıt ailesi tarandı: `SKPozisyonPaneli` açık kart başlığı, CH_13 satırı ve kapanış karnesi başlığı `SKDefterIkiYan` + tek taraf yardımcısı `SKPozisyonKarti.taraf`; karnenin makbuz satırları `skKotasyonEtiketiSarar` (EN AX1 «Close fee · from lost collateral» küçülüyordu); «Down to the record ›» küçülmez.
+- **Nöbet:** `x443_ax1_train_guard` R18 (+17 mutasyon, toplam **172/172**). `x25_olcer_aralik` vakum tabanı 900 → 880 (13 yazı saran sözleşmeye geçti, kalan 889). Filo **✅ 701 NÖBET, KIRMIZI YOK**.
+- **Build:** Debug `** BUILD SUCCEEDED **` (`~/sk-data/dd/483`).
+- **Kare** (402 pt, kendi simim `SK-483` iPhone 17 Pro iOS 27.0, hesapsız, Debug kökü `-sk_x483_kayit_olcum` [+ `-sk_x483_karne`], SK kabuğu, `-sk_tema default` = TF cihazının mono gövdesi; kayıt Terminal probunun `kapali-satir` durumu, imza süreç içi Ed25519, fiyat $60.777,38): `TF-2017-kanit/x483-imzali-kayit/{en,tr}-AX1-402-{kayit,karne}.png` · `{en,tr}-L-402-kayit.png`. Kesik 0, küçülme 0, sözcük ortasından bölünme 0.
+- **Ölçülemedi:** canlı hesapta kayıt (kapanmış işlemi olan hesap gerekiyor; kendi simimde oturum yok) — doğrulama son taramada. Açık pozisyon kartı başlığı karede yok (canlı besleme + `UserViewModel` ister): kod + R18 nöbetiyle. Karne L karesi alınmadı (AX1'de sığan L'de de sığar; ölçülmedi). Ses/haptik: sim.
+- **Kilit:** #137 04:28–04:33 · 04:38–04:47 (yük altında ≈ 8,5 dk, sınır aşıldı) · 04:52–04:55 (isci-485 ile aynı saniyede başladı, çakıştı) · 05:07–05:09.
+
 ## 2026-11-23 · iOS #474 · SK Terminal FUN ↔ RANKED: tek kök (sahte ÇEVRİMDIŞI + seçilisiz hap + çift `sk.terminal.canli`) · dal `sk-474-terminal-tek-surucu` ← origin/sk 5168837ea · **push yok** (iniş alfanın)
 
 - **Ölçüm** (Debug, kendi klonum `SK-474`, geçici `X474` NSLog + DEBUG dokunuş probu, commit edilmedi; günlükler `TF-2017-kanit/474-kare/{once,sonra}/`):
