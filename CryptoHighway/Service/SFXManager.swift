@@ -392,8 +392,8 @@ final class SFXManager {
                 let c0 = CACurrentMediaTime()
                 self.playEnhanced(ActionSound.select)
                 let cagri = (CACurrentMediaTime() - c0) * 1000
-                print(String(format: "[sfx478] t=%.1fs select hazır=%@ çağrı=%.2fms · %@",
-                             c0 - t0, hazir ? "evet" : "HAYIR", cagri, self.olcumDurumu()))
+                print(String(format: "[sfx478] t=%.1fs select hazır=%d çağrı=%.2fms · %@",
+                             c0 - t0, hazir ? 1 : 0, cagri, self.olcumDurumu()))
                 if !hazir {
                     DispatchQueue.global(qos: .utility).async {
                         while true {

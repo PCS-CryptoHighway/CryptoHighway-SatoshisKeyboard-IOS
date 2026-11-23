@@ -98,7 +98,7 @@ enum UygulamaDili {
         kilit.unlock()
         // Kilit dışında okunur: yazım bildirimi kilidi beklerken UserDefaults
         // kendi kilidini tutuyor olabilir (kilitlenme sırası tersine dönmez).
-        let k = UserDefaults.standard.string(forKey: anahtar) ?? "en"
+        let k = UserDefaults.standard.string(forKey: "app_language") ?? "en"
         kilit.lock()
         if nesil == okunan { bellek = k }
         kilit.unlock()
