@@ -24,7 +24,7 @@ final class DisclaimerViewModel: ObservableObject {
 
     // app_language (default cihaz dili/bölgesinden — LanguageManager) → first-launch
     // disclaimer dili. Compliance: kullanıcı şartları KENDİ dilinde okumalı.
-    private var lang: String { UserDefaults.standard.string(forKey: "app_language") ?? "en" }
+    private var lang: String { UygulamaDili.kod }
 
     /// ✅ BU DOSYANIN KENDİ TARİF ETTİĞİ DÖNÜŞÜM İNDİ (2026-08-17).
     ///

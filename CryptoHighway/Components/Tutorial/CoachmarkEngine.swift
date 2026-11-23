@@ -80,7 +80,7 @@ struct CoachmarkStep: Identifiable {
     // MARK: - Dil (TR/EN). Disclaimer pattern'i: app_language == "tr" → Türkçe.
     // Step tanımları EN tek-kaynak; TR çeviriler anchorID ile merkezi sözlükte
     // (CoachmarkText.tr). Eksikse EN'e düşer.
-    private var isTR: Bool { (UserDefaults.standard.string(forKey: "app_language") ?? "en") == "tr" }
+    private var isTR: Bool { UygulamaDili.kod == "tr" }
     var displayTitle: String {
         if isTR, let t = CoachmarkText.tr[anchorID]?.title { return t }
         return title
@@ -662,7 +662,7 @@ struct CoachmarkOverlayGovde: View {
     private var shouldShow: Bool { coachmark.isActive && lfaStore.omegatsuResult == nil }
 
     // Buton etiketleri (İleri/Atla/Anladım) için dil — disclaimer pattern'i.
-    private var isTR: Bool { (UserDefaults.standard.string(forKey: "app_language") ?? "en") == "tr" }
+    private var isTR: Bool { UygulamaDili.kod == "tr" }
 
     var body: some View {
         GeometryReader { geo in

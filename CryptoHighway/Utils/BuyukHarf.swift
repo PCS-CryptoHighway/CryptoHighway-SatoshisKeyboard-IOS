@@ -40,10 +40,69 @@ import Foundation
 import SwiftUI
 
 /// Oyuncunun uygulama içinden seçtiği dil — anahtarın tek okuyucusu.
+///
+/// BELLEKTE ÖNBELLEK (#478, 2026-11-23): `kod` her `AppLocale.t` /
+/// `buyukHarf(.dil)` çağrısında okunur; her okumada `UserDefaults` sorgusu
+/// SK Terminal'de (Debug, sim) ana iş parçacığının %43'ünü yiyordu ve iki
+/// hang'in 117 ms'sinin 80'i buradaydı (IOS-xcode `donusum-kanit/perf/OLCUM.md`).
+/// Değer bellekte tutulur ve YAZAN HER YOLDA bayatlar:
+///   · süreç içi her `UserDefaults` yazımı (`@AppStorage("app_language")`
+///     görünümleri, `LanguageManager`, `removeObject`, başka örnek) →
+///     `UserDefaults.didChangeNotification` (yazanın iş parçacığında,
+///     EŞZAMANLI — yazma döndüğünde önbellek zaten bayattır);
+///   · süreç dışı yazım (cfprefsd) → anahtara KVO (`Gozcu`).
+/// Okuma ile bayatlama yarışı nesil sayacıyla kapanır: okunan değer, okuma
+/// sürerken bir yazım geldiyse önbelleğe YAZILMAZ.
 enum UygulamaDili {
+    private static let anahtar = "app_language"
+    private static let kilit = NSLock()
+    private static var bellek: String?
+    private static var nesil: UInt64 = 0
+
+    /// Anahtarın KVO gözcüsü — süreç dışı yazımı da yakalar.
+    private final class Gozcu: NSObject {
+        override init() {
+            super.init()
+            UserDefaults.standard.addObserver(self, forKeyPath: UygulamaDili.anahtar, options: [], context: nil)
+        }
+        override func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                                   change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+            UygulamaDili.bayatla()
+        }
+    }
+
+    /// Gözcüler ilk okumada BİR KEZ kurulur (önbellek gözcüsüz dolmaz).
+    private static let gozculer: (NSObjectProtocol, Gozcu) = (
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification,
+                                               object: nil, queue: nil) { _ in bayatla() },
+        Gozcu()
+    )
+
+    /// Önbelleği düşürür; sıradaki `kod` okuması `UserDefaults`tan tazeler.
+    static func bayatla() {
+        kilit.lock()
+        nesil &+= 1
+        bellek = nil
+        kilit.unlock()
+    }
+
     /// `LanguageManager` bu anahtarı ilk açılışta cihaz dilinden tohumlar.
     static var kod: String {
-        UserDefaults.standard.string(forKey: "app_language") ?? "en"
+        _ = gozculer
+        kilit.lock()
+        if let k = bellek {
+            kilit.unlock()
+            return k
+        }
+        let okunan = nesil
+        kilit.unlock()
+        // Kilit dışında okunur: yazım bildirimi kilidi beklerken UserDefaults
+        // kendi kilidini tutuyor olabilir (kilitlenme sırası tersine dönmez).
+        let k = UserDefaults.standard.string(forKey: "app_language") ?? "en"
+        kilit.lock()
+        if nesil == okunan { bellek = k }
+        kilit.unlock()
+        return k
     }
 
     /// Uygulama dilinin yereli — dil koduyla önbellekli (`rdlYazi` her
