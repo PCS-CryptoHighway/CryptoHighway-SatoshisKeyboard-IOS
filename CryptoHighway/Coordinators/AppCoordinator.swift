@@ -113,6 +113,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // #490 — `-sk_x490_pozisyon_olcum`: Terminal açık pozisyon kartının yan yana satırları + CH_13 satırı (gerçek
+        // bileşenler, oturumsuz kök; ağ/yazım/hesap yok). Kare `simctl io screenshot`.
+        if SKX490PozisyonOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKX490PozisyonOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // #483 — `-sk_x483_kayit_olcum`: Terminal imzalı işlem kaydı + kapanış karnesi (gerçek bileşenler, oturumsuz kök;
         // ağ/yazım/hesap yok, kayıt Terminal probunun `kapali-satir` durumu). Kare `simctl io screenshot`.
         if SKX483KayitOlcumu.acik {

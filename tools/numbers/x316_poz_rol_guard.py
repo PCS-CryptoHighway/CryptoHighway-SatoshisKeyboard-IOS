@@ -8,8 +8,9 @@ taşımaz).
 
 ═══ DENETİMLER ═══
   R1 ETİKET — SK Swift'inde `SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.(poz|k).X" …` ile çağrılan her
-     anahtarın değeri EN + TR katalogda büyük harfle başlar; EN `value:` yedeği EN katalogla aynı.
-  R2 CÜMLE — `sk.terminal.poz.entry` SK Swift'inde yalnız `SKKotasyonSatiri` etiketi olarak geçer (cümle birleştirme
+     anahtarın değeri EN + TR katalogda büyük harfle başlar; EN `value:` yedeği EN katalogla aynı. #490: yan yana
+     kotasyon bloğunun hücresi (`SKKotasyonCiftleri.Hucre`, `.init(etiket: AppLocale.t(…` aynı rol) de sayılır.
+  R2 CÜMLE — `sk.terminal.poz.entry` SK Swift'inde yalnız `SKKotasyonSatiri` / `SKKotasyonCiftleri.Hucre` etiketi olarak geçer (cümle birleştirme
      yok); tahta cümlesi (`SKTahtaSatiriBicim.pozisyon`) `sk.terminal.poz.entryCumle` okur ve o değer iki dilde küçük
      harfle başlar (cümle içi).
   V  VAKUM — R1 ≥ 9 çağrı (pozisyon paneli 9 + emir kutusu 2), R2 tahta çağrısı 1.
@@ -22,7 +23,7 @@ KOK = os.environ.get("SK_X316_KOK") or os.path.dirname(os.path.dirname(os.path.d
 CH = os.path.join(KOK, "CryptoHighway")
 SK = os.path.join(CH, "SK")
 TAHTA = os.path.join(SK, "Terminal/SKTahtaPaneli.swift")
-CAGRI = re.compile(r'SKKotasyonSatiri\(etiket:\s*AppLocale\.t\("(sk\.terminal\.(?:poz|k)\.[A-Za-z]+)"(?:,\s*value:\s*"([^"]*)")?\)')
+CAGRI = re.compile(r'(?:SKKotasyonSatiri|\.init)\(etiket:\s*AppLocale\.t\("(sk\.terminal\.(?:poz|k)\.[A-Za-z]+)"(?:,\s*value:\s*"([^"]*)")?\)')
 TR_UST = {"i": "İ", "ı": "I"}
 
 
@@ -70,7 +71,7 @@ def denetle():
                 if yedek is not None and kat["en"].get(anahtar) is not None and yedek != kat["en"][anahtar]:
                     b.append(f"R1 · {os.path.relpath(yol, CH)} {anahtar} EN yedeği «{yedek}» ≠ katalog «{kat['en'][anahtar]}»")
             for satir in kod.splitlines():
-                if '"sk.terminal.poz.entry"' in satir and "SKKotasyonSatiri(etiket:" not in satir:
+                if '"sk.terminal.poz.entry"' in satir and "SKKotasyonSatiri(etiket:" not in satir and ".init(etiket:" not in satir:
                     poz_entry_disarida.append(f"{os.path.relpath(yol, CH)}: {satir.strip()[:90]}")
     for x in poz_entry_disarida:
         b.append(f"R2 · `sk.terminal.poz.entry` etiket dışında (cümle) kullanılıyor: {x}")

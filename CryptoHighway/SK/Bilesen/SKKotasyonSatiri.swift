@@ -134,6 +134,131 @@ extension SKKotasyonSatiri where Ek == EmptyView {
     }
 }
 
+// SK-KOTASYON-CIFTLERI:BAS
+/// #490 (TF 2017 son tarama 14, 4c6582cf AX1 402 pt açık pozisyon kartı: «Likida… ⓘ», «Ödenen… ⓘ», «Borçla… ⓘ»; EN
+/// «Liquid…», «Costs…», «Borrow…»; «Giriş $61.648,21» yanındakinden küçük punto): kayıt ailesinin YAN YANA kotasyon
+/// satırları (açık kart Entry|Mark · Size|Liquidation · Costs paid|Borrow so far, CH_13 Entry|Liquidation) iki
+/// `SKKotasyonSatiri`yle elle `HStack` idi; tek satır sözleşmesinde (`skTekSatir`) yarım ene sığmayan etiket «…» ile
+/// kesiliyor, değer 0,76'ya iniyordu. Karar BLOK başına (`SKBirimListesi` kalıbı): her hücrenin etiketi + ⓘ + değeri
+/// DOĞAL eninde her sırada yan yana sığıyorsa L'deki iki yarım düzen (`SKIkiYariSira`); sığmıyorsa BÜTÜN hücreler tek sütunda alt alta, her biri
+/// `SKKotasyonSatiri(etiketSarar: true)` (etiket sözcük arasından sarar ya da değer altta sağa dayalı). Kesme / küçültme
+/// yok; tek rol `.satirMetni`.
+struct SKKotasyonCiftleri: View {
+    struct Hucre {
+        let etiket: String
+        let deger: String
+        var bilgi: String? = nil
+        var renk: Color = .rdlMetin
+    }
+
+    /// Her sıra bir ya da iki hücre (yan yana dizilişte soldan sağa; alt alta dizilişte aynı sırayla).
+    let siralar: [[Hucre]]
+
+    private var ciftler: [[Hucre]] { siralar.filter { $0.count == 2 } }
+    private var tekler: [Hucre] { siralar.filter { $0.count != 2 }.flatMap { $0 } }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            VStack(spacing: normalize(4)) {
+                // Yan yana: her sıra iki hücre (`SKIkiYariSira`) — ikisi de yarıma sığıyorsa eski eşit yarımlar, değilse
+                // doğal en + artan eşit paylaşılır; taban çizgisi hizalı (ⓘ ayağı yazıyı aşağı itmez). İdeal en = doğal enler.
+                ForEach(Array(ciftler.enumerated()), id: \.offset) { _, sira in
+                    SKIkiYariSira(bosluk: normalize(16)) {
+                        ForEach(Array(sira.enumerated()), id: \.offset) { _, h in
+                            HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
+                                Self.etiket(h)
+                                Spacer(minLength: normalize(8))
+                                Self.deger(h)
+                            }
+                        }
+                    }
+                }
+                ForEach(Array(tekler.enumerated()), id: \.offset) { _, h in
+                    HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
+                        Self.etiket(h)
+                        Spacer(minLength: normalize(8))
+                        Self.deger(h)
+                    }
+                }
+            }
+            VStack(spacing: normalize(4)) {
+                ForEach(Array(siralar.joined().enumerated()), id: \.offset) { _, h in
+                    SKKotasyonSatiri(etiket: h.etiket, deger: h.deger, bilgi: h.bilgi, degerRengi: h.renk, etiketSarar: true)
+                }
+            }
+        }
+    }
+
+    /// Etiket + ⓘ: doğal eninde (ölçek tabanı / kesme yok).
+    private static func etiket(_ h: Hucre) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
+            Text(verbatim: h.etiket)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .skSatirSarar(dogalEn: true)
+            if let bilgi = h.bilgi {
+                SKBilgiDugmesi(kimlik: bilgi)
+            }
+        }
+    }
+
+    /// Değer: doğal eninde, sayısal kasa.
+    private static func deger(_ h: Hucre) -> some View {
+        Text(verbatim: h.deger)
+            .rdlYazi(.satirMetni)
+            .monospacedDigit()
+            .foregroundStyle(SKKotasyonSatiri<EmptyView>.gorunenRenk(deger: h.deger, renk: h.renk))
+            .skSatirSarar(dogalEn: true)
+    }
+}
+/// #490: yan yana kotasyon sırasının iki hücresi. İdeal en = hücrelerin doğal enleri + ara (sığma ölçüsü `ViewThatFits`
+/// için). Yerleşim: iki hücre de eşit yarıma sığıyorsa eşit yarımlar (eski `HStack` + iki esnek satır görünümü); değilse
+/// her hücre doğal eni + artanın yarısı. Hücreler ilk yazı satırının taban çizgisinde hizalı. Kesme / küçültme yok.
+struct SKIkiYariSira: Layout {
+    var bosluk: CGFloat
+
+    private func enler(_ s: Subviews, _ w: CGFloat?) -> [CGFloat] {
+        let ideal = s.map { $0.sizeThatFits(.unspecified).width }
+        guard let w, w.isFinite, !s.isEmpty else { return ideal }
+        let ara = bosluk * CGFloat(s.count - 1)
+        let yari = max(0, (w - ara) / CGFloat(s.count))
+        if (ideal.max() ?? 0) <= yari { return ideal.map { _ in yari } }
+        let artan = max(0, w - ara - ideal.reduce(0, +)) / CGFloat(s.count)
+        return ideal.map { $0 + artan }
+    }
+
+    private func olcu(_ s: Subviews, _ w: CGFloat?) -> (enler: [CGFloat], taban: CGFloat, yukseklik: CGFloat) {
+        let e = enler(s, w)
+        let boyut = zip(s, e).map { $0.dimensions(in: ProposedViewSize(width: $1, height: nil)) }
+        let taban = boyut.map { $0[VerticalAlignment.firstTextBaseline] }.max() ?? 0
+        let alt = boyut.map { $0.height - $0[VerticalAlignment.firstTextBaseline] }.max() ?? 0
+        return (e, taban, taban + alt)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        let o = olcu(subviews, w)
+        return CGSize(width: w ?? (o.enler.reduce(0, +) + bosluk * CGFloat(max(0, subviews.count - 1))), height: o.yukseklik)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let o = olcu(subviews, bounds.width)
+        var x = bounds.minX
+        for (s, e) in zip(subviews, o.enler) {
+            let teklif = ProposedViewSize(width: e, height: nil)
+            let b = s.dimensions(in: teklif)[VerticalAlignment.firstTextBaseline]
+            s.place(at: CGPoint(x: x, y: bounds.minY + o.taban - b), anchor: .topLeading, proposal: teklif)
+            x += e + bosluk
+        }
+    }
+
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+                           subviews: Subviews, cache: inout ()) -> CGFloat? {
+        guide == .firstTextBaseline ? bounds.minY + olcu(subviews, bounds.width).taban : nil
+    }
+}
+// SK-KOTASYON-CIFTLERI:SON
+
 // SK-BIRIM-LISTESI:BAS
 /// #445 (TF 2017 son tarama 8, cbad2db5 AX1 P18 SON PENCERELER): etiketi tek OKUMA BİRİMİ olan kotasyon listesi.
 /// Satır başına sarma «PENCERE 18:00 / · ETH» bölüyor ve aynı listede iki diziliş çıkıyordu. Burada etiket bölünmez
