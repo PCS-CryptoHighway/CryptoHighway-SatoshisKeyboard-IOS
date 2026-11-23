@@ -1,3 +1,15 @@
+## 2026-11-23 · iOS #481 · SK › RANKED «KEYS KULVARLARI» kartı AX1'de sola taşıyor · dal `sk-481-kulvar-ax1` ← origin/sk 2a4d4c9c6 · **push yok** (iniş alfanın)
+
+- **Kök:** gizlilik satırında iki doğal enli çip (`SKYuzdeCipi`, `skSatirSarar(dogalEn: true)`) + ⓘ tek `HStack`. Satır kart eninden genişti → kartın `VStack`i en geniş çocuğu kadar açıldı, Terminal `LazyVStack`i ortaladı → sol yarı ekran dışı, başlık «KEYS KULV…». Sabit en / offset yok. **L'de de vardı** (küçük): `tr/w1-L-x474-ranked-kotasyon-tire.png`'de kart öteki kartlardan iki yana ~6 pt geniş, ⓘ iç payın dışında (TR çip satırı ≈ 186 + 6 + 150 + 6 + 16 = 364 pt > iç en ≈ 350).
+- **Kod:** başlık satırı (`SKKulvarBasligi`) ve gizlilik satırı `ViewThatFits`: yan yana sığarsa tek satır, sığmazsa alt alta (başlık üstte / «kesime 0:39 ⓘ» altta; çip 1 üstte / çip 2 + ⓘ altta). Başlık `fixedSize`, sayaç `skSatirSarar(dogalEn: true)`, Liderlik tabloları + SK·AI · AÇ `skSatirSarar()`. Dosyada `skTekSatir` / `lineLimit` / `minimumScaleFactor` yok. Gövde `SKKulvarGovdesi` (ölçüm kökü aynı gövdeyi çizer).
+- **Ölçüm kökü kör noktası:** `SKX469RozetOlcumu` yalnız tek çipi ölçüyordu («TERMINAL-KULVAR-CIP», 315 pt, yeşil) → satırı görmedi. Şimdi «TERMINAL-KULVAR» kartın tamamı: TR/EN × AX1/L `tasan=0 olcekli=0`. `kesik=3` kayıtları `yuva=0 /olculemedi` — ViewThatFits'in sıfır yuvalı ölçüm geçişi (aynı satırda değişmemiş TERMINAL-BASLIK da 2 kayıt verdi); çizimde kesik yok (PNG'ler).
+- **Nöbet:** `x443_ax1_train_guard` R18 (+9 mutasyon M160–M168, toplam **164/164**). `x25_olcer_aralik` V1 vakum tabanı 900 → 880 (3 `skTekSatir` küçültmeyen sözleşmeye geçti; 899). Tam filo `SK_SUNUCU_WORKTREE=Server` (ccc47d58 = origin/sk): 701 nöbet, x25 tabanı öncesi 1 kırmızı (bu vakum), sonrası x25 tek başına yeşil.
+- **Build:** Debug + Release `** BUILD SUCCEEDED **` (`~/sk-data/dd/481`).
+- **Kare** (kendi simim `SK-isci-481` iPhone 17 Pro 402 pt iOS 27.0, hesapsız, Debug kökü `-sk_x469_rozet_olcum`): `TF-2017-kanit/x481-kulvar/{tr,en}-{AX1,L}-TERMINAL-KULVAR-ref402.png` + `sim-{tr,en}-{AX1,L}-x469-kok.png` + `{tr,en}-{AX1,L}-sonuc.txt`.
+- **Ölçülemedi:** canlı SK › RANKED › aşağı (kendi simde hesap yok; Release onboarding'de duruyor, `/sk/terminal/lanes` 401) — doğrulama son taramada `SK-ork-2017`. Ölçüm kökünde ⓘ çizilmez (katalog oturumsuz hazır değil); ⓘ ayağı her zaman 16 pt, hesap yukarıda.
+- **Gezerken:** AX1 TR onboarding başlığı «CryptoHighw…» kesik → #485 açıldı. «İMZALI İŞLEM KAYDI» kesiği #483'te.
+- **Kilit:** #137 03:45–03:49 · 04:02–04:03.
+
 ## 2026-11-23 · iOS #474 · SK Terminal FUN ↔ RANKED: tek kök (sahte ÇEVRİMDIŞI + seçilisiz hap + çift `sk.terminal.canli`) · dal `sk-474-terminal-tek-surucu` ← origin/sk 5168837ea · **push yok** (iniş alfanın)
 
 - **Ölçüm** (Debug, kendi klonum `SK-474`, geçici `X474` NSLog + DEBUG dokunuş probu, commit edilmedi; günlükler `TF-2017-kanit/474-kare/{once,sonra}/`):
