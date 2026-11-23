@@ -33,6 +33,15 @@ struct AuthOptions: View {
         "Don't try to feel good. Earn the right to feel proud.",
     ]
 
+    /// #485: karşılama başlığındaki marka adına tek satır kırılma fırsatı (U+200B, görünmez) koyar: «Crypto|Highway».
+    /// Ad sığarsa aynen tek parça; sığmazsa yalnız orada satıra iner (kesme işaretinden «CryptoHighway' / e» değil).
+    /// Markdown (`**…**`) ve sözlükteki satır sonu korunur; dize bayt bayt aynı kalır, yalnız çizim değişir.
+    static func markaBolunur(_ metin: String) -> AttributedString {
+        let bolunur = metin.replacingOccurrences(of: "CryptoHighway", with: "Crypto\u{200B}Highway")
+        let secenek = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: bolunur, options: secenek)) ?? AttributedString(bolunur)
+    }
+
     // ── AN-0 OTOMATİK ANLATI SÜRÜCÜSÜ (2026-08-22, envanter PK-gorsel-02)
     //
     // KUSUR: `currentPage` DEĞERİNİ değiştiren TEK yer aşağıdaki
@@ -160,9 +169,12 @@ struct AuthOptions: View {
                     ThresholdEyebrow(.arrive)
                         .padding(.top, normalizeHeight(20))
 
-                    Text(LocalizedStringKey("welcome_message"))
+                    // #485 (TF AX1 TR 402 pt hesapsız: «CryptoHighway' / e…»): marka adı harf ortasından / kesme işaretinden
+                    // bölünmez, satır kesilmez. Ad tek satırda aynı görünür; sığmazsa yalnız kendi sınırından (Crypto | Highway).
+                    Text(Self.markaBolunur(NSLocalizedString("welcome_message", comment: "")))
                         .font(.inter(normalize(32), weight: .bold))
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(LinearGradient(colors: [Color.brandTunes500, Color.brandCyan], startPoint: .topTrailing, endPoint: .bottomLeading))
                         .padding(.horizontal, normalizeWidth(16))
 

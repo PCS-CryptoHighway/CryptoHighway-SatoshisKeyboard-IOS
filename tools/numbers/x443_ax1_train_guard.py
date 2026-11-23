@@ -90,6 +90,12 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      adın kendi sınırından iki satır («Crypto» / «Highway»; iki parça birleşince aynı ad, harf ortasından bölünme yok);
      parçalar tek yardımcı `markaAdi` (32 pt kalın, `fixedSize()`), VoiceOver tek öğe «CryptoHighway» + başlık. Dosyanın
      hiçbir yerinde (beş sayfa başlığı dahil) `skTekSatir` / `minimumScaleFactor` / `lineLimit(` yok.
+     Sayfa sığmazsa yazı ezilmez: beş sayfa `sayfaKabi` (sığarsa sayfa boyunda ortada, sığmazsa dikey kayar); slogan,
+     dört başlık ve üç alt başlık dikeyde doğal boyunda (`fixedSize(horizontal: false, vertical: true)`).
+     Aynı rol, hesapsız sonraki ekran: `AuthOptions` karşılama başlığı («**CryptoHighway**'e / Hoş geldin», AX1 TR
+     «CryptoHighway' / e…») `markaBolunur` (U+200B yalnız «Crypto|Highway» arasında; markdown + satır sonu korunur) ve
+     dikeyde doğal boyunda; küçültme yok.
+     Hoş geldin amblemi erişilebilirlik boyunda 220 → 150 (yer yazıya kalır; yazı küçülmez).
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -983,6 +989,37 @@ def yasa_485(yasa: dict[str, list[str]]) -> None:
         yasa["R19"].append("hoş geldin sayfasında `markaAdi` dışında çıplak «CryptoHighway» yazısı (doğal en değil, kesilir)")
     if 'accessibilityLabel(Text(verbatim: "CryptoHighway"))' not in hg or ".accessibilityElement(children: .ignore)" not in hg:
         yasa["R19"].append("iki satırlı ad VoiceOver'da tek öğe «CryptoHighway» değil («Crypto», «Highway» diye iki kez okunur)")
+    sayfalar = ("welcomePage", "lfaPage", "streakPage", "forgePage", "finalPage")
+    if any(f"sayfaKabi {{ {s} }}.tag({i})" not in kod for i, s in enumerate(sayfalar)):
+        yasa["R19"].append("beş sayfanın her biri `sayfaKabi` içinde değil — AX1'de sığmayan sayfa yazıları dikeyde ezip «…» ile keser")
+    kb = blok(kod, "private func sayfaKabi<", "\n    }\n") or ""
+    if "ScrollView(.vertical)" not in kb or "minHeight: g.size.height" not in kb:
+        yasa["R19"].append("`sayfaKabi` sığmayan sayfayı kaydırmıyor / sığan sayfayı sayfa boyunda ortalamıyor")
+    for k in ("onboarding.s1.tagline", "lfa.name", "onboarding.s2.subtitle", "onboarding.s3.title", "onboarding.s3.subtitle",
+              "onboarding.quantumReforge", "onboarding.forge.subtitle", "onboarding.s4.title"):
+        m = re.search(r'Text\(AppLocale\.t\("' + re.escape(k) + r'"\)\)((?:\n\s+\.[^\n]+)*)', kod)
+        if not m or ".fixedSize(horizontal: false, vertical: true)" not in m.group(1):
+            yasa["R19"].append(f"«{k}» dikeyde doğal boyunda değil (`fixedSize(horizontal: false, vertical: true)`) — "
+                               "AX1'de tek satıra ezilip kesilir («Streak'ini bü…»)")
+    try:
+        ao = yorumsuz((U / "View/Auth/AuthOptions.swift").read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R19 AuthOptions okunamadı: {e}")
+        ao = ""
+    m = re.search(r'Text\(Self\.markaBolunur\(NSLocalizedString\("welcome_message", comment: ""\)\)\)((?:\n\s+\.[^\n]+)*)', ao)
+    if ao and (not m or 'Text(LocalizedStringKey("welcome_message"))' in ao):
+        yasa["R19"].append("AuthOptions karşılama başlığı `markaBolunur` ile çizilmiyor (AX1 «CryptoHighway' / e…»)")
+    elif ao and ".fixedSize(horizontal: false, vertical: true)" not in m.group(1):
+        yasa["R19"].append("AuthOptions karşılama başlığı dikeyde doğal boyunda değil — üçüncü satır «…» ile kesilir")
+    mb = blok(ao, "static func markaBolunur(", "\n    }\n") or ""
+    if ao and ('"Crypto\\u{200B}Highway"' not in mb or ".inlineOnlyPreservingWhitespace" not in mb):
+        yasa["R19"].append("`markaBolunur` adın kendi sınırına (U+200B) kırılma fırsatı koymuyor ya da satır sonunu / kalın yazıyı korumuyor")
+    for s in KUCULTME:
+        if m and s in m.group(1):
+            yasa["R19"].append(f"AuthOptions karşılama başlığında `{s.strip('.(')}` — küçülür / kesilir")
+    if "private var amblemBoyu: CGFloat { dinamikTip.isAccessibilitySize ? 150 : 220 }" not in kod \
+            or ".frame(width: normalizeHeight(amblemBoyu), height: normalizeHeight(amblemBoyu))" not in hg:
+        yasa["R19"].append("hoş geldin amblemi AX1'de yazıya yer bırakmıyor (220 sabit) — sayfa 1 ekrana sığmaz, son satır kayar")
     ma = blok(kod, "private func markaAdi(", "\n    }\n") or ""
     if ".fixedSize()" not in ma or ".font(.inter(32, weight: .bold))" not in ma:
         yasa["R19"].append("`markaAdi` doğal eninde tek satır (`fixedSize()`) / tek punto (32 pt kalın) değil")

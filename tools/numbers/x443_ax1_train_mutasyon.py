@@ -59,6 +59,7 @@ STRK = U / "SK/Ekranlar/SKStreakKoku.swift"
 ARKB = U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
 P06P = U / "SK/Train/SKP06Parcalari.swift"
 ONB = U / "View/Onboarding/Onboarding.swift"
+AUTHO = U / "View/Auth/AuthOptions.swift"
 P07P = U / "SK/Train/SKP07Parcalari.swift"
 LIKP = U / "SK/Train/Kalip/SKKalipLikidite.swift"
 ACT = U / "NewComponents/Activity"
@@ -67,7 +68,7 @@ AMKT = ACT / "CryptoMarketActivityCard.swift"
 ADLY = ACT / "DailyChallengeActivityCard.swift"
 ALFA = ACT / "LFAActivityCard.swift"
 AALT = ACT / "ActivityKartAltSatiri.swift"
-KORUNAN = [ONB, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [ONB, AUTHO, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -320,6 +321,26 @@ MUT = [
     ("M165 iki satırlı ad VoiceOver'da iki öğe", ONB, '                .accessibilityLabel(Text(verbatim: "CryptoHighway"))\n', "", "R19"),
     ("M166 çıplak ad markaAdi dışında", ONB, "                Text(AppLocale.t(\"onboarding.s1.tagline\"))",
      "                Text(\"CryptoHighway\")\n                Text(AppLocale.t(\"onboarding.s1.tagline\"))", "R19"),
+    ("M167 hoş geldin sayfası kaydırma kabı dışında", ONB, "sayfaKabi { welcomePage }.tag(0)", "welcomePage.tag(0)", "R19"),
+    ("M168 kaydırma kabı sığan sayfayı ortalamıyor", ONB, "                    .frame(maxWidth: .infinity, minHeight: g.size.height)",
+     "                    .frame(maxWidth: .infinity)", "R19"),
+    ("M169 slogan yeniden dikeyde ezilir (Streak'ini bü…)", ONB,
+     "                    .multilineTextAlignment(.center)\n                    .fixedSize(horizontal: false, vertical: true)\n            }\n\n            // ─",
+     "                    .multilineTextAlignment(.center)\n            }\n\n            // ─", "R19"),
+    ("M170 Quantum Reforge başlığı dikeyde ezilir", ONB,
+     'Text(AppLocale.t("onboarding.quantumReforge"))\n                    .font(.inter(24, weight: .bold))\n                    .foregroundStyle(Color.rdlMetin)\n                    .multilineTextAlignment(.center)\n                    .fixedSize(horizontal: false, vertical: true)',
+     'Text(AppLocale.t("onboarding.quantumReforge"))\n                    .font(.inter(24, weight: .bold))\n                    .foregroundStyle(Color.rdlMetin)\n                    .multilineTextAlignment(.center)', "R19"),
+    ("M171 AuthOptions başlığı yeniden düz anahtar (CryptoHighway' / e…)", AUTHO,
+     'Text(Self.markaBolunur(NSLocalizedString("welcome_message", comment: "")))', 'Text(LocalizedStringKey("welcome_message"))', "R19"),
+    ("M172 markaBolunur kırılma fırsatı koymuyor", AUTHO, 'with: "Crypto\\u{200B}Highway")', 'with: "CryptoHighway")', "R19"),
+    ("M173 AuthOptions başlığı dikeyde ezilir", AUTHO,
+     "                        .multilineTextAlignment(.center)\n                        .fixedSize(horizontal: false, vertical: true)\n                        .foregroundStyle(LinearGradient",
+     "                        .multilineTextAlignment(.center)\n                        .foregroundStyle(LinearGradient", "R19"),
+    ("M174 AuthOptions başlığı küçülür", AUTHO,
+     "                        .fixedSize(horizontal: false, vertical: true)\n                        .foregroundStyle(LinearGradient",
+     "                        .fixedSize(horizontal: false, vertical: true)\n                        .minimumScaleFactor(0.6)\n                        .foregroundStyle(LinearGradient", "R19"),
+    ("M175 markaBolunur satır sonunu yutar", AUTHO, "(interpretedSyntax: .inlineOnlyPreservingWhitespace)", "(interpretedSyntax: .full)", "R19"),
+    ("M176 amblem AX1'de yine 220", ONB, "dinamikTip.isAccessibilitySize ? 150 : 220", "dinamikTip.isAccessibilitySize ? 220 : 220", "R19"),
 ]
 
 
