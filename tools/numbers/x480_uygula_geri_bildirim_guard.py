@@ -107,7 +107,10 @@ def main() -> int:
     if hatalar:
         print(f"🔴 X480 UYGULA GERİ BİLDİRİMİ KIRIK — {len(hatalar)} ihlal")
         return 1
-    print("✅ X480 UYGULA GERİ BİLDİRİMİ TUTUYOR — Y1 sayfa söyler · Y2 kısmi tost · Y3 error: String?")
+    failed_dali = len(re.findall(r'\.status\s*==\s*"FAILED"', tost))
+    hata_okuma = sayfa.count("signalVM.executeError")
+    print(f"✅ X480 UYGULA GERİ BİLDİRİMİ TUTUYOR — 3 yasa · 3 dosya · FAILED dalı {failed_dali} · "
+          f"sayfa hata okuması {hata_okuma}")
     return 0
 
 
