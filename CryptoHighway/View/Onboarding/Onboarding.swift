@@ -17,7 +17,18 @@ struct Onboarding: View {
     @Environment(\.dynamicTypeSize) private var dinamikTip
     var onFinished: () -> Void = {}
 
-    @State private var currentPage: Int = 0
+    @State private var currentPage: Int = Onboarding.ilkSayfa
+    /// #485 ölçüm kökü (yalnız DEBUG): `-sk_x485_onboarding_sayfa N` onboarding'i N. sayfadan açar (simülatörde dokunuşsuz
+    /// kare). Release'de her zaman 0.
+    private static var ilkSayfa: Int {
+        #if DEBUG
+        let arg = ProcessInfo.processInfo.arguments
+        guard let i = arg.firstIndex(of: "-sk_x485_onboarding_sayfa"), i + 1 < arg.count, let n = Int(arg[i + 1]) else { return 0 }
+        return min(max(n, 0), 4)
+        #else
+        return 0
+        #endif
+    }
     // The Oath — final sayfa kader-seçim töreni; üç dünya sıralı reveal olur.
     @State private var oathRevealed: Bool = false
     private let totalPages = 5
@@ -51,11 +62,11 @@ struct Onboarding: View {
 
                 // Pageable carousel
                 TabView(selection: $currentPage) {
-                    welcomePage.tag(0)
-                    lfaPage.tag(1)
-                    streakPage.tag(2)
-                    forgePage.tag(3)
-                    finalPage.tag(4)
+                    sayfaKabi { welcomePage }.tag(0)
+                    sayfaKabi { lfaPage }.tag(1)
+                    sayfaKabi { streakPage }.tag(2)
+                    sayfaKabi { forgePage }.tag(3)
+                    sayfaKabi { finalPage }.tag(4)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(.easeInOut(duration: 0.25), value: currentPage)
@@ -123,29 +134,43 @@ struct Onboarding: View {
 
     // MARK: - Page 1: Welcome
 
+    private var amblemBoyu: CGFloat { dinamikTip.isAccessibilitySize ? 150 : 220 }
+
     private var welcomePage: some View {
         VStack(spacing: normalizeHeight(24)) {
             Spacer()
 
+            // #485: erişilebilirlik metin boyunda (AX1) yer yazıya kalır — amblem 220 → 150; yazılar küçülmez. Yine
+            // sığmazsa sayfa kayar (`sayfaKabi`).
             Image("cryptohighway")
                 .resizable()
                 .scaledToFit()
-                .frame(width: normalizeHeight(220), height: normalizeHeight(220))
+                .frame(width: normalizeHeight(amblemBoyu), height: normalizeHeight(amblemBoyu))
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("onboarding.s1.eyebrow"))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .rdlYazi(.bolum)
 
-                Text("CryptoHighway")
-                    .font(.inter(32, weight: .bold))
-                    .foregroundStyle(Color.brandCyan)
+                // #485 (TF AX1 TR 402 pt «CryptoHighw…»): marka adı kesilmez, küçülmez, harf ortasından bölünmez.
+                // Tek satır doğal eninde sığmazsa adın kendi sınırından (Crypto | Highway) iki satır; yazım aynı.
+                ViewThatFits(in: .horizontal) {
+                    markaAdi(Text("CryptoHighway"))
+                    VStack(spacing: 0) {
+                        markaAdi(Text(verbatim: "Crypto"))
+                        markaAdi(Text(verbatim: "Highway"))
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(AppLocale.t("a11y.brand.mark"))
+                .accessibilityAddTraits(.isHeader)
 
                 // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
                 Text(AppLocale.t("onboarding.s1.tagline"))
                     .font(.inter(16, weight: .medium))
                     .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // ─────────────────────────────────────────────────────────────
@@ -191,6 +216,29 @@ struct Onboarding: View {
         .padding(.horizontal, normalizeWidth(20))
     }
 
+    /// #485: AX1'de sayfa ekrana sığmayınca SwiftUI dikey yer için yazıları tek satıra ezip «…» ile kesiyordu (marka
+    /// adı iki satıra inince slogan «Streak'ini bü…»). Sayfa içeriği sığarsa eskisi gibi ortada durur (en az sayfa boyu),
+    /// sığmazsa dikey kayar; hiçbir yazı ezilmez, küçülmez.
+    private func sayfaKabi<Icerik: View>(@ViewBuilder _ icerik: () -> Icerik) -> some View {
+        let govde = icerik()
+        return GeometryReader { g in
+            ScrollView(.vertical) {
+                govde
+                    .frame(maxWidth: .infinity, minHeight: g.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+        }
+    }
+
+    /// #485: marka adının tek parçası — doğal eninde tek satır (`fixedSize`), satır sınırı / ölçek tabanı yok.
+    private func markaAdi(_ metin: Text) -> some View {
+        metin
+            .font(.inter(32, weight: .bold))
+            .foregroundStyle(Color.brandCyan)
+            .fixedSize()
+    }
+
     // MARK: - Page 2: LFA Core
 
     private var lfaPage: some View {
@@ -215,10 +263,14 @@ struct Onboarding: View {
                 Text(AppLocale.t("lfa.name"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(AppLocale.t("onboarding.s2.subtitle"))
                     .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.brandCyan)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -258,10 +310,14 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s3.title"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(AppLocale.t("onboarding.s3.subtitle"))
                     .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -303,10 +359,14 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.quantumReforge"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(AppLocale.t("onboarding.forge.subtitle"))
                     .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -340,6 +400,7 @@ struct Onboarding: View {
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .opacity(oathRevealed ? 1 : 0)
             .animation(RDLMotion.honest(RDLMotion.arrive), value: oathRevealed)

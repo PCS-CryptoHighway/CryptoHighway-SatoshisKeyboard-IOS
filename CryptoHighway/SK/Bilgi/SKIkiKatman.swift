@@ -446,13 +446,24 @@ struct SKYuzeyEtiketi: View {
     var dilAnahtari: String?
     var bilgi: String?
     var canli: [SKCanliDeger] = []
+    /// #483 (TF 2017 son tarama 13, EN AX1 Terminal «SIGNED TRADE RECORD» sütun başlığı «TRADE · … · P…» kesik): `true` →
+    /// etiket SARAR (aynı rol, aynı punto ve renk; sözcük arasından), hiç küçülmez. L'de sığan etiket tek satırda kalır.
+    /// Varsayılan tek satır sözleşmesi (öteki yüzeyler değişmez).
+    var sarar = false
 
     var body: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
-                .rdlYazi(.etiket)
-                .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+            if sarar {
+                Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skSatirSarar()
+            } else {
+                Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+            }
             if let bilgi {
                 SKBilgiDugmesi(kimlik: bilgi, canli: canli)
             }

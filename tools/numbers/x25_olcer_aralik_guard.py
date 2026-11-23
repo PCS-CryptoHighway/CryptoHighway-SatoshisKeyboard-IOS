@@ -22,7 +22,8 @@ zincirindeki her elle aralık `skHarfAraligi(x)`ten geçer (aynı çizim, ölç�
      de aynı çizim · P5 Text'e yapışık aralık ezilemez (yasak A3'ün gerekçesi; SwiftUI değişirse nöbet söyler).
   A3 ZİNCİR — `CryptoHighway/**/*.swift`te her `.skTekSatir()` ifadesi (parantez/küme dengeli geri tarama: kabın
      içindeki yazılar dahil) `.tracking(` / `.kerning(` taşımaz; `SKIkiKatman.swift` (yardımcının evi) hariç.
-  V1 VAKUM — en az 900 `skTekSatir` ifadesi tarandı, prob 5 iddia koştu.
+  V1 VAKUM — en az 886 `skTekSatir` ifadesi tarandı, prob 5 iddia koştu. (#481 + #483 + #485: AX1 rol kuralı tek satır sözleşmesini
+     küçültmeyen sözleşmeye taşıdıkça ifade sayısı DÜŞER — 900 → 886 ölçülen; taban vakum tabanıdır, kapsam sınırı değil.)
 """
 from __future__ import annotations
 
@@ -36,7 +37,12 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X25_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 KATMAN = UYG / "SK/Bilgi/SKIkiKatman.swift"
-ASGARI_IFADE = 900
+# #481 (Ranked kulvar kartı) + #483 (imzalı işlem kaydı · karne · açık kart başlığı) yazıları tek satır sözleşmesinden
+# küçültmeyen / saran sözleşmeye taşıdı (rol kuralı; `x443_ax1_train_guard` R18 + R19); #485 (onboarding + AuthOptions marka
+# adı, R20) `skTekSatir` taşıyan yazıya dokunmadı (o dosyalarda ifade yoktu). Üç taşımadan sonra birleşik ağaçta ölçülen
+# sayı 886 (2026-11-23, `python3 tools/numbers/x25_olcer_aralik_guard.py`) → taban tek değer, ölçülen sayının kendisi: 900 → 886.
+# Yeni bir taşıma sayıyı düşürürse taban o işte yeniden ölçülüp indirilir (vakum çapası, kapsam sınırı değil).
+ASGARI_IFADE = 886
 DEV = {**os.environ, "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"}
 
 CAPALAR = [

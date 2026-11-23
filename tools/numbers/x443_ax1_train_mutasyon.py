@@ -58,6 +58,8 @@ COINA = U / "Components/CryptoMarket/CoinAction.swift"
 STRK = U / "SK/Ekranlar/SKStreakKoku.swift"
 ARKB = U / "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
 P06P = U / "SK/Train/SKP06Parcalari.swift"
+ONB = U / "View/Onboarding/Onboarding.swift"
+AUTHO = U / "View/Auth/AuthOptions.swift"
 P07P = U / "SK/Train/SKP07Parcalari.swift"
 LIKP = U / "SK/Train/Kalip/SKKalipLikidite.swift"
 ACT = U / "NewComponents/Activity"
@@ -66,7 +68,11 @@ AMKT = ACT / "CryptoMarketActivityCard.swift"
 ADLY = ACT / "DailyChallengeActivityCard.swift"
 ALFA = ACT / "LFAActivityCard.swift"
 AALT = ACT / "ActivityKartAltSatiri.swift"
-KORUNAN = [APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KULV = U / "SK/Terminal/SKKulvarPaneli.swift"
+X469 = U / "SK/Terminal/SKX469RozetOlcumu.swift"
+GECM = U / "SK/Terminal/SKIslemGecmisi.swift"
+POZP = U / "SK/Terminal/SKPozisyonPaneli.swift"
+KORUNAN = [ONB, AUTHO, KULV, X469, GECM, POZP, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -304,8 +310,93 @@ MUT = [
      "HStack(spacing: normalizeWidth(8)) { countdownPill; Spacer(); enterCTA }", "R17"),
     ("M159 açıklama yeniden iki satırda kesilir", AMKT, ".skSatirSarar()   // #470: açıklama iki satırda kesilmez",
      ".lineLimit(2)   // #470: açıklama iki satırda kesilmez", "R17"),
+    # R18 — #481 Ranked › KEYS KULVARLARI kartı (AX1 sola taşma)
+    ("M160 gizlilik satırı yeniden tek HStack (kart sola taşar)", KULV,
+     "            ViewThatFits(in: .horizontal) {\n                HStack(spacing: normalize(6)) {\n                    canliGizleCipi",
+     "            Group {\n                HStack(spacing: normalize(6)) {\n                    canliGizleCipi", "R18"),
+    ("M161 gizlilik yığın dalı ⓘ'yi düşürür", KULV,
+     "                        kopyaEngelleCipi\n                        SKBilgiDugmesi(kimlik: \"craft.privacy\")",
+     "                        kopyaEngelleCipi", "R18"),
+    ("M162 gizlilikte çip elle (yardımcı dışı)", KULV,
+     "                HStack(spacing: normalize(6)) {\n                    canliGizleCipi",
+     "                HStack(spacing: normalize(6)) {\n                    SKYuzdeCipi(etiket: \"\", sikisik: true) {}\n                    canliGizleCipi", "R18"),
+    ("M163 başlık satırı yeniden tek HStack", KULV,
+     "        ViewThatFits(in: .horizontal) {\n            HStack(spacing: normalize(6)) {\n                baslik",
+     "        Group {\n            HStack(spacing: normalize(6)) {\n                baslik", "R18"),
+    ("M164 başlık doğal eninde değil", KULV,
+     "RANKED · KEYS LANES\"))\n            .fixedSize()", "RANKED · KEYS LANES\"))", "R18"),
+    ("M165 kesim sayacı yeniden küçülür", KULV,
+     ".monospacedDigit()\n                        .skSatirSarar(dogalEn: true)", ".monospacedDigit()\n                        .skTekSatir()", "R18"),
+    ("M166 Leaderboards yeniden skTekSatir", KULV,
+     "                        .rdlYazi(.dugme)\n                        .skSatirSarar()", "                        .rdlYazi(.dugme)\n                        .skTekSatir()", "R18"),
+    ("M167 panel ortak gövdeyi bırakır", KULV, "SKKulvarGovdesi(kayit: k) {", "SKKulvarGovdesiEski(kayit: k) {", "R18"),
+    ("M168 ölçüm kökü yine yalnız tek çip ölçer", X469,
+     "SKKulvarGovdesi(kayit: kulvarKaydi(), tahtalar: {})", "SKYuzdeCipi(etiket: \"\", sikisik: true, sec: {})", "R18"),
+    # R19 — #483 imzalı işlem kaydı · karne · açık kart başlığı (EN AX1 kesik)
+    ("M169 kayıt başlığı yeniden tek satır", GECM, 'value: "SIGNED TRADE RECORD"), sarar: true)', 'value: "SIGNED TRADE RECORD"))', "R19"),
+    ("M170 sütun adları okuma birimi değil", GECM, '.components(separatedBy: " · ").map(SKOkumaBirimi.bir).joined(separator: " · ")', '', "R19"),
+    ("M171 SKYuzeyEtiketi sarar dalı yeniden küçülür", IKI, "                    .foregroundStyle(Color.rdlSoluk)\n                    .skSatirSarar()\n            } else {", "                    .foregroundStyle(Color.rdlSoluk)\n                    .skTekSatir()\n            } else {", "R19"),
+    ("M172 satır kartı ilk sırası yeniden HStack", GECM, "            SKDefterIkiYan(sol: { sarar in\n                Text(verbatim: AppLocale.t(long",
+     "            HStack(spacing: normalize(6)) { Spacer(minLength: 0) }\n            SKDefterIkiYan(sol: { sarar in\n                Text(verbatim: AppLocale.t(long", "R19"),
+    ("M173 PnL yüzdesi yeniden kesilir", GECM, "                    .multilineTextAlignment(.trailing)\n                    .skSatirSarar(dogalEn: !sarar)",
+     "                    .multilineTextAlignment(.trailing)\n                    .skTekSatir()", "R19"),
+    ("M174 maliyet sırası yeniden tek satır", GECM, "                .foregroundStyle(kayit.reason == \"liquidation\" ? Color.rdlZarar : Color.rdlSoluk)\n                .skSatirSarar()",
+     "                .foregroundStyle(kayit.reason == \"liquidation\" ? Color.rdlZarar : Color.rdlSoluk)\n                .lineLimit(1)", "R19"),
+    ("M175 maliyet okuma birimi değil", GECM, 'SKOkumaBirimi.bir(AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili)))',
+     'AppLocale.t("sk.terminal.kayit.maliyet", SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili))', "R19"),
+    ("M176 imza sırası tek HStack", GECM, "                ViewThatFits(in: .horizontal) {\n                    HStack(spacing: normalize(6)) {\n                        Spacer(minLength: 0)\n                        imzaKodu(kod)",
+     "                Group {\n                    HStack(spacing: normalize(6)) {\n                        Spacer(minLength: 0)\n                        imzaKodu(kod)", "R19"),
+    ("M177 imza kodu yeniden küçülür", GECM, "            .foregroundStyle(Color.rdlSoluk)\n            .skSatirSarar(dogalEn: true)\n    }",
+     "            .foregroundStyle(Color.rdlSoluk)\n            .minimumScaleFactor(0.76)\n    }", "R19"),
+    ("M178 açık kart başlığı yeniden HStack + Spacer", POZP, "    private func baslik(_ m: SKPozisyonIsareti?) -> some View {\n        SKDefterIkiYan(sol: { sarar in",
+     "    private func baslik(_ m: SKPozisyonIsareti?) -> some View {\n        HStack { Spacer(minLength: 0) }\n        return SKDefterIkiYan(sol: { sarar in", "R19"),
+    ("M179 karne başlığı yeniden HStack", POZP, "            SKDefterIkiYan(sol: { sarar in\n                VStack(alignment: .leading, spacing: normalize(4)) {\n                    Text(verbatim: SKPozisyonKarti.taraf(long, kayit.marketId",
+     "            HStack(alignment: .top) {\n                VStack(alignment: .leading, spacing: normalize(4)) {\n                    Text(verbatim: SKPozisyonKarti.taraf(long, kayit.marketId", "R19"),
+    ("M180 karne yüzdesi yeniden kesilir", POZP, "                        .foregroundStyle(skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))\n                        .skSatirSarar(dogalEn: true)",
+     "                        .foregroundStyle(skYuzdeYonRengi(SKSanalDolar.pnlYuzdesi(kayit.pnlPct, tutar: kayit.pnlNetUsd)))\n                        .skTekSatir()", "R19"),
+    ("M181 CH_13 satırı yeniden HStack + Spacer", POZP, "            SKDefterIkiYan(sol: { sarar in\n                Text(verbatim: SKPozisyonKarti.taraf(long, pozisyon.marketId, pozisyon.leverage))",
+     "            HStack { Spacer(minLength: 0) }\n            SKDefterIkiYan(sol: { sarar in\n                Text(verbatim: SKPozisyonKarti.taraf(long, pozisyon.marketId, pozisyon.leverage))", "R19"),
+    ("M182 taraf yazısı okuma birimsiz", POZP, '([SKOkumaBirimi.bir((long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")) + " " + marketId,\n          SKOkumaBirimi.bir("· " + SKKlavyeMerdiveni.kaldiracYazisi(kaldirac, dil: AppLocale.paraDili))]',
+     '([(long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short") + " " + marketId,\n          "· " + SKKlavyeMerdiveni.kaldiracYazisi(kaldirac, dil: AppLocale.paraDili)]', "R19"),
+    ("M183 karne düğmesi yeniden küçülür", POZP, ".skSatirSarar(dogalEn: true)   // #483: düğme sözü küçülmez", ".skTekSatir()   // #483: düğme sözü küçülmez", "R19"),
+    ("M184 karne taraf yazısı yardımcıdan kopar", POZP, "Text(verbatim: SKPozisyonKarti.taraf(long, kayit.marketId, kayit.leverage))",
+     "Text(verbatim: kayit.marketId)", "R19"),
+    ("M185 karne makbuz satırları yeniden küçülür", POZP, "            .environment(\\.skKotasyonEtiketiSarar, true)\n            // dil-rol K11", "            // dil-rol K11", "R19"),
     ("M120 başka Train dosyasında tavanlı sütun", P17K, "        SKDefterIzgarasi(basliklar: baslik.map",
      "        Text(verbatim: \"\").frame(maxWidth: normalizeWidth(48)).skTekSatir()\n        SKDefterIzgarasi(basliklar: baslik.map", "R12"),
+    ("M186 marka adı yeniden tek Text (CryptoHighw…)", ONB, "                ViewThatFits(in: .horizontal) {\n                    markaAdi(Text(\"CryptoHighway\"))",
+     "                Group {\n                    markaAdi(Text(\"CryptoHighway\"))", "R20"),
+    ("M187 marka adı harf ortasından bölünür", ONB, 'markaAdi(Text(verbatim: "Crypto"))\n                        markaAdi(Text(verbatim: "Highway"))',
+     'markaAdi(Text(verbatim: "CryptoHigh"))\n                        markaAdi(Text(verbatim: "way"))', "R20"),
+    ("M188 marka adı doğal en değil", ONB, "            .foregroundStyle(Color.brandCyan)\n            .fixedSize()\n",
+     "            .foregroundStyle(Color.brandCyan)\n", "R20"),
+    ("M189 marka adı yeniden küçülür", ONB, "            .foregroundStyle(Color.brandCyan)\n            .fixedSize()\n",
+     "            .foregroundStyle(Color.brandCyan)\n            .minimumScaleFactor(0.6)\n            .fixedSize()\n", "R20"),
+    ("M190 sayfa başlığı tek satırda kesilir", ONB, '                Text(AppLocale.t("lfa.name"))\n                    .font(.inter(24, weight: .bold))',
+     '                Text(AppLocale.t("lfa.name"))\n                    .font(.inter(24, weight: .bold))\n                    .lineLimit(1)', "R20"),
+    ("M191 iki satırlı ad VoiceOver'da iki öğe", ONB, '                .accessibilityLabel(AppLocale.t("a11y.brand.mark"))\n', "", "R20"),
+    ("M192 çıplak ad markaAdi dışında", ONB, "                Text(AppLocale.t(\"onboarding.s1.tagline\"))",
+     "                Text(\"CryptoHighway\")\n                Text(AppLocale.t(\"onboarding.s1.tagline\"))", "R20"),
+    ("M193 hoş geldin sayfası kaydırma kabı dışında", ONB, "sayfaKabi { welcomePage }.tag(0)", "welcomePage.tag(0)", "R20"),
+    ("M194 kaydırma kabı sığan sayfayı ortalamıyor", ONB, "                    .frame(maxWidth: .infinity, minHeight: g.size.height)",
+     "                    .frame(maxWidth: .infinity)", "R20"),
+    ("M195 slogan yeniden dikeyde ezilir (Streak'ini bü…)", ONB,
+     "                    .multilineTextAlignment(.center)\n                    .fixedSize(horizontal: false, vertical: true)\n            }\n\n            // ─",
+     "                    .multilineTextAlignment(.center)\n            }\n\n            // ─", "R20"),
+    ("M196 Quantum Reforge başlığı dikeyde ezilir", ONB,
+     'Text(AppLocale.t("onboarding.quantumReforge"))\n                    .font(.inter(24, weight: .bold))\n                    .foregroundStyle(Color.rdlMetin)\n                    .multilineTextAlignment(.center)\n                    .fixedSize(horizontal: false, vertical: true)',
+     'Text(AppLocale.t("onboarding.quantumReforge"))\n                    .font(.inter(24, weight: .bold))\n                    .foregroundStyle(Color.rdlMetin)\n                    .multilineTextAlignment(.center)', "R20"),
+    ("M197 AuthOptions başlığı yeniden düz anahtar (CryptoHighway' / e…)", AUTHO,
+     'Text(Self.markaBolunur(AppLocale.t("welcome_message")))', 'Text(LocalizedStringKey("welcome_message"))', "R20"),
+    ("M198 markaBolunur kırılma fırsatı koymuyor", AUTHO, 'with: "Crypto\\u{200B}Highway")', 'with: "CryptoHighway")', "R20"),
+    ("M199 AuthOptions başlığı dikeyde ezilir", AUTHO,
+     "                        .multilineTextAlignment(.center)\n                        .fixedSize(horizontal: false, vertical: true)\n                        .foregroundStyle(LinearGradient",
+     "                        .multilineTextAlignment(.center)\n                        .foregroundStyle(LinearGradient", "R20"),
+    ("M200 AuthOptions başlığı küçülür", AUTHO,
+     "                        .fixedSize(horizontal: false, vertical: true)\n                        .foregroundStyle(LinearGradient",
+     "                        .fixedSize(horizontal: false, vertical: true)\n                        .minimumScaleFactor(0.6)\n                        .foregroundStyle(LinearGradient", "R20"),
+    ("M201 markaBolunur satır sonunu yutar", AUTHO, "(interpretedSyntax: .inlineOnlyPreservingWhitespace)", "(interpretedSyntax: .full)", "R20"),
+    ("M202 amblem AX1'de yine 220", ONB, "dinamikTip.isAccessibilitySize ? 150 : 220", "dinamikTip.isAccessibilitySize ? 220 : 220", "R20"),
 ]
 
 
@@ -345,7 +436,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 + #483 + #485 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 

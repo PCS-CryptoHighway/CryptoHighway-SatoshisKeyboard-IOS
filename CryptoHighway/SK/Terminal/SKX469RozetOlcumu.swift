@@ -6,7 +6,7 @@
 //  #469 (TF 2017): `.rdlYazi(.rozet)` puntosu SKRozet dışında ≈ 80 zincirde elle çiziliyordu; çoğu `skTekSatir` ile
 //  AX1'de küçülüyor, bir kısmı 18 pt sabit boylu. denetci-3 (#458): AX1 TR Terminal fiyat satırı «son görülen … ·…
 //  FK6JTC1W» ve grafik üstü «… · 7…» «…» ile kesik. Bu kök `-sk_x469_rozet_olcum` ile oturumsuz açılır ve süpürülen
-//  GERÇEK bileşenleri (Terminal grafik başlığı + canlılık katmanı · akış rozeti · emir yüzde çipi · Arcade sonuç
+//  GERÇEK bileşenleri (Terminal grafik başlığı + canlılık katmanı · akış rozeti · emir yüzde çipi · Ranked kulvar kartı (#481) · Arcade sonuç
 //  şeridi + miktar çipleri · P06 iki plan tablosu · P07 tahmin sütunu · Örs rozeti · Terminal pili) ref402 ölçümüyle
 //  (iPhone 17 Pro 402 pt, simin yazı boyu — `simctl ui content_size`) çizer ve sayar:
 //   · KESİK / ÖLÇEKLİ — kalan her `skTekSatir` yazısının gereken ölçeği (`SKTekSatirOlcumu`, #458 yöntemi);
@@ -49,9 +49,13 @@ struct SKX469RozetOlcumu: View {
                 SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.max", value: "MAX"), sikisik: true, sec: {})
                 SKOrsRozet(metin: AppLocale.t("sk.ors.merdiven.sizinki", value: "YOUR KEYBOARD"), renk: .rdlVurgu)
             })),
-            // Kulvar paneli en uzun çip sözü (SKKulvarPaneli: tek başına satırda, sıkışık).
-            ("TERMINAL-KULVAR-CIP", terminal, AnyView(
-                SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.kulvar.canliGizle", value: "Hide live positions"), sikisik: true, sec: {}))),
+            // #481: kulvar KARTININ tamamı (eskiden yalnız tek çip ölçülüyordu; çip satırda tek değil, iki çip + ⓘ yan yana
+            // olduğundan AX1'de kart sola taştı ve ölçüm görmedi). Gerçek gövde `SKKulvarGovdesi`, kartın iç payı ile;
+            // kanıt karesinin hâli: iki kulvar «henüz Ranked işlemi yok», kesim 39 dk sonra.
+            ("TERMINAL-KULVAR", terminal, AnyView(
+                SKKulvarGovdesi(kayit: kulvarKaydi(), tahtalar: {})
+                    .padding(RDLOlcu.yogunKartIcBosluk)
+                    .environment(\.skDurumSarar, true))),
             ("TERMINAL-PIL", terminal, AnyView(SKTerminalPili(secim: .constant(.coins)))),
             ("ARCADE", kart, AnyView(VStack(alignment: .leading, spacing: normalize(8)) {
                 SKSonucSeridi(sonuclar: ["up", "down", "flat", "up", "up"], seri: SKArcadeSeriDTO(side: "up", count: 3))
@@ -70,6 +74,13 @@ struct SKX469RozetOlcumu: View {
                                baglaniyor: s == "BTC", sec: { _ in })
             })),
         ]
+    }
+
+    /// Kanıt karesindeki kulvar kaydı (işlem yok · kesim 39 dk sonra), sunucunun `cutoffAt` biçiminde.
+    static func kulvarKaydi() -> SKKulvarDTO {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return SKKulvarDTO(tradePnlAvg: nil, accountPct: nil, cutoffAt: f.string(from: Date().addingTimeInterval(39 * 60)))
     }
 
     var body: some View {
