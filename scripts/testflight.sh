@@ -1,7 +1,23 @@
 #!/bin/bash
 # CryptoHighway — TestFlight'a TEK KOMUTLA arşivle + imzala + yükle.
 #
-# ⚠ BİR KEZLİK ELLE ADIM (2026-08-12'de ölçüldü, otomatikleştirilemez):
+# 🔐 İMZA OTOMASYONU (#497, Reader 2026-11-24 «imza atmak istemiyorum
+#   otomasyona al bu isi»). Arşiv adımı artık KEYCHAIN'E HİÇ BAŞVURMAZ:
+#   arşiv İMZASIZ derlenir (CODE_SIGNING_ALLOWED=NO) ve betik onu ad-hoc
+#   imzalar (`codesign -s -`: özel anahtar yok, anahtarlık penceresi çıkamaz);
+#   entitlements bu ad-hoc imzaya gömülür («arşiv imzası» kapısı ölçer).
+#   Dağıtım imzasını
+#   export adımı ASC API anahtarıyla (`-authenticationKey*`) atar; bu Mac'te
+#   YEREL bir "Apple Distribution" kimliği varsa Xcode onu seçer (keychain) —
+#   Kapı İ0 bunu 25 sn'lik sondayla ölçer, asılmak yerine durur. Tam
+#   keychain'siz yol: yerel kimlik yok → Xcode bulutta imzalar (Apple:
+#   Cloud-managed certificates). O tek seferlik adım Reader'ındır (İ0 notu).
+#   Kuru koşu: `bash scripts/testflight.sh --kuru` — bütün kapılar + arşiv +
+#   export (.ipa), YÜKLEME YOK, build numarası ARTMAZ, pbxproj geri alınır.
+#   Aşağıdaki 08-12 notu TARİHÇEDİR (arşivin Apple Development imzası
+#   11-14'te de konsol başka kullanıcıdayken asıldı — ORKESTRA.md Tuzaklar).
+#
+# ⚠ (TARİHÇE) BİR KEZLİK ELLE ADIM (2026-08-12'de ölçüldü):
 #
 #   `codesign`, **Apple Distribution** anahtarıyla çağrıldığında bu makinede
 #   SÜRESİZ ASILIYOR. Ölçüm: tek bir framework'ü Distribution kimliğiyle
@@ -35,7 +51,28 @@ set -e
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 cd "$(dirname "$0")/.."
 PBX=CryptoHighway.xcodeproj/project.pbxproj
+
+# ── KURU KOŞU (#497) ─────────────────────────────────────────────────────────
+#   `--kuru`: yükleme YOK (export hedefi), build numarası ARTMAZ, pbxproj ve
+#   teslim-log'a dokunulmaz; çıkışta pbxproj koşu öncesi baytına döner.
+#   Kapıların HEPSİ aynen koşar — kuru koşu kapı atlamaz.
+KURU=0
+for A in "$@"; do
+  case "$A" in
+    --kuru) KURU=1 ;;
+    *) echo "🔴 bilinmeyen argüman: $A (yalnız --kuru)"; exit 1 ;;
+  esac
+done
+if [ "$KURU" = 1 ]; then
+  CHW_UPLOAD=0
+  [ -z "$CHW_BUILD" ] || { echo "🔴 --kuru build numarası almaz (CHW_BUILD verildi) — numara harcanmaz"; exit 1; }
+  PBX_YEDEK=$(mktemp -t chw-kuru-pbx)
+  cp "$PBX" "$PBX_YEDEK"
+  trap 'cmp -s "$PBX_YEDEK" "$PBX" || cp "$PBX_YEDEK" "$PBX"; rm -f "$PBX_YEDEK"' EXIT
+  echo "== KURU KOŞU: yükleme yok · build numarası artmaz · pbxproj geri alınır =="
+fi
 WORK=${CHW_WORK:-$HOME/Library/Developer/Xcode/DerivedData/chw-tf}
+[ "$KURU" = 1 ] && WORK=${CHW_WORK:-$HOME/Library/Developer/Xcode/DerivedData/chw-tf-kuru}
 mkdir -p "$WORK"
 
 # ── 🔴 KAPI P — PAKET PİNLERİ (X179, 2026-11-13) ────────────────────────────
@@ -400,20 +437,140 @@ KOSAN_NOBET=$(printf '%s' "$NOB_OZET" | grep -oE '[0-9]+' | head -1 || true)
 echo "   🛡 nöbet: $KOSAN_NOBET koştu · diskte $DISK_NOBET keşfedildi (iki bağımsız sayım EŞİT)"
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── 🔐 KAPI İ0 — EXPORT İMZA YOLU: BULUT MU, KEYCHAIN Mİ? (#497) ────────────
+# ÖLÇÜLDÜ (TF 2017, 2026-11-24 03:13): export, bu Mac'te YEREL bir
+#   "Apple Distribution" kimliği varken onu seçiyor (IDEDistribution kaydı
+#   `signingCertificateSHA1=4FE2…`, codesign `--sign 4FE2…`) → login keychain'e
+#   gider; konsol başka kullanıcıdayken arşivdeki gibi ASILABİLİR.
+#   Apple'ın belgeli kuralı (developer.apple.com › Cloud-managed certificates):
+#   Xcode 13+ dağıtımı "yerel imza sertifikası BULUNMAZSA" bulutta imzalar.
+#   Yani tam keychain'siz yol = yerel Distribution kimliği YOK + ASC API anahtarı.
+# ÖLÇÜLDÜ (2026-11-24 03:30, konsol BİZDEYKEN): ad-hoc arşivin deneme
+#   export'u yerel Distribution ile `codesign -f -s 4FE2…` adımında 3+ dk
+#   CPU %0 asıldı. Yani yerel anahtar yolu konsol bizdeyken de güvenilmez.
+# KAPI: yerel kimlik görünüyorsa 25 sn'lik SONDA (ORKESTRA.md Tuzaklar'daki
+#   ucuz ön ölçüm): o kimlikle boş bir dosya imzalanır; 25 sn'de bitmezse
+#   (rc 142) export da asılırdı → arşivden ÖNCE durulur, build numarası yanmaz.
+#   Yerel kimlik yoksa sonda koşmaz, keychain'e HİÇ gidilmez; bulut imzası için
+#   API anahtarı ŞARTTIR. `find-identity` yalnız kimlik LİSTESİNİ okur.
+# ASC API anahtarının YERİ (değeri okunmaz/basılmaz; yalnız dosya adı):
+#   1) scripts/.asc-auth.env (gitignore'lu, eski yol) 2) CHW_ASC_ENV
+#   3) ~/.appstoreconnect/asc.env (M0/asc araçlarının da okuduğu tek kaynak).
+#   ÖLÇÜLDÜ (TF 2017): (1) bu Mac'te YOK → export Xcode HESAP OTURUMUNA
+#   düşüyordu (log'da 🔑 satırı 0). Oturum süresi dolunca "Failed to Use
+#   Accounts" — otomasyon bir insanın Xcode'a girmesine bağlı kalırdı.
+ASC_ENV_DOSYA=""
+for F in scripts/.asc-auth.env "${CHW_ASC_ENV:-}" "$HOME/.appstoreconnect/asc.env"; do
+  [ -n "$F" ] && [ -f "$F" ] && { ASC_ENV_DOSYA=$F; break; }
+done
+EXPORT_ENGEL=0
+DIST_YEREL=$(security find-identity -v -p codesigning 2>/dev/null | grep -c '"Apple Distribution: ' || true)
+KONSOL=$(stat -f '%Su' /dev/console 2>/dev/null || echo '?')
+if [ "${DIST_YEREL:-0}" -gt 0 ]; then
+  DIST_SHA=$(security find-identity -v -p codesigning 2>/dev/null | awk '/"Apple Distribution: /{print $2; exit}')
+  SONDA="$WORK/imza-sondasi"; cp /usr/bin/true "$SONDA"
+  set +e
+  perl -e 'alarm 25; exec @ARGV' codesign -f -s "$DIST_SHA" "$SONDA" >/dev/null 2>&1
+  SONDA_RC=$?
+  set -e
+  rm -f "$SONDA"
+  if [ "$SONDA_RC" != 0 ]; then
+    echo "🔴 İ0: export yerel Distribution anahtarıyla (keychain) imzalayacak ama 25 sn'lik sonda"
+    echo "   bitmedi (rc $SONDA_RC · konsol: $KONSOL) — export imzası penceresiz ASILIR."
+    echo "   Kalıcı çare (tek sefer, Reader): yerel 'Apple Distribution' kimliğini anahtarlıktan kaldır → bulut imzası."
+    # Kuru koşu numara harcamaz: arşiv + İ1 yine ölçülür, export'tan önce rc 3 (ÖLÇÜLEMEDİ) ile durulur.
+    [ "$KURU" = 1 ] || { echo "   Arşiv BAŞLATILMADI (build numarası yanmadı)."; exit 1; }
+    EXPORT_ENGEL=1
+  else
+    echo "   🔐 İ0: export imzası YEREL Distribution kimliğiyle (keychain; sonda 25 sn içinde geçti · konsol: $KONSOL)"
+  fi
+  EXPORT_IMZA=yerel
+else
+  [ -n "$ASC_ENV_DOSYA" ] || {
+    echo "🔴 İ0: yerel Distribution kimliği yok → bulut imzası ASC API anahtarı ister ama anahtar dosyası YOK — arşiv BAŞLATILMADI"; exit 1; }
+  echo "   ☁️ İ0: export imzası BULUTTA (yerel Distribution kimliği yok · ASC API anahtarı) — keychain'siz"
+  EXPORT_IMZA=bulut
+fi
+
 CUR=$(grep -m1 -o "CURRENT_PROJECT_VERSION = [0-9]*" "$PBX" | grep -o "[0-9]*")
 BUILD=${CHW_BUILD:-$((CUR + 1))}
+[ "$KURU" = 1 ] && BUILD=$CUR
 if [ "$BUILD" != "$CUR" ]; then
   echo "== build numarası $CUR → $BUILD =="
   /usr/bin/sed -i '' "s/CURRENT_PROJECT_VERSION = $CUR;/CURRENT_PROJECT_VERSION = $BUILD;/g" "$PBX"
 fi
 
 ARCHIVE="$WORK/CryptoHighway-$BUILD.xcarchive"
-echo "== 1/3 arşiv (Release) =="
+rm -rf "$ARCHIVE"
+# ── 🔐 ARŞİV İMZASI: AD-HOC, KEYCHAIN'SİZ (#497) ────────────────────────────
+# KUSUR NEYDİ: arşiv Apple Development kimliğiyle (login keychain'deki özel
+#   anahtar) imzalanıyordu. Konsol başka kullanıcıdayken securityd izin
+#   penceresini gösteremiyor → codesign CPU %0 SÜRESİZ asılı (11-14 8 dk,
+#   11-24 01:0x; «Always Allow» sonrası da). İmza bir insanın tıklamasına bağlıydı.
+# ÇARE: arşiv İMZASIZ derlenir (CODE_SIGNING_ALLOWED=NO), sonra betik ad-hoc
+#   imzalar (`codesign -s -`: özel anahtar YOK, keychain sorgusu YOK).
+#   ÖLÇÜLDÜ (2026-11-24 03:22–03:24, bu makine, Xcode'un kendi ad-hoc yolu):
+#     CODE_SIGN_IDENTITY=- + AD_HOC_CODE_SIGNING_ALLOWED=YES + Automatic →
+#       «has entitlements that require signing with a development certificate»
+#     aynı + Manual → «requires a provisioning profile»
+#     aynı + CODE_SIGNING_REQUIRED=NO → ilkiyle aynı hata
+#   Yani entitlements taşıyan bir iOS uygulamasını Xcode ad-hoc İMZALAMIYOR;
+#   imzasız arşiv + elle ad-hoc imza tek keychain'siz yol. İç paketler önce
+#   (Frameworks/*, PlugIns/*), uygulama en son `--entitlements $ENT` ile —
+#   ENT, Kapı 0/3'ün altın değerde doğruladığı dosyanın KENDİSİ.
+#   Arşivde profil gerekmez → -allowProvisioningUpdates arşivden KALKTI
+#   (export'ta duruyor). Dağıtım imzasını 2/3 export atar.
+SIGN_ARGS=(CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=CB27R6K37R)
+adhoc_imzala() { # $1 = .app — YALNIZ `-s -` (ad-hoc); kimlik/anahtar kullanılmaz
+  local APP=$1 P
+  while IFS= read -r -d '' P; do
+    codesign --force --sign - --timestamp=none --generate-entitlement-der "$P" || return 1
+  done < <(find "$APP/Frameworks" "$APP/PlugIns" -mindepth 1 -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' -o -name '*.appex' \) -print0 2>/dev/null)
+  codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements "$ENT" "$APP"
+}
+echo "== 1/3 arşiv (Release · ad-hoc imza, keychain'siz) =="
+# Ham çıktı dosyada kalır; hüküm xcodebuild'in KENDİ çıkışından (boru yok).
+ARSIV_LOG="$WORK/archive-$BUILD.log"
+set +e
 xcodebuild -scheme CryptoHighway -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${PIN_ARGS[@]}" "${API_ARGS[@]}" "${KESIF_ARGS[@]}" archive 2>&1 \
-  | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" | grep -v AssetCatalog
-
+  -archivePath "$ARCHIVE" "${SIGN_ARGS[@]}" "${PIN_ARGS[@]}" "${API_ARGS[@]}" "${KESIF_ARGS[@]}" archive \
+  > "$ARSIV_LOG" 2>&1
+ARSIV_RC=$?
+set -e
+grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" "$ARSIV_LOG" | grep -v AssetCatalog || true
+[ "$ARSIV_RC" = 0 ] || { echo "🔴 arşiv düştü (exit $ARSIV_RC) — ham çıktı: $ARSIV_LOG"; exit 1; }
 [ -d "$ARCHIVE" ] || { echo "🔴 arşiv üretilmedi"; exit 1; }
+ARSIV_APP=$(ls -d "$ARCHIVE"/Products/Applications/*.app 2>/dev/null | head -1)
+[ -n "$ARSIV_APP" ] || { echo "🔴 arşivde .app yok — export YOK"; exit 1; }
+adhoc_imzala "$ARSIV_APP" || { echo "🔴 ad-hoc imza düştü — export YOK"; exit 1; }
+
+# KAPI İ1 — ARŞİV İMZASI GERÇEKTEN AD-HOC Mİ, ENTITLEMENTS GÖMÜLÜ MÜ?
+#   Ayar verildi diye imzanın öyle olduğu varsayılmaz: ikilinin kendisi okunur.
+#   (a) `Signature=adhoc` — bir kimlik (Authority=) varsa keychain'e gidilmiştir.
+#   (b) gömülü entitlements ALTIN DEĞERİ taşır — ad-hoc yolu entitlements'ı
+#       düşürseydi export push/Sign in with Apple'sız imzalardı (sessiz kayıp).
+ARSIV_IMZA=$(codesign -dv "$ARSIV_APP" 2>&1 || true)
+printf '%s\n' "$ARSIV_IMZA" | grep -q '^Signature=adhoc$' || {
+  echo "🔴 arşiv imzası ad-hoc DEĞİL — keychain'e bağlı imza geri döndü (#497):"
+  printf '%s\n' "$ARSIV_IMZA" | grep -E '^(Signature|Authority|TeamIdentifier)=' | sed 's/^/   /'
+  exit 1; }
+ent_kapisi() { # $1 = imzalı paket, $2 = altın JSON (alt küme), $3 = ad
+  local J
+  J=$(codesign -d --entitlements :- "$1" 2>/dev/null | plutil -convert json -o - - 2>/dev/null) || {
+    echo "🔴 $3: imzadaki entitlements OKUNAMADI"; return 1; }
+  printf '%s' "$J" | "$PY" -c '
+import json,sys
+g=json.loads(sys.argv[1]); c=json.loads(sys.stdin.read() or "{}")
+bad=[k for k in g if c.get(k)!=g[k]]
+for k in bad: print("   %s = %s  (beklenen: %s)" % (k, json.dumps(c.get(k)), json.dumps(g[k])))
+sys.exit(1 if bad else 0)' "$2" || { echo "🔴 $3: imzadaki entitlements altın değerde DEĞİL"; return 1; }
+}
+ent_kapisi "$ARSIV_APP" "$ENT_GOLD" "arşiv" || exit 1
+echo "   🔐 arşiv imzası: ad-hoc (keychain'siz) · entitlements gömülü ($(printf '%s' "$ENT_GOLD" | "$PY" -c 'import json,sys;print(", ".join(sorted(json.load(sys.stdin))))'))"
+if [ "$EXPORT_ENGEL" = 1 ]; then
+  echo "⚠ KURU: arşiv keychain'siz GEÇTİ; export ÖLÇÜLEMEDİ — yerel Distribution anahtarı penceresiz imzalamıyor (Kapı İ0)."
+  exit 3
+fi
 pin_kapisi "arşivden sonra"
 echo "   📌 pinler: arşiv commit'teki Package.resolved ile ($(git log -1 --format=%h -- "$RESOLVED"))"
 
@@ -448,8 +605,12 @@ cat > "$PLIST" <<PL
 PL
 
 echo "== 2/3 export ($DEST) =="
-echo "   ⏳ Bu adım Distribution kimliğiyle imzalar. 60 sn içinde ilerlemezse"
-echo "      keychain izin dialogu bekliyordur — başlıktaki tek-seferlik adımı yap."
+if [ "$EXPORT_IMZA" = yerel ]; then
+  echo "   ⏳ Bu adım YEREL Distribution kimliğiyle imzalar (keychain). 60 sn içinde"
+  echo "      ilerlemezse anahtarlık izni bekliyordur — kalıcı çare: Kapı İ0 notu."
+else
+  echo "   ☁️ Bu adım BULUTTA imzalar (ASC API anahtarı) — keychain'e gidilmez."
+fi
 # 🔴 2026-08-14 — İKİ DERS, İKİSİ DE BU GECE YAŞANDI:
 #
 # (1) BU KAPI YALAN SÖYLÜYORDU. Eski hâl `xcodebuild … | tail -6` idi —
@@ -466,21 +627,26 @@ echo "      keychain izin dialogu bekliyordur — başlıktaki tek-seferlik adı
 #     xcodebuild'e -authenticationKey* bayrakları geçilir — parolasız,
 #     oturumsuz, tekrarlanabilir. Dosya yoksa eski hesap-oturumu yolu denenir.
 AUTH_ARGS=()
-if [ -f "scripts/.asc-auth.env" ]; then
-  # shellcheck disable=SC1091
-  . scripts/.asc-auth.env
+if [ -n "$ASC_ENV_DOSYA" ]; then
+  # shellcheck disable=SC1090
+  . "$ASC_ENV_DOSYA"
   if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -f "$ASC_KEY_PATH" ]; then
     AUTH_ARGS=(-authenticationKeyPath "$ASC_KEY_PATH" \
                -authenticationKeyID "$ASC_KEY_ID" \
                -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-    echo "   🔑 ASC API anahtarıyla imzalanıyor ($ASC_KEY_ID) — hesap oturumu gerekmez."
+    echo "   🔑 ASC API anahtarıyla ($(basename "$ASC_ENV_DOSYA")) — hesap oturumu gerekmez."
   fi
 fi
+# Bulut imzası anahtarsız OLMAZ; anahtar yarım okunduysa sessizce oturuma düşülmez.
+[ "$EXPORT_IMZA" = bulut ] && [ ${#AUTH_ARGS[@]} = 0 ] && {
+  echo "🔴 bulut imzası için ASC API anahtarı eksik ($ASC_ENV_DOSYA: ASC_KEY_ID/ASC_ISSUER_ID/ASC_KEY_PATH) — export YOK"; exit 1; }
 rm -rf "$WORK/out-$BUILD"
 # 🔴 HAM ÇIKTI TARİHLİ DOSYADA KALIR (2026-09-08). Eskiden `| tail -8` tam
 # çıktıyı ÇÖPE atıyordu ve düşüşün sebebi sonradan okunamıyordu; kapı
 # düşünce kanıt imha ediliyordu ([[feedback_kapi_kanit_imha]]).
 LOGDIR="$(dirname "$0")/../tools/numbers/teslim-log"
+# Kuru koşu teslim defterine yazmaz (o defter GERÇEK teslimlerin; kota sayımı onu okur).
+[ "$KURU" = 1 ] && LOGDIR="$WORK/teslim-log"
 mkdir -p "$LOGDIR"
 EXPORT_LOG="$LOGDIR/export-$BUILD-$(date -u +%Y%m%dT%H%M%SZ).txt"
 set +e
@@ -532,7 +698,23 @@ if [ "$EXPORT_RC" != "0" ]; then
 fi
 if [ "$DEST" = "export" ]; then
   IPA=$(find "$WORK/out-$BUILD" -name "*.ipa" | head -1)
-  [ -n "$IPA" ] && echo "✅ .ipa hazır: $IPA" || { echo "🔴 .ipa üretilmedi"; exit 1; }
+  [ -n "$IPA" ] || { echo "🔴 .ipa üretilmedi"; exit 1; }
+  # KAPI İ2 — .ipa'nın DAĞITIM imzası ve entitlements'ı (#497). Ad-hoc arşiv
+  #   export'ta yeniden imzalanmalı; ad-hoc ya da Development imzasıyla çıkan
+  #   bir .ipa App Store Connect'te düşer ya da push'suz yaşar.
+  IPA_ACIK="$WORK/ipa-$BUILD"; rm -rf "$IPA_ACIK"; mkdir -p "$IPA_ACIK"
+  ditto -x -k "$IPA" "$IPA_ACIK"
+  IPA_APP=$(ls -d "$IPA_ACIK"/Payload/*.app | head -1)
+  IPA_IMZA=$(codesign -dv --verbose=4 "$IPA_APP" 2>&1 || true)
+  printf '%s\n' "$IPA_IMZA" | grep -q '^Authority=Apple Distribution: ' && \
+  printf '%s\n' "$IPA_IMZA" | grep -q '^TeamIdentifier=CB27R6K37R$' || {
+    echo "🔴 .ipa dağıtım imzası YOK:"; printf '%s\n' "$IPA_IMZA" | grep -E '^(Signature|Authority|TeamIdentifier)=' | sed 's/^/   /'; exit 1; }
+  codesign --verify --deep --strict "$IPA_APP" || { echo "🔴 .ipa imzası doğrulanmadı (codesign --verify)"; exit 1; }
+  IPA_GOLD=$(printf '%s' "$ENT_GOLD" | "$PY" -c 'import json,sys
+g=json.load(sys.stdin); g.update({"application-identifier":"CB27R6K37R.com.pcs.cryptohighway","com.apple.developer.team-identifier":"CB27R6K37R","beta-reports-active":True,"get-task-allow":False}); print(json.dumps(g))')
+  ent_kapisi "$IPA_APP" "$IPA_GOLD" ".ipa" || exit 1
+  echo "   🔐 .ipa: $(printf '%s\n' "$IPA_IMZA" | grep -m1 '^Authority=' | sed 's/^Authority=//; s/ (.*//') · entitlements altın değerde"
+  echo "✅ .ipa hazır: $IPA"
 else
   echo "✅ build $BUILD App Store Connect'e yüklendi — TestFlight işlemesi birkaç dakika sürer."
   echo "   (Doğrulamak istersen: ASC API builds listesi — script yalanı bir kez yaşandı.)"
