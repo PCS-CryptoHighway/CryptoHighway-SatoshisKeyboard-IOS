@@ -1,3 +1,9 @@
+## 2026-11-24 · TestFlight **2017** yüklendi (alfa 02924714) · aday origin/sk 5f402be50
+
+- **Yol:** tarama 11–15 + #459 vitrin (`TF-2017-kanit/x459-pop-vitrin/`) temiz → Reader 11-21 kuralı (söz verildiği gibi temiz → alfa yükler, #137). `scripts/testflight.sh` CHW_BUILD=2017, SK_API_BASE yerel ağ adresi. Filo 705/705 · ARCHIVE + EXPORT SUCCEEDED · «Upload succeeded» 03:15.
+- **Deneme 1 (11-24 00:0x):** arşiv codesign konsol başka kullanıcıdayken asıldı (ORKESTRA.md Tuzaklar) → alarm kesti, pbxproj geri alındı. Kalıcı çözüm #497 (imza otomasyonu).
+- **Kayıt:** `tools/numbers/teslim-log/export-2017-20261124T001244Z.txt` · asc-oku VALID ayrıca doğrulanır.
+
 ## 2026-11-23 · iOS #490 · AX1 açık pozisyon kartı alt satırları kesik + küçük (tarama 14, 4c6582cf) · dal `sk-490-pozisyon-alt-satir` ← origin/sk 4c6582cf0 · **sk'ye push yok** (iniş alfanın)
 
 - **Kök:** açık kartın yan yana satırları (Entry|Mark · Size|Liquidation · Costs paid|Borrow so far) ve CH_13 Entry|Liquidation iki `SKKotasyonSatiri`yle elle `HStack(spacing: 16)`; satır tek satır sözleşmesinde (`skTekSatir`) → yarım ene sığmayan etiket «Likida…», değer 0,76'ya küçülüyordu.
