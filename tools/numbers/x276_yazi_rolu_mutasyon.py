@@ -28,8 +28,8 @@ MUTANTLAR = [
     # Y1
     ("M1 Signal başlığı Inter'e döner", SIG, "Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.marketTrend) } ?? \"—\")   // veri yokken trend UYDURULMAZ (\"No Trend\" bir iddiaydı) · değer dile göre (YÜKSELİŞ/DÜŞÜŞ/YATAY)\n                    .rdlYazi(.buyukDeger)",
      "Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.marketTrend) } ?? \"—\")   // veri yokken trend UYDURULMAZ (\"No Trend\" bir iddiaydı) · değer dile göre (YÜKSELİŞ/DÜŞÜŞ/YATAY)\n                    .font(.inter(normalize(14), weight: .bold))", "Y1"),
-    ("M2 eksen sistem yazısı", PRB, "Text(\"0\")\n                                .rdlYazi(.satirMetni).skTekSatir()",
-     "Text(\"0\")\n                                .font(.system(size: normalize(9), weight: .bold))", "Y1"),
+    ("M2 eksen sistem yazısı", PRB, "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni).skTekSatir()",
+     "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                .font(.system(size: normalize(9), weight: .bold))", "Y1"),
     ("M3 sıralama sayfası ölçekli Inter", LDB, "Text(AppLocale.t(\"signal.leaderboard.empty\"))\n                        .rdlYazi(.satirMetni)",
      "Text(AppLocale.t(\"signal.leaderboard.empty\"))\n                        .font(.interOlcekli(14, relativeTo: .body))", "Y1"),
     ("M4b boş hâl bileşeni Inter", "CryptoHighway/Components/CryptoMarket/Positions/EmptyListView.swift",
@@ -58,8 +58,8 @@ MUTANTLAR = [
      "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.kartBasligi)", "Y4"),  # Onay 287 G4
     ("M13 boş geçmiş kapısı eylem", HIS, "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.dugme)",
      "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.eylem)", "Y4"),
-    ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
+    ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",
+     "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
     ("M21 eksen sayısı etiket (iki satıra kırılır)", "CryptoHighway/Components/Signal/TrendChart.swift",
      "            .rdlYazi(.satirMetni)\n            .foregroundStyle(", "            .rdlYazi(.etiket)\n            .foregroundStyle(", "Y4"),
     ("M15 DM alanı rolsüz", DM, "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.satirMetni)",
@@ -80,8 +80,8 @@ MUTANTLAR = [
 KONTROLLER = [
     ("K1 glif sistem yazısı serbest", SIG, "Image(systemName: \"trophy.fill\")\n                            .font(.system(size: normalize(16), weight: .semibold))",
      "Image(systemName: \"trophy.fill\")\n                            .font(.system(size: normalize(18), weight: .bold))"),
-    ("K2 yorumda Inter", PRB, "Text(\"0\")\n                                .rdlYazi(.satirMetni).skTekSatir()",
-     "Text(\"0\")\n                                // eski: .font(.inter(normalize(9), weight: .bold))\n                                .rdlYazi(.etiket)"),
+    ("K2 yorumda Inter", PRB, "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni).skTekSatir()",
+     "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                // eski: .font(.inter(normalize(9), weight: .bold))\n                                .rdlYazi(.etiket)"),
 ]
 
 

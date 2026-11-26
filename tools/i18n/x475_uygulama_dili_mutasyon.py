@@ -32,7 +32,10 @@ MUTASYONLAR = [
     ("M6 MTPI çıplak", PR, 'Text(AppLocale.t("MTPI"))', 'Text("MTPI")'),
     ("M7 LTPI çıplak", PR, 'Text(AppLocale.t("LTPI"))', 'Text("LTPI")'),
     ("M8 #473 Execute çıplak", TP, 'Text(AppLocale.t("Execute"))', 'Text("Execute")'),
-    ("M9 yeni çıplak sabit eklenir (U1 genel)", PR, 'Text("0")', 'Text("Zero")'),
+    ("M9 eksen 0 çıplak Text(\"0\")'a döner (U1 harfsiz · U5)", PR, 'Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))', 'Text("0")'),
+    ("M14 komşu eksen etiketi çıplak literal (U1)", PR, 'Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))', 'Text("0,5")'),
+    ("M15 eksen 0 biçimleyicisiz verbatim (U5)", PR, 'Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))', 'Text(verbatim: "0")'),
+    ("M16 yeni harfli çıplak sabit eklenir (U1 genel)", LB, 'Text(AppLocale.t("User"))', 'Text("Player")'),
     ("M10 TR bayt sessizce değişir", TR, '"Rank" = "Sıralama";', '"Rank" = "Sıra";'),
     ("M11 MTPI TR'de çevrilir (U4)", TR, '"MTPI" = "MTPI";', '"MTPI" = "OTPI";'),
     ("M12 EN anahtar silinir", EN, '"You" = "You";\n', ''),
@@ -42,7 +45,7 @@ KONTROLLER = [
     ("K1 yalnız yorumda çıplak Text", LB, 'Text(AppLocale.t("Rank"))',
      '// Text("Rank")\n            Text(AppLocale.t("Rank"))'),
     ("K2 sayı araya sokması", TP, 'Text("\\(executeCount)")', 'Text("\\(executeCount)")'),
-    ("K3 verbatim serbest", PR, 'Text("0")', 'Text(verbatim: "0 MTPI")'),
+    ("K3 verbatim serbest", LB, 'Text(AppLocale.t("signal.leaderboard.title"))', 'Text(verbatim: "Leaderboard")'),
 ]
 
 

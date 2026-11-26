@@ -6,11 +6,14 @@ uygulamanın seçili dilini (`AppLocale.code`) okumaz (`AppLocale.swift` başlı
 Türkçe iken başlık İngilizce kalır. Çözüm #473 biçimi: `Text(AppLocale.t("<aynı anahtar>"))` — yeni anahtar yok,
 yeni TR baytı yok (`ONAY-PAKETI-2026-11-26.md` #475 tablosu).
 
-  U1  Üç dosyada (SignalLeaderboardSheet · Probabilities · TruePositionCard) yorum dışında harf taşıyan çıplak
-      `Text("…")` 0. `\\(…)` araya sokması harf sayılmaz (`Text("\\(entry.rank)")` sayıdır); `Text(verbatim:` serbest.
+  U1  Üç dosyada (SignalLeaderboardSheet · Probabilities · TruePositionCard) yorum dışında çıplak `Text("…")` 0 —
+      harfsiz sabit de (`Text("0")` da `LocalizedStringKey`dir; alfa #475). Yalnız `\\(…)` araya sokmasından oluşan
+      dize serbest (`Text("\\(entry.rank)")` sayıdır); `Text(verbatim:` serbest.
   U2  Sekiz yer `Text(AppLocale.t("<anahtar>"))` ile, beklenen dosyada beklenen sayıda.
   U3  Sekiz anahtar EN + TR tablosunda tek kez, kesin baytla (paketteki kaynak satırları).
   U4  MTPI / LTPI ders terimi: TR baytı EN ile aynı (çevrilmez; Crypto Investing kampüsü, paket notu).
+  U5  Makro kartının dikey ekseni beş etiketin beşi de `Text(verbatim: SKSayi.sayi(…, dil: AppLocale.paraDili))`
+      (1 · 0,5 · 0 · −0,5 · −1; aynı rol, aynı biçimleyici).
 
 Mutasyon: `tools/i18n/x475_uygulama_dili_mutasyon.py`.
 """
@@ -70,7 +73,7 @@ def yorumsuz(metin: str) -> str:
     return "\n".join(satirlar)
 
 
-def harf_var(dize: str) -> bool:
+def sabit_var(dize: str) -> bool:
     # `\(...)` araya sokmalarını at (iç içe parantez sayılır)
     out, i = [], 0
     while i < len(dize):
@@ -80,7 +83,7 @@ def harf_var(dize: str) -> bool:
                 d += {"(": 1, ")": -1}.get(dize[i], 0); i += 1
             continue
         out.append(dize[i]); i += 1
-    return any(ch.isalpha() for ch in "".join(out))
+    return "".join(out).strip() != ""
 
 
 def tablo(rel: str) -> dict[str, list[str]]:
@@ -104,10 +107,10 @@ def main() -> int:
         kaynak[rel] = yorumsuz(p.read_text(encoding="utf-8"))
         for no, s in enumerate(kaynak[rel].split("\n"), 1):
             for m in CIPLAK.finditer(s):
-                if harf_var(m.group(1)):
+                if sabit_var(m.group(1)):
                     ciplak_toplam += 1
                     hata.append(f'U1 {rel}:{no} çıplak Text("{m.group(1)}") — telefon dilini okur; '
-                                f'Text(AppLocale.t("…")) olmalı')
+                                f'Text(AppLocale.t("…")) ya da Text(verbatim:) olmalı')
     for rel, anahtar, _, _ in CAPA:
         if rel not in kaynak:
             continue
@@ -123,13 +126,19 @@ def main() -> int:
     for k in TERIM:
         if en.get(k) != tr.get(k):
             hata.append(f"U4 {k} ders terimi çevrilmez: EN {en.get(k)} ≠ TR {tr.get(k)}")
+    eksen = ["1.0, hane: 0", "0.5, hane: 1", "0.0, hane: 0", "-0.5, hane: 1", "-1.0, hane: 0"]
+    if PR in kaynak:
+        for e in eksen:
+            c = f"Text(verbatim: SKSayi.sayi({e}, dil: AppLocale.paraDili))"
+            if kaynak[PR].count(c) != 1:
+                hata.append(f"U5 {PR}: eksen etiketi {c} {kaynak[PR].count(c)} kez (beklenen 1)")
     if hata:
         print("🔴 x475_uygulama_dili_guard")
         for h in hata:
             print("   " + h)
         return 1
-    print(f"✅ x475_uygulama_dili_guard — U1 3 dosyada çıplak harfli Text 0 · U2 {len(CAPA)} yer AppLocale.t · "
-          f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR")
+    print(f"✅ x475_uygulama_dili_guard — U1 3 dosyada çıplak Text 0 · U2 {len(CAPA)} yer AppLocale.t · "
+          f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR · U5 eksen 5/5 verbatim SKSayi")
     return 0
 
 

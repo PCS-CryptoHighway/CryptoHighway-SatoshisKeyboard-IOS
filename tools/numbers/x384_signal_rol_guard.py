@@ -282,14 +282,16 @@ def main() -> int:
     dikey_h = re.findall(r"Text\(verbatim: SKSayi\.sayi\((-?[0-9.]+), hane: (\d), dil: AppLocale\.paraDili\)\)\s*"
                          r"\.rdlYazi\(\.(\w+)\)\.skTekSatir\(\)", olas)
     dikey = [(s_, r_) for s_, _, r_ in dikey_h]
+    # #475 (alfa): orta «0» da komşularıyla aynı biçimleyiciden — `SKSayi.sayi(0.0, hane: 0, …)`, çıplak `Text("0")` yok.
+    PR_HANE = {**UC_HANE, "0.0": "0"}
     for s_, h_, _ in dikey_h:
-        if h_ != UC_HANE.get(s_, "1"):
-            yasa["E7"].append(f"Probabilities {s_} hane {h_} (beklenen {UC_HANE.get(s_, '1')})")
+        if h_ != PR_HANE.get(s_, "1"):
+            yasa["E7"].append(f"Probabilities {s_} hane {h_} (beklenen {PR_HANE.get(s_, '1')})")
     dikey0 = re.findall(r'Text\("0"\)\s*\.rdlYazi\(\.(\w+)\)', olas)
-    if len(dikey) != 4 or len(dikey0) != 1:
-        yasa["V1"].append(f"Probabilities dikey ekseni okunamadı ({len(dikey)} + {len(dikey0)})")
-    elif {r for _, r in dikey} | set(dikey0) != {"satirMetni"}:
-        yasa["E4"].append(f"onaylı dikey eksen rolü {set(r for _, r in dikey) | set(dikey0)} ≠ satirMetni")
+    if len(dikey) != 5 or dikey0:
+        yasa["V1"].append(f"Probabilities dikey ekseni okunamadı ({len(dikey)} verbatim + {len(dikey0)} çıplak «0»; beklenen 5 + 0)")
+    elif {r for _, r in dikey} != {"satirMetni"}:
+        yasa["E4"].append(f"onaylı dikey eksen rolü {set(r for _, r in dikey)} ≠ satirMetni")
 
     # E5
     for p in sorted(UYG.rglob("*.swift")):

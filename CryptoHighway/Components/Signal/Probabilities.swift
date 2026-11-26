@@ -116,7 +116,7 @@ struct Probabilities: View {
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
-                            Text("0")
+                            Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
