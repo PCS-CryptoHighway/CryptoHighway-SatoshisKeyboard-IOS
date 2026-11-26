@@ -132,33 +132,59 @@ struct SKEsikGorunumu: View {
     private var marka: some View {
         VStack(spacing: 0) {
             BrandGateMark(size: normalize(120))
-            Text(SKEsikMetin.t("esik.marka"))
-                .font(.rdlBaslik(normalize(24), relativeTo: .title2, weight: .bold))
-                .skHarfAraligi(2)
-                .skTekSatir()
-                .foregroundStyle(Color.rdlVurgu)
-                .shadow(color: Color.rdlVurgu.opacity(0.35), radius: 24)
-                .padding(.top, normalize(8))
+            // #488 (AX1 TR 402 pt rol taraması): eşiğin yedi yazısı kesilmez, küçülmez, harf ortasından bölünmez; sığmazsa
+            // alt alta. Marka adı #485 kuralıyla: tek satır doğal eninde ya da adın kendi sınırından «CRYPTO» / «HIGHWAY».
+            ViewThatFits(in: .horizontal) {
+                markaAdi(Text(SKEsikMetin.t("esik.marka")))
+                VStack(spacing: 0) {
+                    markaAdi(Text(verbatim: "CRYPTO"))
+                    markaAdi(Text(verbatim: "HIGHWAY"))
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(SKEsikMetin.t("esik.marka")))
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, normalize(8))
             Text(SKEsikMetin.t("esik.altbaslik"))
                 .font(.rdlGovde(normalize(13), relativeTo: .subheadline))
                 .skHarfAraligi(3)
-                .skTekSatir()
+                .multilineTextAlignment(.center)
+                .skSatirSarar()
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalize(2))
-            Text(SKEsikMetin.t("esik.slogan"))
+            Text(Self.sloganBirimli(SKEsikMetin.t("esik.slogan")))
                 .rdlYazi(.etiket)
-                .skTekSatir()
+                .multilineTextAlignment(.center)
+                .skSatirSarar()
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.top, normalize(24))
         }
         .frame(maxWidth: .infinity)
     }
 
+    /// #488: marka adının tek parçası — doğal eninde tek satır (`fixedSize()`), satır sınırı / ölçek tabanı yok.
+    /// Parıltı yazının kendisinde (kap `ViewThatFits` üstünde gölge = büyük offscreen geçişi, `offscreen_census`).
+    private func markaAdi(_ metin: Text) -> some View {
+        metin
+            .font(.rdlBaslik(normalize(24), relativeTo: .title2, weight: .bold))
+            .skHarfAraligi(2)
+            .fixedSize()
+            .foregroundStyle(Color.rdlVurgu)
+            .shadow(color: Color.rdlVurgu.opacity(0.35), radius: 24)
+    }
+
+    /// #488: slogan üç okuma birimidir («Canlı Veri · Sanal Para · Gerçek Disiplin»). Birim içi boşluklar bölünmez
+    /// (`SKOkumaBirimi.bir`), «·» önceki birime yapışık; satır yalnız birimlerin ARASINDAN iner.
+    static func sloganBirimli(_ s: String) -> String {
+        s.components(separatedBy: " · ").map(SKOkumaBirimi.bir).joined(separator: "\u{00A0}· ")
+    }
+
     private var secici: some View {
         VStack(spacing: 0) {
             Text(SKEsikMetin.t("esik.secici"))
                 .rdlYazi(.etiket)
-                .skTekSatir()
+                .multilineTextAlignment(.center)
+                .skSatirSarar()
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.bottom, normalize(4))
             SKGorunumSecici(sayfa: $sayfa)
@@ -166,11 +192,12 @@ struct SKEsikGorunumu: View {
             Button(action: devam) {
                 Text(SKEsikMetin.t("esik.devam"))
                     .rdlYazi(.dugme)
-                    .skTekSatir()
+                    .multilineTextAlignment(.center)
+                    .skSatirSarar()
                     .foregroundStyle(Color.rdlVurguUstu)
                     .rdlTusIcBoslugu(.dugme)
                     .frame(maxWidth: .infinity)
-                    .frame(height: normalize(44))
+                    .frame(minHeight: normalize(44))
                     .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
             }
             .buttonStyle(ScaleButtonStyle())
@@ -178,7 +205,8 @@ struct SKEsikGorunumu: View {
 
             Text(SKEsikMetin.t("esik.ayarlar"))
                 .rdlYazi(.bilgi)
-                .skTekSatir()
+                .multilineTextAlignment(.center)
+                .skSatirSarar()
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.top, normalize(8))
         }
@@ -249,21 +277,21 @@ struct SKGorunumSecici: View {
 
     private var esikSatirlari: some View {
         VStack(spacing: 0) {
-            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) {
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) { sarar in
                 HStack(spacing: normalize(8)) {
                     SKEsikRenkOrnegi(tema: tema)
-                    Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skTekSatir()
+                    Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skSatirSarar(dogalEn: !sarar)
                 }
             } eylem: { sayfa = .renkler }
             .padding(.bottom, normalize(8))
-            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.yazi")) {
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.yazi")) { sarar in
                 HStack(spacing: normalize(8)) {
                     Text(verbatim: "Aa")
                         .font(.rdlBaslik(normalize(15), relativeTo: .headline, weight: .bold))
                     // Seçilen seçeneğin gerçek adı (Auto · SF Mono · Inter +
                     // SF Mono · Inter); "Aa" o an çizilen fontla.
                     Text(SKEsikSeciciSayfasi.yaziAdi(yazi))
-                        .rdlYazi(.kartBasligi).skTekSatir()
+                        .rdlYazi(.kartBasligi).skSatirSarar(dogalEn: !sarar)
                 }
             } eylem: { sayfa = .yazi }
         }
@@ -279,7 +307,8 @@ enum SKEsikSayfasi: String, Identifiable {
 
 private struct SKEsikSeciciSatiri<Deger: View>: View {
     let etiket: String
-    @ViewBuilder let deger: () -> Deger
+    /// `sarar` = `SKDefterIkiYan` yığın dalı (#488): değer yazısı doğal eninde değil, sarar.
+    @ViewBuilder let deger: (_ sarar: Bool) -> Deger
     let eylem: () -> Void
 
     var body: some View {
@@ -287,13 +316,16 @@ private struct SKEsikSeciciSatiri<Deger: View>: View {
             hapticFeedback(style: .light)
             eylem()
         } label: {
+            // #488: etiket · değer `SKDefterIkiYan` — yan yana doğal eninde sığmazsa değer alta iner; kesme / küçültme yok.
             HStack(spacing: normalize(8)) {
-                Text(etiket)
-                    .rdlYazi(.etiket)
-                    .skTekSatir()
-                    .foregroundStyle(Color.rdlSoluk)
-                Spacer(minLength: normalize(8))
-                deger().foregroundStyle(Color.rdlMetin)
+                SKDefterIkiYan(sol: { sarar in
+                    Text(etiket)
+                        .rdlYazi(.etiket)
+                        .skSatirSarar(dogalEn: !sarar)
+                        .foregroundStyle(Color.rdlSoluk)
+                }, sag: { sarar in
+                    deger(sarar).foregroundStyle(Color.rdlMetin)
+                })
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Color.rdlSoluk)
@@ -349,10 +381,11 @@ struct SKEsikSeciciSayfasi: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // #488: sayfa başlığı sarar (sözcük arasından), «Tamam» doğal eninde; ikisi de kesilmez, küçülmez.
             HStack {
                 Text(SKEsikMetin.t(sayfa == .renkler ? "esik.renkler" : "esik.yazi"))
                     .rdlYazi(.kartBasligi)
-                    .skTekSatir()
+                    .skSatirSarar()
                     .foregroundStyle(Color.rdlMetin)
                 Spacer()
                 Button {
@@ -361,10 +394,10 @@ struct SKEsikSeciciSayfasi: View {
                 } label: {
                     Text(SKEsikMetin.t("esik.tamam"))
                         .rdlYazi(.dugme)
-                        .skTekSatir()
+                        .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlMetin)
                         .rdlTusIcBoslugu(.dugme, 12)
-                        .frame(height: normalize(44))
+                        .frame(minHeight: normalize(44))
                 }
                 .buttonStyle(ScaleButtonStyle())
             }
@@ -418,7 +451,7 @@ struct SKEsikSeciciSayfasi: View {
                 VStack(alignment: .leading, spacing: normalize(2)) {
                     Text(baslik)
                         .rdlYazi(.kartBasligi)
-                        .skTekSatir()
+                        .skSatirSarar()
                         .foregroundStyle(Color.rdlMetin)
                     Text(aciklama)
                         .rdlYazi(.bilgi)

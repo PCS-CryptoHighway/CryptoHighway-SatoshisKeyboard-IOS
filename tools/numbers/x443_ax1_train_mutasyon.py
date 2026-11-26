@@ -74,7 +74,8 @@ GECM = U / "SK/Terminal/SKIslemGecmisi.swift"
 POZP = U / "SK/Terminal/SKPozisyonPaneli.swift"
 EMIR = U / "SK/Terminal/SKEmirPaneli.swift"
 X490 = U / "SK/Terminal/SKX490PozisyonOlcumu.swift"
-KORUNAN = [EMIR, X490, ONB, AUTHO, KULV, X469, GECM, POZP, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+ESIK = U / "SK/Esik/SKEsik.swift"
+KORUNAN = [ESIK, EMIR, X490, ONB, AUTHO, KULV, X469, GECM, POZP, APNL, AMKT, ADLY, ALFA, AALT, ARKB, P06P, P07P, LIKP, TKOK, FGRAF, AKISP, UYG, USTB, ARK, P09P, COINA, STRK, ROZET, CANLI, MANIP, DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -425,6 +426,34 @@ MUT = [
      "        if (ideal.max() ?? 0) <= yari { return ideal.map { _ in yari } }", "", "R21"),
     ("M211 ölçüm kökü gerçek dl'i çizmez", X490,
      "SKKotasyonCiftleri(siralar: SKPozisyonKarti.dlSiralari(", "SKKotasyonCiftleri(siralar: SKPozisyonKarti.dlSatirlari(", "R21"),
+    # R22 — #488 SK eşiği (AX1 «GERÇEK D…», «Ayarlar'dan değiştirebilirs…»)
+    ("M212 slogan yeniden tek satır (GERÇEK D…)", ESIK,
+     '                .rdlYazi(.etiket)\n                .multilineTextAlignment(.center)\n                .skSatirSarar()\n                .foregroundStyle(Color.rdlSoluk)\n                .padding(.top, normalize(24))',
+     '                .rdlYazi(.etiket)\n                .skTekSatir()\n                .foregroundStyle(Color.rdlSoluk)\n                .padding(.top, normalize(24))', "R22"),
+    ("M213 Ayarlar cümlesi yeniden kesilir", ESIK,
+     '                .rdlYazi(.bilgi)\n                .multilineTextAlignment(.center)\n                .skSatirSarar()',
+     '                .rdlYazi(.bilgi)\n                .lineLimit(1)', "R22"),
+    ("M214 Görünümünü seç küçülür", ESIK,
+     'Text(SKEsikMetin.t("esik.secici"))\n                .rdlYazi(.etiket)\n                .multilineTextAlignment(.center)\n                .skSatirSarar()',
+     'Text(SKEsikMetin.t("esik.secici"))\n                .rdlYazi(.etiket)\n                .minimumScaleFactor(0.76)', "R22"),
+    ("M215 Devam sola yaslı sarar", ESIK,
+     '                    .rdlYazi(.dugme)\n                    .multilineTextAlignment(.center)\n',
+     '                    .rdlYazi(.dugme)\n', "R22"),
+    ("M216 Devam düğmesi sabit boy", ESIK, ".frame(minHeight: normalize(44))\n                    .background(", ".frame(height: normalize(44))\n                    .background(", "R22"),
+    ("M217 marka adı tek Text", ESIK,
+     '            ViewThatFits(in: .horizontal) {\n                markaAdi(Text(SKEsikMetin.t("esik.marka")))',
+     '            VStack {\n                markaAdi(Text(SKEsikMetin.t("esik.marka")))', "R22"),
+    ("M218 marka adı harf ortasından bölünür", ESIK,
+     'markaAdi(Text(verbatim: "CRYPTO"))\n                    markaAdi(Text(verbatim: "HIGHWAY"))',
+     'markaAdi(Text(verbatim: "CRYPTOHIG"))\n                    markaAdi(Text(verbatim: "HWAY"))', "R22"),
+    ("M219 marka adı doğal en değil", ESIK, "            .skHarfAraligi(2)\n            .fixedSize()\n", "            .skHarfAraligi(2)\n", "R22"),
+    ("M220 iki satırlı marka VoiceOver'da iki öğe", ESIK, "            .accessibilityElement(children: .ignore)\n            .accessibilityLabel(Text(SKEsikMetin.t", "            .accessibilityLabel(Text(SKEsikMetin.t", "R22"),
+    ("M221 slogan birim ortasından bölünür", ESIK, ".map(SKOkumaBirimi.bir)", ".map { $0 }", "R22"),
+    ("M222 slogan birimsiz çizilir", ESIK, 'Text(Self.sloganBirimli(SKEsikMetin.t("esik.slogan")))', 'Text(SKEsikMetin.t("esik.slogan"))', "R22"),
+    ("M223 seçici satırı elle HStack", ESIK, "                SKDefterIkiYan(sol: { sarar in", "                Spacer(minLength: normalize(8))\n                SKDefterIkiYan(sol: { sarar in", "R22"),
+    ("M224 seçici değeri yeniden tek satır", ESIK, "Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skSatirSarar(dogalEn: !sarar)", "Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skTekSatir()", "R22"),
+    ("M225 seçenek adı yeniden tek satır", ESIK, "                    Text(baslik)\n                        .rdlYazi(.kartBasligi)\n                        .skSatirSarar()", "                    Text(baslik)\n                        .rdlYazi(.kartBasligi)\n                        .skTekSatir()", "R22"),
+    ("M226 alt başlık kesilir", ESIK, "                .skHarfAraligi(3)\n                .multilineTextAlignment(.center)\n                .skSatirSarar()", "                .skHarfAraligi(3)\n                .skTekSatir()", "R22"),
 ]
 
 
@@ -464,7 +493,7 @@ def main():
         geri()
     rc, _ = kos()
     tamam = all(sonuc) and rc == 0
-    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 + #483 + #485 + #490 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    print(f"{'✅' if tamam else '🔴'} #443 + #469 + #470 + #481 + #483 + #485 + #490 + #488 AX1 MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
     return 0 if tamam else 1
 
 
