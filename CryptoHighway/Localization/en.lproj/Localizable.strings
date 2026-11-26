@@ -5022,6 +5022,10 @@
 "signal.history.entry" = "Entry";
 "signal.history.exit" = "Exit";
 "signal.leaderboard.tab.executions" = "EXECUTIONS";
+"signal.level.name.1" = "Bronze";
+"signal.level.name.2" = "Silver";
+"signal.level.name.3" = "Gold";
+"signal.level.name.4" = "Ultimate";
 "signal.streak.day" = "day";
 "signal.xp.none" = "%@ XP";
 "silkroad.filter.all" = "All";

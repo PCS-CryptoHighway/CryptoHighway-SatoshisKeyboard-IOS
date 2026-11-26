@@ -78,7 +78,6 @@ CryptoHighway/Components/Sicil/SicilKaidesi.swift	5
 CryptoHighway/Components/Signal/LFAButton.swift	10
 CryptoHighway/Components/Signal/OnegetsuOverlay.swift	3
 CryptoHighway/Components/Signal/SignalLeaderboardSheet.swift	1
-CryptoHighway/Components/Signal/SignalStreakBar.swift	3
 CryptoHighway/Components/Silkroad/BuyItemSheet.swift	1
 CryptoHighway/Components/Silkroad/CaravanCardBase.swift	4
 CryptoHighway/Components/Silkroad/MerchantItems.swift	3
