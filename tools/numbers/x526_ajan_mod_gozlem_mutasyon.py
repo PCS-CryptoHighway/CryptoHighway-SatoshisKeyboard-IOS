@@ -29,6 +29,17 @@ DILIM = "    static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$
 TEK = "    var mod: SKMod { SKKabukDurumu.ortak.mod }\n"
 MOD_YAZ = "            mod = SKMod(rawValue: deger) ?? mod\n"
 TERMINAL_DAL = "        } else if dunya == .terminal {\n"
+SEC_BAS = "    func sec(_ dunya: SKDunya, _ deger: String) {\n"
+SEC_GOVDE = (SEC_BAS + "        guard dunya.pil(proCoin: proCoin).secenekler.contains(where: { $0.anahtar == deger }) else { return }\n"
+             "        // Pil rayı değiştirir ve o rayın KÖKÜNE gider (M0 `pill click`):\n"
+             "        // eski rayın açık çipi yeni rayda yoktur, seçim düşer.\n"
+             "        rayCipi[dunya] = nil\n"
+             "        if dunya == .pro {\n"
+             "            // Piyasa seçimi: coin değişmez, Pro o coinin öteki piyasasını okur.\n"
+             "            if proPiyasa != deger { proPiyasa = deger }\n"
+             + TERMINAL_DAL + MOD_YAZ)
+UC = '"' * 3  # üç tırnak kaynakta yazılmaz (kod-suz.awk docstring sayar, #527)
+SEC_SON = "            yaz(dunya, deger)\n        }\n    }\n"
 AJAN_SEC = "            SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)\n"
 
 MUTANTLAR = [
@@ -66,6 +77,17 @@ MUTANTLAR = [
     ("M23 ajan .mod eyleminin sec çağrısı silindi (#530)", AJAN, AJAN_SEC, "", "A5"),
     ("M24 sec bulunamaz", DURUM, "    func sec(_ dunya: SKDunya, _ deger: String) {",
      "    func secX(_ dunya: SKDunya, _ deger: String) {", "V1"),
+    ("M25 satır silindi, gövdede dalı taşıyan dize (#530 denetçi)", DURUM, MOD_YAZ,
+     '            let _ = "} else if dunya == .terminal { mod = SKMod(rawValue: deger) ?? mod }"\n', "A6"),
+    ("M26 satır silindi, önde blok yorumda eski sec (#530 denetçi)", DURUM, SEC_GOVDE,
+     "    /*\n" + SEC_BAS + "        if x {\n        } else if dunya == .terminal {\n" + MOD_YAZ + "        }\n    }\n    */\n"
+     + SEC_GOVDE.replace(MOD_YAZ, ""), "A6"),
+    ("M27 satır silindi, gövdede ham dizede dal", DURUM, MOD_YAZ,
+     '            let _ = #"} else if dunya == .terminal { mod = SKMod(rawValue: deger) ?? mod }"#\n', "A6"),
+    ("M28 dal sonunda mod üzerine yazılıyor", DURUM, SEC_SON,
+     "            yaz(dunya, deger)\n        }\n        if dunya == .terminal { mod = .fun }\n    }\n", "A6"),
+    ("M29 sec başında return", DURUM, SEC_BAS, SEC_BAS + "        return\n", "A6"),
+    ("M30 ikinci sec tanımı", DURUM, SEC_BAS, "    func sec(_ dunya: SKDunya, _ deger: String) { _ = 0 }\n" + SEC_BAS, "A6"),
 ]
 
 KONTROLLER = [
@@ -74,6 +96,11 @@ KONTROLLER = [
     ("K2 yaprak ek erişim taşır", DUNYA, PANEL, PANEL.replace("        SKAjanPaneli", "        let _ = dilim.mod\n        return SKAjanPaneli")),
     ("K3 sec mod yazımı satır sonu yorumu taşır", DURUM, MOD_YAZ, "            mod = SKMod(rawValue: deger) ?? mod // ajan + pil\n"),
     ("K4 sec mod yazımı ayrı blok yorumla anılır", DURUM, MOD_YAZ, "            /* ajan + pil */\n" + MOD_YAZ),
+    ("K5 sec önünde iç içe yorum + araya koymalı dize (süslü ayraçlarla)", DURUM, SEC_BAS,
+     '    /* dış /* iç } */ { */\n    private var _k5: String { "\\(1 == 1 ? "}" : "{") \\("(") }" }\n' + SEC_BAS),
+    ("K6 sec önünde ham ve çok satırlı dize (tırnak + süslü)", DURUM, SEC_BAS,
+     '    private var _k6: String { ##"a "# } { b"## + #"\\(x) " }"# }\n'
+     "    private var _k6b: String {\n        " + UC + "\n        } { \" \\\\ {\n        " + UC + "\n    }\n" + SEC_BAS),
 ]
 
 
