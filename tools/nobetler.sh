@@ -836,7 +836,6 @@ fi
 # 2026-11-26 · iOS fix/514-v-kontrast (sk-orkestra #514 · #457 Y5 gözlemi V 4,06 tahmini cam): SK › Train › Dōjō sim kareleri (`X514TemaKontrastKare`, 5 tema × L/AX1 × EN/TR) V seçili DOKUN alt yazı 3,02 (AX1 2,92) · ad 3,82 · Default 4,02 (AX1 3,89) · V pasif ONE 4,41. Rol `Color.rdlRayMurekkebi` (M0 seçili hap `#fff`; Pro + açık temalar `rdlMetin`): seçili DOKUN ikon/ad/alt yazı + pasif yazının ucu. x457 genişledi, nöbet eklemedi — Y6 SK ölçülen cam, 5 tema × L/AX1 kalıcı ≥ 4,5 · Y7 eski mürekkep kalibrasyonu (V 3,01 · 4,42); mutasyon 19/19, x447 55/55 = 709.
 # 2026-11-26 · iOS fix/515-sayi-yerel (sk-orkestra #515 · denetci-3 #475): Signal sayı ara değerleri `Text("\(n)")` LocalizedStringKey cihaz yereliyle biçimliyordu → `Text(verbatim: SKSayi.sayi(Double(n), hane: 0, dil: AppLocale.paraDili))` (executeCount · rank · value · reactions count · seri · XP); x475 genişledi, nöbet eklemedi: U6 Signal klasörü araya sokmalı LocalizedStringKey 0 (istisna «Lv.» — katalogda bayt yok, Reader metin paketi) · U7 6 sayı yeri; mutasyon 26/26 + 4 kontrol; sayi_isim_ham tabanından eriyen XP satırı silindi = 710.
 NOBET_TABANI=710
-NOBET_TABANI=710
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
