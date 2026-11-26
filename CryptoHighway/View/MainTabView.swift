@@ -356,6 +356,14 @@ struct MainTabView: View {
         }
         switch tab {
         case .activity:
+            // ⚠ ÖLÜ DAL (sk-orkestra #444, bilerek KALIR): `showActivityTab =
+            // false` (:236) → `.activity` bar'da kayıtlı değil, bu satıra
+            // dokunuşla varılmaz. Bugünkü GERÇEK çekmece girişi üst şerittir:
+            // TopNavigatorBar → `openSidebar` → `showSidebar = true` (x442
+            // nöbeti C1–C3). Silinmedi, çünkü bayrak bir ürün kapısıdır:
+            // TALEP-50 onu `tab_gorunurluk_guard` ile false'a çiviler ve
+            // 5-buton denemesi (`0d555087b`→revert) sekmeyi geri getirirse
+            // dal hazır kalır — :310'daki C-15 mührüyle aynı ilke.
             showSidebar = true
         case .lfa:
             // LFA tab zaten oyun — double-tap LFACore Settings (item equip + badges) açar.
