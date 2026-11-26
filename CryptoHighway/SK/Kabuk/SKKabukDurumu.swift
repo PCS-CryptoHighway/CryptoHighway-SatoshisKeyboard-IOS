@@ -429,6 +429,14 @@ final class SKKabukDilimi: ObservableObject {
 
     private static var dunyalar: [SKDunya: SKKabukDilimi] = [:]
 
+    /// #526 · Modun dilimi: yalnız `$mod` (Signal › SK·AI panelinin çerçeve rengi ve `ajan.sor(mod:)` girdisi).
+    /// Panel modu gözlemsiz okuyordu: ajan Signal'deyken modu değiştirince (`SKAjanDurumu` `.mod`) Signal sekmesinin
+    /// dilimi (`$altPil[.signal]` · çip · açılış) yayınlamaz, panel ESKİ modla kalırdı.
+    static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$mod)
+
+    /// Modun kendisi — mod diliminin izlediği alan, aynı tek kaynaktan.
+    var mod: SKMod { SKKabukDurumu.ortak.mod }
+
     /// Train pili — kök diliminin izlediği alan, aynı tek kaynaktan (`SKKabukDurumu.altPil`). Kök `onChange`i bunu okur.
     var trainPili: String? { SKKabukDurumu.ortak.altPil[.train] }
 

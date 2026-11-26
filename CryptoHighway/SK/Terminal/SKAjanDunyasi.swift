@@ -29,7 +29,7 @@ struct SKAjanDunyasi: View {
             ScrollView {
                 LazyVStack(spacing: normalize(8)) {
                     Color.clear.frame(height: 1).id(Self.tepe)
-                    SKAjanPaneli(mod: SKKabukDurumu.ortak.mod, tamEkran: true, acik: .constant(true))
+                    SKAjanDunyaPaneli()
                     SKAkisPaneli()
                     SKJetonKarti()
                 }
@@ -48,5 +48,15 @@ struct SKAjanDunyasi: View {
             }
             .task { await servis.yukle() }
         }
+    }
+}
+
+/// #526 · Kökün ajan paneli modu KENDİ diliminden gözler (`SKKabukDilimi.mod`, yalnız `$mod`). Bütün
+/// `SKKabukDurumu` gözlenmez (#476 dar gözlem); gözlem bu yaprakta — mod değişince akış ve jeton kartı koşmaz.
+private struct SKAjanDunyaPaneli: View {
+    @ObservedObject private var dilim = SKKabukDilimi.mod
+
+    var body: some View {
+        SKAjanPaneli(mod: dilim.mod, tamEkran: true, acik: .constant(true))
     }
 }
