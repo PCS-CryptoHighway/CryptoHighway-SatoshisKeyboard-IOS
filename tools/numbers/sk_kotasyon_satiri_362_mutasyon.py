@@ -26,6 +26,8 @@ D_TEK = "            Text(verbatim: deger)\n                .rdlYazi(.satirMetni
 TABLO = "return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk } ?? sefer.durum.renk"
 ACIK = "        if sefer.durum != .acik { return sefer.durum.renk }\n"
 CAGRI = "SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)"
+EXT = "    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false) {\n        self.init("
+EXT_HAM = "    init(etiket ham: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false) {\n"
 
 # (ad, dosya, eski, yeni, beklenen yasa | None = kontrol, 549 de koşsun mu)
 MUTANTLAR = [
@@ -49,6 +51,22 @@ MUTANTLAR = [
     ("Y8p yerelleştirilen Text", SATIR, "Text(verbatim: deger)", "Text(LocalizedStringKey(deger))", "A", False),
     ("Y8q Kotasyon çiftleri hücresi küçük harf", SATIR, "Text(verbatim: h.etiket)", "Text(verbatim: h.etiket.lowercased())", "H", False),
     ("Y8r EmptyView init değeri düşürür", SATIR, "self.init(etiket: etiket, deger: deger, bilgi: bilgi", "self.init(etiket: etiket, deger: \"\", bilgi: bilgi", "B", False),
+    ("Y8s EmptyView uzantısı folding (denetci-3 #362)", SATIR, EXT, EXT_HAM + "        let etiket = ham.folding(options: .caseInsensitive, locale: nil)\n        self.init(", "H", False),
+    ("Y8t EmptyView uzantısı yardımcıdan geçirir", SATIR, EXT, EXT_HAM + "        let etiket = SKOkumaBirimi.bir(ham)\n        self.init(", "B", False),
+    ("Y8u EmptyView uzantısı applyingTransform Any-Upper", SATIR, EXT, EXT_HAM + '        let etiket = ham.applyingTransform(StringTransform("Any-Upper"), reverse: false) ?? ham\n        self.init(', "H", False),
+    ("Y8v EmptyView uzantısı ikinci ifade", SATIR, EXT, EXT.replace("        self.init(", "        _ = SKOkumaBirimi.bir(etiket)\n        self.init("), "B", False),
+    ("Y8w EmptyView uzantısında ikinci init", SATIR, "extension SKKotasyonSatiri where Ek == EmptyView {\n",
+     "extension SKKotasyonSatiri where Ek == EmptyView {\n    init(ham: String) { self.init(etiket: SKOkumaBirimi.bir(ham), deger: \"\") }\n", "B", False),
+    ("Y8x Ciftleri hücresi folding", SATIR, "Text(verbatim: h.etiket)", "Text(verbatim: h.etiket.folding(options: .caseInsensitive, locale: nil))", "H", False),
+    ("Y8y Ciftleri hücresi uzantı özelliği", SATIR, "Text(verbatim: h.deger)", "Text(verbatim: h.deger.kucuk)", "A", False),
+    ("Y8z Ciftleri alt alta hücreyi dönüştürür", SATIR, "SKKotasyonSatiri(etiket: h.etiket, deger: h.deger,", "SKKotasyonSatiri(etiket: SKOkumaBirimi.bir(h.etiket), deger: h.deger,", "A", False),
+    ("Y8α uppercaseMapping skaler", SATIR, "Text(verbatim: h.etiket)", "Text(verbatim: String(h.etiket.unicodeScalars.flatMap { $0.properties.uppercaseMapping }))", "H", False),
+    ("Y8β kUpperCaseType font özelliği", SATIR, D_TEK, D_TEK + "\n                .font(Font(UIFont(descriptor: d.addingAttributes([.featureSettings: [[.type: kUpperCaseType]]]), size: 12)))", "H", False),
+    ("Y8γ CFStringUppercase", SATIR, "        self.etiket = etiket\n", "        let m = NSMutableString(string: etiket); CFStringUppercase(m, nil)\n        self.etiket = etiket\n", "H", False),
+    ("Y8δ tipli kapanış gölgesi", SATIR, "    private var tekSatir: some View {\n", "    private var tekSatir: some View {\n        let _ = { (etiket: String) in etiket }\n", "B", False),
+    ("Y7g ikinci renk kaynağı aynı dosyada", TUR, "    private var rozetRengi: Color {", "    var rozetYedek: Color { sefer.durum.renk }\n    private var rozetRengi: Color {", "R", True),
+    ("Y7h rozetRengi #if DEBUG kopya", TUR, "    private var rozetRengi: Color {\n", "    private var rozetRengi: Color {\n        #if DEBUG\n        return sefer.durum.renk\n        #endif\n", "R", True),
+    ("Y7i çağıran boşluklu durum .renk", TUR, CAGRI, "SKRozet(metin: rozetMetni, renk: (tur?.durum)?.renk ?? sefer.durum .renk, bicim: .cerceve)", "R", True),
     ("VAKUM body adı değişti", SATIR, "    var body: some View {\n        if etiketSarar", "    var govde: some View {\n        if etiketSarar", "V", False),
     ("VAKUM bileşen adı değişti", SATIR, "struct SKKotasyonSatiri<Ek: View>: View {", "struct SKKotasyonSatiri2<Ek: View>: View {", "V", False),
     ("VAKUM rozetRengi adı değişti", TUR, "    private var rozetRengi: Color {", "    private var rozetRenk: Color {", "V", True),
@@ -60,6 +78,9 @@ MUTANTLAR = [
     ("Y7e çağıran sefer rengini verir", TUR, CAGRI, "SKRozet(metin: rozetMetni, renk: sefer.durum.renk, bicim: .cerceve)", "R", True),
     ("Y7f açık sefer dalı düştü", TUR, ACIK, "", "R", True),
     ("KONTROL yorumda lowercased", SATIR, "    var body: some View {\n", "    // lowercased() · uppercased() · .textCase(.lowercase) yorumda serbest\n    var body: some View {\n", None, False),
+    ("KONTROL boşluksuz Text(verbatim:etiket)", SATIR, "Text(verbatim: etiket)", "Text(verbatim:etiket)", None, False),
+    ("KONTROL init atama sırası", SATIR, "        self.etiket = etiket\n        self.deger = deger\n", "        self.deger = deger\n        self.etiket = etiket\n", None, False),
+    ("KONTROL renk: self.rozetRengi", TUR, "renk: rozetRengi,", "renk: self.rozetRengi,", None, True),
     ("KONTROL rozetRengi yorumu", TUR, ACIK, "        // tur?.durum.renk yorumda serbest\n" + ACIK, None, True),
 ]
 
