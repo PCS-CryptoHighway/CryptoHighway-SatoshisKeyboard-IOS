@@ -30,7 +30,10 @@ bellekte tutulur, süreç içi her `UserDefaults` yazımında bayatlar (emsal `U
      `objectWillChange.send()`.
   D5 KAPSAMA — gözlemsiz `durum`dan GÖVDEDE okunan her alan dilimin içindedir (yoksa görünüm bayat kalır):
      `SKDunyaSekmesi` yalnız `pilDegeri` / `rayCipi` / `cipAcilisi` okur; `SKKokKabuk` yalnız izinli alan ve çağrıları
-     kullanır, `altPil`i yalnız `[.train]` ile.
+     kullanır, `altPil`i yalnız `[.train]` ile. #527 (denetci-3): kök `pilDegeri(…)`ni yalnız OLAY İŞLEYİCİSİNDE okur
+     (`.onChange` / `.onReceive` / `.onAppear` / `.onDisappear` / `.task` kapanışı · `Binding` `set:` · `Button` eylemi ·
+     bunlardan çağrılan yöntem). Gövdede (`body`, hesaplanan `var`, `.onChange(of:)` argümanı) ya da gövdeden çağrılan
+     bir yöntemde okursa kök okuduğu alanı yeniden gözler — kırmızı.
   D6 KAYIT KARENİN DIŞINDA — `mod` `didSet`i yalnız `modKaydiniErtele()` çağırır (doğrudan `yaz(` / `UserDefaults` yok);
      erteleme önceki bekleyeni iptal eder, `Task.sleep(for: Self.modKayitErtelemesi)` + `guard !Task.isCancelled` sonra
      `modKaydiniYaz()`; o da bekleyen varsa `yaz(SKDunya.terminal, mod.rawValue)` yazar (kayıt silinmedi); gözcü
@@ -83,6 +86,86 @@ def blok(t: str, bas: str) -> str:
             if d == 0:
                 return t[j + 1:k]
     return ""
+
+
+ISLEYICI = re.compile(r"\.(?:onChange|onReceive|onAppear|onDisappear|task)\b|\b(?:set|action):\s*(?=\{)|\bButton\s*(?=[({])")
+
+
+def kapanis_sonu(t: str, j: int, ac: str, kapa: str) -> int:
+    """`t[j] == ac` ise eşi `kapa`nın konumu (yoksa -1)."""
+    d = 0
+    for k in range(j, len(t)):
+        if t[k] == ac:
+            d += 1
+        elif t[k] == kapa:
+            d -= 1
+            if d == 0:
+                return k
+    return -1
+
+
+def isleyicisiz(t: str) -> str:
+    """Olay işleyicisi KAPANIŞLARI boşaltılır; argümanlar (`.onChange(of: …)`) gövdede kalır — onlar her gövdede okunur."""
+    out, i = [], 0
+    while True:
+        m = ISLEYICI.search(t, i)
+        if not m:
+            out.append(t[i:])
+            return "".join(out)
+        k = m.end()
+        while k < len(t) and t[k].isspace():
+            k += 1
+        if k < len(t) and t[k] == "(" and not m.group(0).rstrip().endswith(":"):
+            arg_son = kapanis_sonu(t, k, "(", ")")
+            if arg_son < 0:
+                out.append(t[i:])
+                return "".join(out)
+            arg = t[k:arg_son + 1]
+            # `Button(action: { … })` — argümandaki eylem kapanışı da işleyicidir.
+            out.append(t[i:k] + (isleyicisiz(arg[1:-1]).join("()") if m.group(0).startswith("Button") else arg))
+            k = arg_son + 1
+            while k < len(t) and t[k].isspace():
+                k += 1
+        else:
+            out.append(t[i:k])
+        if k < len(t) and t[k] == "{":
+            son = kapanis_sonu(t, k, "{", "}")
+            if son < 0:
+                out.append(t[k:])
+                return "".join(out)
+            out.append("{}")
+            k = son + 1
+        i = k
+
+
+def kok_pil_govde_okumalari(kokk: str) -> list[str]:
+    """`SKKokKabuk`ta gövde zamanında (`body` + hesaplanan `var`) okunan `pilDegeri(`; yöntemler zincirle izlenir."""
+    yontem: dict[str, str] = {}
+    for m in re.finditer(r"\bfunc\s+(\w+)\s*\(", kokk):
+        g = blok(kokk[m.start():], f"func {m.group(1)}(")
+        yontem.setdefault(m.group(1), "")
+        yontem[m.group(1)] += g
+    degisken: dict[str, str] = {}
+    for m in re.finditer(r"\bvar\s+(\w+)\s*:\s*[^={\n]+\{", kokk):
+        if m.group(1) != "durum":
+            son = kapanis_sonu(kokk, m.end() - 1, "{", "}")
+            degisken[m.group(1)] = kokk[m.end():son] if son > 0 else ""
+    pil = re.compile(r"\bpilDegeri\s*\(")
+    lekeli = {ad for ad, g in yontem.items() if pil.search(g)}
+    while True:
+        yeni = {ad for ad, g in yontem.items() if ad not in lekeli and any(re.search(rf"\b{x}\s*\(", g) for x in lekeli)}
+        if not yeni:
+            break
+        lekeli |= yeni
+    bulgu = []
+    for ad, g in sorted(degisken.items()):
+        r = isleyicisiz(g)
+        if pil.search(r):
+            bulgu.append(f"`SKKokKabuk.{ad}` gövdede `pilDegeri(…)` okuyor")
+        for x in sorted(lekeli):
+            if re.search(rf"\b{x}\s*\(", r):
+                bulgu.append(f"`SKKokKabuk.{ad}` gövdede `{x}()` çağırıyor — o `pilDegeri(…)` okur")
+    return bulgu
 
 
 def sikis(t: str) -> str:
@@ -167,6 +250,8 @@ def main() -> int:
         for alan in sorted(set(re.findall(r"\bdurum\.(\w+)", govde)) - izinli):
             yasa["D5"].append(f"`{ad}` gözlemsiz `durum.{alan}` okuyor — dilimde yok, görünüm bayat kalır "
                               "(dilime ekle ya da izinli listeyi gerekçesiyle genişlet)")
+    for b in kok_pil_govde_okumalari(kokk):
+        yasa["D5"].append(b + " — kök okuduğu alanı yeniden gözler (yalnız olay işleyicisinde izinli, #527)")
     for m in re.finditer(r"\bdurum\.altPil\b(.{0,9})", kokk):
         if not m.group(1).startswith("[.train]"):
             yasa["D5"].append("`SKKokKabuk` `durum.altPil`i `[.train]` dışında okuyor — kök dilimi yalnız Train pilini izler")

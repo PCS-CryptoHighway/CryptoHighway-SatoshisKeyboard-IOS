@@ -3,7 +3,7 @@
 
 Nöbetin okuduğu dört Swift dosyasının GEÇİCİ kopyası bozulur; nöbet `SK_X476_KOK=<kopya>` ile koşar ve beklenen
 yasayla KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı. KONTROL'ler yeşil kalır. M0 düzeltmenin GERİ ALINMIŞ hâlidir
-(dört dosya taban 6bacacb31, `git show` ile). Depoya YAZILMAZ. Bu dosya nöbet değildir.
+(dört dosya taban 6bacacb31, `git show` ile). M44–M49 + K4–K7: #527 (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
 """
 from __future__ import annotations
 
@@ -70,6 +70,20 @@ MUTANTLAR = [
     ("M42 kök Train pilini izlemiyor", KABUK, TRAIN, "", "D2"),
     ("M43 dilimin Train alanı başka dünyayı döndürüyor", DURUM, "var trainPili: String? { SKKabukDurumu.ortak.altPil[.train] }",
      "var trainPili: String? { SKKabukDurumu.ortak.altPil[.signal] }", "D2"),
+    # #527 (denetci-3): kök `pilDegeri(…)`ni yalnız olay işleyicisinde okur.
+    ("M44 kök gövdesinde pilDegeri okuyor", KABUK, "            .tint(tabRengi)\n",
+     "            .tint(durum.pilDegeri(.terminal, proCoin: \"\") == \"fun\" ? tabRengi : .clear)\n", "D5"),
+    ("M45 kök onChange ARGÜMANINDA pilDegeri okuyor", KABUK, TRAIN,
+     TRAIN + "        .onChange(of: durum.pilDegeri(.terminal, proCoin: \"\")) { _, _ in dunyaYanEtkileri() }\n", "D5"),
+    ("M46 kök hesaplanan var'da pilDegeri okuyor", KABUK, "        Self.tabRengi(dunya, proCoin: router.proSelectedCoin,\n",
+     "        _ = durum.pilDegeri(.terminal, proCoin: \"\")\n        return Self.tabRengi(dunya, proCoin: router.proSelectedCoin,\n", "D5"),
+    ("M47 kök gövdeden pilDegeri okuyan yöntemi çağırıyor", KABUK, "            .tint(tabRengi)\n",
+     "            .tint(pilEtiketi().isEmpty ? .clear : tabRengi)\n", "D5", "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
+    ("M48 kök gövdeden lekeli yöntemi zincirle çağırıyor", KABUK, "            .tint(tabRengi)\n",
+     "            .tint(zincir().isEmpty ? .clear : tabRengi)\n", "D5",
+     "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n    private func zincir() -> String { pilEtiketi() }\n"),
+    ("M49 kök gövdesinde tek kaynaktan doğrudan pilDegeri okuyor", KABUK, "            .tint(tabRengi)\n",
+     "            .tint(SKKabukDurumu.ortak.pilDegeri(.terminal, proCoin: \"\") == \"fun\" ? tabRengi : .clear)\n", "D5"),
     ("M21 dilim sınıfı silindi", DURUM, "final class SKKabukDilimi: ObservableObject {", "final class SKKabukDilimiX: ObservableObject {", "D4"),
     ("M24 mod kaydı yine didSet'te", DURUM, "        didSet { modKaydiniErtele() }\n",
      "        didSet { yaz(SKDunya.terminal, mod.rawValue) }\n", "D6"),
@@ -109,7 +123,18 @@ KONTROLLER = [
      "    // eskiden: @ObservedObject private var durum = SKKabukDurumu.ortak\n" + KOK_DILIM),
     ("K2 kök kapanışta izinli çağrı kullanır", KABUK, "            durum.dunyaIstegiAlindi()\n",
      "            durum.dunyaIstegiAlindi()\n            _ = durum.pilDegeri(.train, proCoin: \"\")\n"),
+    ("K4 kök onReceive kapanışında pilDegeri okur", KABUK, TRAIN,
+     TRAIN + "        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in _ = durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
+    ("K5 kök task kapanışında pilDegeri okur", KABUK, TRAIN,
+     TRAIN + "        .task { _ = durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
+    ("K6 kök Button eyleminde pilDegeri okur", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Button(action: { _ = durum.pilDegeri(.terminal, proCoin: \"\") }) { Text(\"x\") }\n"
+     "            Button { _ = durum.pilDegeri(.pro, proCoin: \"\") } label: { Text(\"y\") }\n"),
+    ("K7 lekeli yöntem yalnız işleyiciden çağrılır", KABUK, TRAIN,
+     TRAIN + "        .onChange(of: dunya) { _, _ in _ = pilEtiketi() }\n",
+     "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
 ]
+EK_CAPA = "    private func dunyaYanEtkileri() {\n"
 
 
 def kos(kok: Path) -> tuple[int, str]:
@@ -159,10 +184,10 @@ def main() -> int:
         except (subprocess.SubprocessError, OSError) as e:
             sonuc.append((f"M0 düzeltme geri alındı (taban {TABAN})", False, f"taban okunamadı: {e}"))
 
-        for i, (ad, dosya, eski_, yeni, beklenen) in enumerate(MUTANTLAR):
+        for i, (ad, dosya, eski_, yeni, beklenen, *ek) in enumerate(MUTANTLAR):
             d = Path(t) / f"m{i + 1}"
             kopya(d)
-            if not bozul(d, dosya, eski_, yeni):
+            if not bozul(d, dosya, eski_, yeni) or (ek and not bozul(d, KABUK, EK_CAPA, ek[0] + EK_CAPA)):
                 sonuc.append((ad, False, "çapa bulunamadı"))
                 continue
             rc, out = kos(d)
@@ -170,10 +195,10 @@ def main() -> int:
             hedef_rc = 2 if beklenen == "V1" else 1
             sonuc.append((ad, rc == hedef_rc and isaret in out, f"rc={rc}"))
 
-        for j, (ad, dosya, eski_, yeni) in enumerate(KONTROLLER):
+        for j, (ad, dosya, eski_, yeni, *ek) in enumerate(KONTROLLER):
             d = Path(t) / f"k{j + 1}"
             kopya(d)
-            if not bozul(d, dosya, eski_, yeni):
+            if not bozul(d, dosya, eski_, yeni) or (ek and not bozul(d, KABUK, EK_CAPA, ek[0] + EK_CAPA)):
                 sonuc.append((ad, False, "çapa bulunamadı"))
                 continue
             rc, _ = kos(d)
