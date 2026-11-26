@@ -136,8 +136,9 @@ MUTASYONLAR = [
      "            let currentUSD = userVM.wallet?.usdBalance\n",
      '            let currentUSD = userVM.wallet?.usdBalance ?? "0"\n'),
     ("M26", "KIRMIZI", "LongShort kullanılabilir `?? 0` geri", LSS,
-     "Text(userVM.wallet.map { P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili) }\n                     ?? ZeroLaw.unknownTight)",
-     "Text(P1XSymbol.dolar(userVM.wallet?.marketAvailableBalance ?? 0, dil: AppLocale.paraDili))"),
+     # #518: 1664dab60 (onay 290) çip «Free %@» cümlesine girdi (`serbestMetni`); yokluk yine `ZeroLaw.unknownTight`.
+     "                let serbestMetni = userVM.wallet.map {\n                    AppLocale.t(\"trade.sheet.free\", P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili))\n                } ?? ZeroLaw.unknownTight\n",
+     "                let serbestMetni = AppLocale.t(\"trade.sheet.free\", P1XSymbol.dolar(userVM.wallet?.marketAvailableBalance ?? 0, dil: AppLocale.paraDili))\n"),
     ("M27", "KIRMIZI", "BuyItemSheet av mesafesi cüzdan kapısı silindi", BUY,
      "        guard userVM.wallet != nil else { return nil }\n",
      ""),

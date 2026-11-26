@@ -28,7 +28,8 @@ MUTASYONLAR = [
      '"Core" = "Core";', '"Core" = "Çekirdek";'),
     # dalga-10a: Server düzeltti, istisna silindi → eski çeviri geri gelirse artık örtülmez
     ("M2 kapanan istisnanın değeri geri gelir (Günlük Seri)", "ihlal > taban", TR,
-     '"sk.train.etiket.seri" = "Daily Streak";', '"sk.train.etiket.seri" = "Günlük Seri";'),
+     # c86bf2cf0: TR kök etiketi büyük harfe döndü (DAILY STREAK) → çapa yeni değerde (#518)
+     '"sk.train.etiket.seri" = "DAILY STREAK";', '"sk.train.etiket.seri" = "Günlük Seri";'),
     # iOS Blok 137: küme 10-08'den beri dolu (set merdiveni) → çapa `{}` kayboldu ve M3
     # sessizce "sınav bayat" oldu; çapa kümenin açılışına taşındı.
     ("M3 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,

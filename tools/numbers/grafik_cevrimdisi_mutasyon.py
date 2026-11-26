@@ -20,10 +20,13 @@ NOBET = KOK / "tools/numbers/grafik_cevrimdisi_guard.py"
 
 MUTASYONLAR = [
     ("M1 başlık iz kodu yine tek başına", "CryptoHighway/SK/Terminal/SKTerminalKoku.swift",
-     '                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"))\n',
+     # #518: 7f5936dcd (#469) başlık durum satırları sarar (`sarar:`) ve girinti 16'ya indi → çapa bugünkü satır.
+     '                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"), sarar: sarar)\n',
      ""),
     ("M2 başlık grafiğin son noktasını okumaz", "CryptoHighway/SK/Terminal/SKTerminalKoku.swift",
-     "} else if let n = SKGrafikSonNokta.ortak.oku(sembol) {", "} else if let n = Optional<SKGrafikSonNokta.Nokta>.none {"),
+     # #518: X135 `.sonIslem` dalı aynı satırı taşıyor (çapa 2 kez) → OFFLINE dalının KARAR 97 yorumuyla tekil.
+     "} else if let n = SKGrafikSonNokta.ortak.oku(sembol) {\n                // KARAR 97: WS tiki yoksa",
+     "} else if let n = Optional<SKGrafikSonNokta.Nokta>.none {\n                // KARAR 97: WS tiki yoksa"),
     ("M3 katman yine yalnız «canlı fiyat yok»", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
      # X249: OFFLINE satırı önce başlığın tikinden (`tikten`), yoksa grafiğin noktasından.
      "if mumVar, let n = SKGrafikSonNokta.tikten(tik, yasMs: yasMs, simdi: simdi) ?? SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n, simdi: simdi) }", ""),
@@ -34,7 +37,12 @@ MUTASYONLAR = [
      '''        AppLocale.t("sk.terminal.grafik.sonGorulen",
                     SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili), "")'''),
     ("M5 sunucu mumu son nokta yazılmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
-     "            if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }\n", ""),
+     # #518: X231 (bb5be7753) yazım iki yola ayrıldı; Arena `.alan` yolu `else if` dalında kaldı.
+     "            } else if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }\n",
+     "            }\n"),
+    # #518: Terminal `.mum` yolu (X150 `sonGorulen`) — eski G3 deseni bu yolu görmüyordu (mutant YAŞIYORDU); desen genişledi.
+    ("M5b Terminal mum yolunda son nokta yazılmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
+     "                    SKGrafikSonNokta.ortak.yaz(sembol, fiyat: g.fiyat, an: g.an)\n", ""),
     ("M6 canlı tik son nokta yazılmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
      "        SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)\n", ""),
     ("M7 grafik OFFLINE'da solmaz", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",

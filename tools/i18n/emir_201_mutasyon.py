@@ -26,7 +26,7 @@ BILGI = '                SKBilgiDugmesi(kimlik: "terminal.orders")\n'
 TRAIL_ETIKET = 'SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.trail", value: "TRAILING STOP"))'
 TRAIL_BLOK = '''            SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.trail", value: "TRAILING STOP"))
             SKGirdiAlani(metin: Binding(get: { durum.trailMetni }, set: { durum.trailMetni = $0 }),
-                         yerTutucu: AppLocale.t("sk.terminal.mesafe", value: "distance"), ek: "%")
+                         yerTutucu: AppLocale.t("sk.terminal.mesafe", value: "distance"), ek: "%", acik: !formKapali)
                 .focused($odak, equals: .trail)
 '''
 NOT_BLOK = '''            // Web `OrderPanel` `order.optional` (Blok 201): dipnot TRAILING STOP alanının

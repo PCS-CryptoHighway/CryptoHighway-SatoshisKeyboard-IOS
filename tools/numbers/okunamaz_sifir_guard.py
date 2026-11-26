@@ -114,6 +114,10 @@ def satir_no(metin, konum):
     return metin.count("\n", 0, konum) + 1
 
 
+# O4 · `progress` nil dalı «—»: `….progress.map { … } ?? ZeroLaw.unknownTight` ya da `guard let p = a.progress else { return ZeroLaw.unknownTight }`
+O4_YOKLUK = re.compile(r"\.progress\.map \{[^\n]*\}\s*\?\? ZeroLaw\.unknownTight\b"
+                       r"|guard let \w+ = \w+\.progress else \{ return ZeroLaw\.unknownTight \}")
+
 def oku(rel):
     return yorumsuz((UYG / rel).read_text(encoding="utf-8"))
 
@@ -252,8 +256,10 @@ def main():
         ihlal.append("O4 AchievementsViewModel — `progress:` bulunamadı (VAKUM)")
     for p in okunduysa_yok:
         ihlal.append("O4 AchievementsViewModel — `progress: %s` okunduysa( kapısından geçmiyor" % p[:60])
+    # #518: X311 (6a71fa757) iki dosyaya sayaç için ikinci bir `ZeroLaw.unknownTight` girdi → dosya çapında «var mı»
+    # bakışı ilerleme dalının `—`yu kaybını örtüyordu (M35/M36 yaşıyordu). Bakış artık `progress` nil dalının kendisi.
     for rel in ("View/Main/Achievements/AchievementsView.swift", "Components/Profile/AchievementsTeaserCard.swift"):
-        if "ZeroLaw.unknownTight" not in oku(rel):
+        if not O4_YOKLUK.search(oku(rel)):
             ihlal.append("O4 %s — bilinmeyen ilerleme `—` basılmıyor" % rel)
     # O5
     hub = oku("View/Main/Streak/StreakHubView.swift")

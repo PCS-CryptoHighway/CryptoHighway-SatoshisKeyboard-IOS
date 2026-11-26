@@ -15,7 +15,8 @@ yerde yaşıyla birlikte yazılır (DENETIM-GRAFIK-CEVRIMDISI §D).
        (`SKGrafikSonNokta.cevrimdisiSatiri` → `sk.terminal.grafik.sonGorulen`
        + `SKGecenSure.kisa`); başlık satırı da (`sk.terminal.sonGorulenOnce`).
   G3 · son gerçek nokta grafiğin kendi verisinden yazılır: `yukle()` sunucu
-       mumu, `sonMumuGuncelle` canlı tik (uydurma yok).
+       mumu (iki yol: Terminal `.mum` X150 `sonGorulen` · Arena `.alan` son
+       mum), `sonMumuGuncelle` canlı tik (uydurma yok).
   G4 · seri + alan + son değer etiketi OFFLINE'da solar: `tintHex:
        cevrimdisi ? …solukRenk`; renk zeminle opak karışır (LWC etiket
        renginde alfayı yok sayar — 10-15 karesi); `TradingChart` saniyelik
@@ -68,7 +69,10 @@ def main() -> int:
     h: list[str] = []
     iz = 0
     koku = oku("SK/Terminal/SKTerminalKoku.swift") or ""
-    m = re.search(r"case \.cevrimdisi:(.*?)case \.baglaniyor:", koku, re.S)
+    # #518: X135 (376410d16) `.sonIslem` dalı `.cevrimdisi` ile `.baglaniyor` arasına girdi ve kendi
+    # `SKGrafikSonNokta.ortak.oku` satırını taşıyor → eski blok OFFLINE dalının okumayı kaybını örtüyordu (M2 yaşıyordu).
+    # Blok artık OFFLINE dalının kendisi: bir sonraki `case .`te biter.
+    m = re.search(r"case \.cevrimdisi:(.*?)\n\s*case \.", koku, re.S)
     if not m:
         h.append("G1 SKGrafikBasligi OFFLINE dalı bulunamadı (ölçülemedi)")
     else:
@@ -97,8 +101,14 @@ def main() -> int:
         govde = re.search(r"func " + fn + r"\([^{]*\{([^}]*)\}", g)
         if not govde or f'AppLocale.t("{an}"' not in govde.group(1) or "SKGecenSure.kisa(" not in govde.group(1):
             h.append(f"G2 `{fn}` `{an}` + `SKGecenSure.kisa` (yaş) taşımıyor")
-    if not re.search(r"func yukle\(\).*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: son\.close", g, re.S):
-        h.append("G3 sunucu mumu son gerçek nokta olarak yazılmıyor")
+    # #518: X231 (bb5be7753) SK Terminal `kaynak: .mum` yolunda son nokta X150 `sonGorulen`den yazılır; eski desen
+    # yalnız `.alan` (Arena) yolunun `son.close`unu görüyordu → Terminal yolunun yazımı düşse yeşil kalıyordu.
+    yukle = re.search(r"func yukle\(\)(.*?)\n    \S", g, re.S)
+    yg = yukle.group(1) if yukle else ""
+    if not re.search(r"SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: son\.close", yg):
+        h.append("G3 sunucu mumu son gerçek nokta olarak yazılmıyor (alan yolu)")
+    if not re.search(r"if kaynak == \.mum \{.*?SKTrainGrafikSunum\.sonGorulen\(.*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: g\.fiyat, an: g\.an\)", yg, re.S):
+        h.append("G3 sunucu mumu son gerçek nokta olarak yazılmıyor (Terminal mum yolu)")
     if not re.search(r"func sonMumuGuncelle\(.*?SKGrafikSonNokta\.ortak\.yaz\(sembol, fiyat: fiyat", g, re.S):
         h.append("G3 canlı tik son gerçek nokta olarak yazılmıyor")
     if not re.search(r"tintHex: cevrimdisi \? SKGrafikCanlilikKatmani\.solukRenk : SKTemaHex\.veri", g):

@@ -44,8 +44,10 @@ MUTASYON = [
     ("M5 TR blurb.tavan girişi kaybolur (T2)", TR_SD,
      "<key>lfa.laser.blurb.tavan</key>", "<key>lfa.laser.blurb.tavanX</key>", True),
     ("M6 EN blurb.tavan tekil biçimi çoğul (T2)", EN_SD,
-     "<string>%d hour</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d hours</string>\n\t\t</dict>\n\t</dict>\n\t<!-- ── sk.*",
-     "<string>%d hours</string>\n\t\t\t<key>other</key>\n\t\t\t<string>%d hours</string>\n\t\t</dict>\n\t</dict>\n\t<!-- ── sk.*", True),
+     # #518: ardındaki `<!-- ── sk.*` blok yorumu taşındı (yerine I-P07a); çapa artık komşuya değil girişin kendi
+     # cümlesine (blurb.tavan) bağlı — aynı T2 tekil biçimi.
+     "come back and take it.</string>\n\t\t<key>hours</key>\n\t\t<dict>\n\t\t\t<key>NSStringFormatSpecTypeKey</key>\n\t\t\t<string>NSStringPluralRuleType</string>\n\t\t\t<key>NSStringFormatValueTypeKey</key>\n\t\t\t<string>d</string>\n\t\t\t<key>one</key>\n\t\t\t<string>%d hour</string>",
+     "come back and take it.</string>\n\t\t<key>hours</key>\n\t\t<dict>\n\t\t\t<key>NSStringFormatSpecTypeKey</key>\n\t\t\t<string>NSStringPluralRuleType</string>\n\t\t\t<key>NSStringFormatValueTypeKey</key>\n\t\t\t<string>d</string>\n\t\t\t<key>one</key>\n\t\t\t<string>%d hours</string>", True),
     ("M7 TR blurb.tavan cümlesi sayısız blurb'den ayrışır (T3)", TR_SD,
      "Lazer, senin kurduğun şeyle çalışır. En fazla %#@hours@ tutar — dön ve topla.",
      "Lazer çalışır. En fazla %#@hours@ tutar — dön ve topla.", True),

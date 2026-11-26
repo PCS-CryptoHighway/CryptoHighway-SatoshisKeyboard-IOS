@@ -23,7 +23,9 @@ M = [
     ("M4 satır çerçevesiz", "Y2", RAY, "                .frame(height: Self.satirBoyu)\n", ""),
     ("M4b pil bloğu çerçevesiz (X321)", "Y2", RAY, ".padding(.leading, normalizeWidth(12))\n            .frame(height: Self.satirBoyu)\n", ".padding(.leading, normalizeWidth(12))\n"),
     ("M5 ölçekli dikey dolgu geri", "Y3", RAY, "                .frame(height: Self.satirBoyu)\n", "                .frame(height: Self.satirBoyu)\n                .padding(.vertical, normalize(4))\n"),
-    ("M6 çip şekli söküldü", "Y4", RAY, "                .contentShape(Self.hedefSekli)\n        }\n", "        }\n"),
+    # #518: 697c977e3 (#482) çipin `hedefSekli` satırının ardına `.transaction` (seçim animasyonsuz) geldi → çapa çipin
+    # kendi satırı + #482 yorumu (pilin `hedefSekli`si 24 boşlukta, bu 16 boşlukta: tekil).
+    ("M6 çip şekli söküldü", "Y4", RAY, "                .contentShape(Self.hedefSekli)\n                // #482 aynı rol", "                // #482 aynı rol"),
     ("M7 hedef ölçekli", "Y4", RAY, "{ RDLOlcu.dokunmaTabani + cubukTasmasi }", "{ normalize(44) + cubukTasmasi }"),
     ("M8 çubuk boyu raya sayı", "Y5", RAY, "SKUstBar.cubukBoyu", "CGFloat(48)"),
     ("M9 çubuk boyu adsız", "Y5", BAR, "static var cubukBoyu: CGFloat", "static var cubukYuksekligi: CGFloat"),
