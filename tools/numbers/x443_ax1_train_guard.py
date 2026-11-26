@@ -126,6 +126,13 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      (`SKKotasyonListesi`) `skKotasyonEtiketiSarar` ortamında; (d) DEBUG ölçüm kökü `SKX490PozisyonOlcumu`
      (`-sk_x490_pozisyon_olcum`) aynı `dlSiralari` + `SKClassicPozisyonSatiri` ile çizer ve `AppCoordinator` onu açar.
      Vakum: dört blok.
+  R22 SK EŞİĞİ KESİLMEZ (#488, #485 rol taraması: `-skEsik` TR AX1 402 pt «CANLI VERİ · SANAL PARA · GERÇEK D…»,
+     «İstediğin zaman Ayarlar'dan değiştirebilirs…») — `SKEsik.swift`te `skTekSatir` / `minimumScaleFactor` / `lineLimit(`
+     YOK. (a) marka adı R20 kuralı: `ViewThatFits(in: .horizontal)` tek satır doğal eninde ya da «CRYPTO» / «HIGHWAY»
+     (tek yardımcı `markaAdi`, `fixedSize()`), VoiceOver tek öğe + başlık; (b) alt başlık, slogan, «Görünümünü seç»,
+     «Devam», «Ayarlar'dan» ortalı `skSatirSarar()`; slogan `sloganBirimli` (birim içi bölünmez boşluk, «·» önceki birime
+     yapışık); Devam düğmesi `frame(minHeight:` (sabit boy değil); (c) seçici satırı `SKDefterIkiYan` (etiket · değer
+     doğal eninde ya da değer alta); (d) seçici sayfası başlığı ve seçenek adı `skSatirSarar()`, «Tamam» doğal eninde.
   D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
      tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
      eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
@@ -257,7 +264,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "D1", "D2", "B1", "I1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -694,6 +701,7 @@ def main() -> int:
     yasa_483(yasa)
     yasa_485(yasa)
     yasa_490(yasa)
+    yasa_488(yasa)
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -703,7 +711,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R18 Ranked kulvar kartı taşmaz ({_R18_SAY[0]} ViewThatFits satırı) · R19 imzalı işlem kaydı kesilmez ({_R19_SAY[0]} başlık) · R20 onboarding marka adı kesilmez · R21 kayıt ailesinin yan yana kotasyonu kesilmez ({_R21_SAY[0]} blok) · "
+          f"R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · R12 P03 kırılım + P05 tablosu ızgara, tavanlı sütun yok · R13 rozet küçülmez · R14 rozet puntosu küçülmez ({_R14_SAY[0]} zincir) · R15 Terminal satırı kesilmez · R16 çarpan tek x · R17 Classic Activity kesilmez ({_R17_SAY[0]} kart alt satırı) · R18 Ranked kulvar kartı taşmaz ({_R18_SAY[0]} ViewThatFits satırı) · R19 imzalı işlem kaydı kesilmez ({_R19_SAY[0]} başlık) · R20 onboarding marka adı kesilmez · R21 kayıt ailesinin yan yana kotasyonu kesilmez ({_R21_SAY[0]} blok) · R22 SK eşiği kesilmez · "
           "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
 
@@ -1227,6 +1235,54 @@ def yasa_490(yasa: dict[str, list[str]]) -> None:
     if "SKPozisyonKarti.dlSiralari(" not in o or "SKClassicPozisyonSatiri(pozisyon:" not in o \
             or "SKX490PozisyonOlcumu()" not in kod["koord"]:
         yasa["R21"].append("SKX490PozisyonOlcumu: ölçüm kökü kartın gerçek dl'ini / CH_13 satırını çizmiyor ya da AppCoordinator açmıyor")
+
+
+ESIK = U / "SK/Esik/SKEsik.swift"
+
+
+def yasa_488(yasa: dict[str, list[str]]) -> None:
+    yasa.setdefault("R22", [])
+    try:
+        kod = yorumsuz(ESIK.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"R22 dosyası okunamadı: {e}")
+        return
+    for n, sat in enumerate(kod.splitlines(), 1):
+        for y in KUCULTME:
+            if y in sat:
+                yasa["R22"].append(f"SK/Esik/SKEsik.swift:{n}: `{y.strip('.(')}` — AX1'de eşik yazısı küçülür / «…» ile kesilir")
+    mk = blok(kod, "private var marka: some View", "private var secici: some View") or ""
+    sc = blok(kod, "private var secici: some View", "private func devam()") or ""
+    if not mk or not sc:
+        yasa["V1"].append("R22: `marka` / `secici` blokları bulunamadı (vakum)")
+        return
+    if "ViewThatFits(in: .horizontal) {" not in mk or 'markaAdi(Text(SKEsikMetin.t("esik.marka")))' not in mk:
+        yasa["R22"].append("eşik marka adı tek satır → iki satır `ViewThatFits` değil (AX1'de küçülür / kesilir)")
+    parca = re.findall(r'markaAdi\(Text\(verbatim: "([^"]+)"\)\)', mk)
+    if parca != ["CRYPTO", "HIGHWAY"]:
+        yasa["R22"].append(f"eşik marka adı iki satırı adın kendi sınırından değil ({' / '.join(parca) or 'yok'}) — harf ortasından bölünür")
+    if ".accessibilityElement(children: .ignore)" not in mk or 'accessibilityLabel(Text(SKEsikMetin.t("esik.marka")))' not in mk:
+        yasa["R22"].append("iki satırlı eşik marka adı VoiceOver'da tek öğe değil")
+    ma = blok(kod, "private func markaAdi(", "\n    }\n") or ""
+    if ".fixedSize()" not in ma:
+        yasa["R22"].append("eşik `markaAdi` doğal eninde tek satır (`fixedSize()`) değil")
+    for k, b in (("esik.altbaslik", mk), ("esik.secici", sc), ("esik.devam", sc), ("esik.ayarlar", sc)):
+        m = re.search(r'Text\(SKEsikMetin\.t\("' + re.escape(k) + r'"\)\)((?:\n\s+\.[^\n]+)*)', b)
+        if not m or ".multilineTextAlignment(.center)\n" not in m.group(1) or ".skSatirSarar()" not in m.group(1):
+            yasa["R22"].append(f"«{k}» ortalı `skSatirSarar()` ile sarmıyor — AX1'de «…» ile kesilir")
+    m = re.search(r'Text\(Self\.sloganBirimli\(SKEsikMetin\.t\("esik\.slogan"\)\)\)((?:\n\s+\.[^\n]+)*)', mk)
+    if not m or ".skSatirSarar()" not in m.group(1) or ".multilineTextAlignment(.center)" not in m.group(1):
+        yasa["R22"].append("slogan okuma birimli (`sloganBirimli`) ve ortalı `skSatirSarar()` değil (AX1 «GERÇEK D…»)")
+    sb = blok(kod, "static func sloganBirimli(", "\n    }\n") or ""
+    if "SKOkumaBirimi.bir" not in sb or 'separatedBy: " · "' not in sb:
+        yasa["R22"].append("`sloganBirimli` birim içi boşlukları bölünmez yapmıyor — satır birim ortasından iner")
+    if "frame(height: normalize(44))" in sc or "frame(minHeight: normalize(44))" not in sc:
+        yasa["R22"].append("Devam düğmesi sabit boyda — sarılan yazı düğmeden taşar / kesilir")
+    ss = blok(kod, "private struct SKEsikSeciciSatiri<", "\n}\n") or ""
+    if "SKDefterIkiYan(sol:" not in ss or ".skSatirSarar(dogalEn: !sarar)" not in ss or "Spacer(minLength: normalize(8))" in ss:
+        yasa["R22"].append("eşik seçici satırı `SKDefterIkiYan` değil — etiket / değer AX1'de küçülür / kesilir")
+    if kod.count(".skSatirSarar(dogalEn: !sarar)") < 3:
+        yasa["R22"].append("eşik seçici satırının değer yazıları `skSatirSarar(dogalEn: !sarar)` değil")
 
 
 if __name__ == "__main__":

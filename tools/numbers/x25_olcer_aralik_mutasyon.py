@@ -16,7 +16,8 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x25_olcer_aralik_guard.py"
 KATMAN = "CryptoHighway/SK/Bilgi/SKIkiKatman.swift"
 GECMIS = "CryptoHighway/View/Main/History/HistoryView.swift"
-ESIK = "CryptoHighway/SK/Esik/SKEsik.swift"
+# #488: SK eşiği saran sözleşmeye taşındı (skTekSatir yok) → M10 çapası tek satır zincirindeki deneme töreni başlığı.
+TOREN = "CryptoHighway/SK/Rehber/SKDenemeToreni.swift"
 PNL = "CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift"
 # M12 kabı: Text → aralık → kapsül zemin + çerçeve (çok satırlı parantez kümeleri) → skTekSatir. Eski çapa HistoryView
 # «SIMULATED» mührüydü; X390 (4319ef241) onu `.rdlYazi(.rozet)`e taşıdı → çapa öldü (#491). Aynı biçimin bugünkü karşılığı:
@@ -53,7 +54,7 @@ MUTANTLAR = [
                                          "        #else\n        content\n        #endif")),
     ("M8 ölçüm bloğu DEBUG dışında", metin(KATMAN, "// HARF-ARALIGI-OLCUM-SAF:BAS", "#endif\n// HARF-ARALIGI-OLCUM-SAF:BAS")),
     ("M9 zincire Text'e yapışık tracking döndü", metin(GECMIS, ".skHarfAraligi(1)", ".tracking(1)")),
-    ("M10 zincire kerning", metin(ESIK, ".skHarfAraligi(3)", ".kerning(3)")),
+    ("M10 zincire kerning", metin(TOREN, ".skHarfAraligi(normalize(3.6))", ".kerning(normalize(3.6))")),
     ("M11 yorumlu satırdaki aralık (PnL nefes)", metin(PNL, ".skHarfAraligi(2 + CGFloat(heatTier) * 0.6)",
                                                      ".tracking(2 + CGFloat(heatTier) * 0.6)")),
     ("M12 kabın içindeki yazıda tracking (HoloFrame künye kapsülü)",
