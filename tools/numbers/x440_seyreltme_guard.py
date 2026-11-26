@@ -214,7 +214,10 @@ def main() -> int:
     if "let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)" not in grafik \
             or "let seyrek: [Candle] = Self.seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)" not in grafik:
         hata.append("B seri seyreltilmeden çiziliyor (`seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)`)")
-    if "seriesContent(items: seyrek, yMin: yMin, pad: pad, renk: yonRenk)" not in grafik or grafik.count("seriesContent(") != 2:
+    # İkinci aşama (`x440b_kuyruk_guard`): seri gövde + kuyruk diye iki katmanda çizilir; ikisi de `seyrek`ten kesilir.
+    if "let govde: [Candle] = bolum.map { Array(seyrek[..<$0.sabitSon]) } ?? []" not in grafik \
+            or "let kuyruk: [Candle] = bolum.map { Array(seyrek[$0.kuyrukBas...]) } ?? seyrek" not in grafik \
+            or "seriesContent(items: kuyruk, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu)" not in grafik or grafik.count("seriesContent(") != 2:
         hata.append("B `seriesContent` seyreltilmiş seriyi (`seyrek`) çizmiyor")
     if not re.search(r"static func seyrekMumlar\(_ mumlar: \[Candle\], bas: Date, son: Date, en: CGFloat\) -> \[Candle\] \{\s*"
                      r"let kalan = SKGrafikEksenIsaretleri\.seyrelt\(mumlar\.map \{ SKGrafikEksenIsaretleri\.Nokta\(x: \$0\.openTime, y: \$0\.close\) \},\s*"

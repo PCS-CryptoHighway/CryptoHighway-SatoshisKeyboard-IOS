@@ -228,6 +228,64 @@ enum SKGrafikEksenIsaretleri {
     }
     // SEYRELT:SON
 
+    // KUYRUK:BAS
+    /// #440 ikinci aşama (Piyasa boşta patlama): canlı tik yalnız SON noktayı oynatır, ama `.animation(_, value: son kapanış)`
+    /// bütün `Chart`ı animasyona sokar → Swift Charts 0,22 sn boyunca HER karede çizilen her noktanın `LineMark` + `AreaMark`ını
+    /// yeniden kurar (iz: tik başına ≈ 14 kare × 6 ms + 30 ms; 500 ms'de bir tik). Kök kesim: seri iki katmana bölünür —
+    /// tikle DEĞİŞMEYEN gövde ayrı, animasyonsuz bir `Chart`ta; tikle oynayan KUYRUK (son birkaç nokta) canlı `Chart`ta.
+    /// İkisi tek dikey DİKİŞTE birleşir (gövde dikişin soluna, kuyruk sağına maskelenir). Görünüm aynı kalsın diye:
+    ///  · OYNAK noktalar (son nokta + seyreltmenin son kovası: tik kovanın en düşük / en yükseğini değiştirebilir) gövdeye girmez.
+    ///  · Tekdüze eğri bir noktadaki eğimi iki komşusundan kurar → uçtaki parça (komşusu eksik) yanlış eğimle çizilir. Gövde
+    ///    oynak olmayan son iki noktanın ilkinde, kuyruk kendi ikinci noktasında doğrudur; dikiş bu ikisinin arasına düşer.
+    ///  · Çizgi kalemi yanlış parçadan yarım kalem eni taşar → dikiş her iki yandan `kalem / 2 + 0,5` pt içeride.
+    ///  · Dikiş ekran pikseline oturur (yarım piksel örtüşme çizgiyi soldurur); iki maske arasında `kuyrukDikisPayi` piksel
+    ///    aralık kalır (tam bitişik iki maske aynı piksel sütununu iki kez boyayabiliyor — ölçüm: nöbet x440b).
+    /// Dönen `nil` → bölünmez (seri kısa, ölçü yok, dikiş pencerenin dışında): hepsi canlı katmanda, bugünkü gibi.
+    struct Kuyruk: Equatable {
+        /// Gövde `0 ..< sabitSon` noktalarını çizer (oynak nokta yok).
+        let sabitSon: Int
+        /// Kuyruk `kuyrukBas ...` noktalarını çizer.
+        let kuyrukBas: Int
+        /// Gövde maskesinin sağ kenarı · kuyruk maskesinin sol kenarı (x birimi: saniye).
+        let solSon: Double
+        let sagBas: Double
+    }
+    static let kuyrukEnAzGovde: Int = 8
+    static let kuyrukDikisPayi: Double = 0.01
+    static func kuyrukBol(_ xs: [Double], bas: Double, son: Double, alanSolu: Double, alanEni: Double, olcek: Double,
+                          kovaSuresi: Double?, kalem: Double = 2) -> Kuyruk? {
+        let n = xs.count
+        guard n > kuyrukEnAzGovde, bas.isFinite, son.isFinite, bas < son, alanSolu.isFinite, alanEni.isFinite, alanEni >= 1,
+              olcek.isFinite, olcek >= 1, kalem.isFinite, kalem >= 0 else { return nil }
+        // İlk oynak nokta: son nokta ve (seyreltme varsa) onunla aynı kovadaki her nokta.
+        var oynak = n - 1
+        if let sure = kovaSuresi, sure.isFinite, sure > 0 {
+            let kova = (xs[n - 1] / sure).rounded(.down)
+            while oynak > 0, (xs[oynak - 1] / sure).rounded(.down) == kova { oynak -= 1 }
+        }
+        guard oynak >= 3 else { return nil }
+        let ptSuresi = (son - bas) / alanEni
+        let pay = kalem / 2 + 0.5
+        let ham = alanSolu + (xs[oynak - 2] - bas) / ptSuresi - pay
+        let piksel = (ham * olcek).rounded(.down) / olcek
+        let dikis = bas + (piksel - alanSolu) * ptSuresi
+        guard dikis.isFinite, dikis > bas else { return nil }
+        var j = oynak - 2
+        while j >= 0, xs[j] + pay * ptSuresi > dikis { j -= 1 }
+        guard j >= kuyrukEnAzGovde else { return nil }
+        let aralik = kuyrukDikisPayi / olcek * ptSuresi
+        return Kuyruk(sabitSon: oynak, kuyrukBas: j - 1, solSon: dikis - aralik, sagBas: dikis + aralik)
+    }
+    /// Alan dolgusunun (yukarıdan aşağı solan renk) başladığı yer, çizim alanının boyuna oranla (0 = üst kenar, 1 = alt).
+    /// Swift Charts dolguyu varsayılan olarak serinin KENDİ kutusuna yayar (üst = çizilen en yüksek kapanış, alt = taban).
+    /// Seri iki katmana bölününce her parçanın kutusu ayrı olurdu; iki katman da dolguyu çizim alanına hizalar ve bu oranla
+    /// başlatır → dolgu bölünmeden önceki ile aynı yerde başlar ve biter.
+    static func dolguUstu(enYuksek: Double, alt: Double, ust: Double) -> Double {
+        guard enYuksek.isFinite, alt.isFinite, ust.isFinite, ust > alt else { return 0 }
+        return min(1, max(0, (ust - enYuksek) / (ust - alt)))
+    }
+    // KUYRUK:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)

@@ -308,7 +308,8 @@ def main() -> int:
             if c.get(f"o{i}") != v[6]:
                 yasa["S6a"].append(f"fiyatEtiketiOrter{v[:6]}: beklenen {v[6]}, çıkan {c.get(f'o{i}')}")
     # S6b
-    if not re.search(r"AxisGridLine\(\)\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*if let val: Double = v\.as\(Double\.self\) \{\s*"
+    # #440 ikinci aşama: ızgara çizgisi gövde katmanına taşındı (`GrafikGovdeKatmani.swift`, nöbet `x440b_kuyruk_guard` B: her işarette ızgara).
+    if not re.search(r"AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*if let val: Double = v\.as\(Double\.self\) \{\s*"
                      r"let ortulu: Bool = SKGrafikEksenIsaretleri\.fiyatEtiketiOrter\(deger: val, fiyat: items\.last\?\.close, aralik: yDomain\.upperBound - yDomain\.lowerBound,\s*"
                      r"cizimBoyu: Double\(cizimAlaniBoyu\), sozBoyu: Double\(eksenSozMurekkebi\),\s*"
                      r"etiketBoyu: Double\(eksenSozBoyu \+ 2 \* Self\.fiyatEtiketiDikeyPayi\)\)\s*AxisValueLabel \{", grafik) \
@@ -353,7 +354,9 @@ def main() -> int:
     # S8b
     if "let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)" not in grafik \
             or "let seyrek: [Candle] = Self.seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)" not in grafik \
-            or "seriesContent(items: seyrek, yMin: yMin, pad: pad, renk: yonRenk)" not in grafik or grafik.count("seriesContent(") != 2:  # #440: kırpılan seri seyreltilip çizilir
+            or "let govde: [Candle] = bolum.map { Array(seyrek[..<$0.sabitSon]) } ?? []" not in grafik \
+            or "let kuyruk: [Candle] = bolum.map { Array(seyrek[$0.kuyrukBas...]) } ?? seyrek" not in grafik \
+            or "seriesContent(items: kuyruk, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu)" not in grafik or grafik.count("seriesContent(") != 2:  # #440: kırpılan seri seyreltilip çizilir (ikinci aşama: gövde + kuyruk, ikisi de `seyrek`ten)
         yasa["S8b"].append("seri görünen pencereye kırpılmadan çiziliyor (`pencereMumlari(items, bas: domainStart, son: domainEnd)`) — pencere kayınca çizgi sola taşar")
     if not re.search(r"static func pencereMumlari\(_ mumlar: \[Candle\], bas: Date, son: Date\) -> \[Candle\] \{.*?"
                      r"SKGrafikEksenIsaretleri\.pencereyeKirp\(mumlar\.map \{ SKGrafikEksenIsaretleri\.Nokta\(x: \$0\.openTime, y: \$0\.close\) \}, bas: b, son: s\)", grafik, re.S) \
@@ -382,7 +385,7 @@ def main() -> int:
     if "let sozluSirali: [Date] = SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi))" not in grafik \
             or "let sozlu: Set<Date> = Set(sozluSirali)" not in grafik:
         yasa["S2b"].append("sözlü işaretler kuraldan (`sozluler`) gelmiyor")
-    if not re.search(r"AxisMarks\(values: ticks\) \{ v in\s*AxisGridLine\(\)\s*"
+    if not re.search(r"AxisMarks\(values: ticks\) \{ v in\s*"
                      r"if let d: Date = v\.as\(Date\.self\), sozlu\.contains\(d\) \{\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*"
                      r"AxisValueLabel \{ Text\(verbatim: xLabelFormat\.format\(d\)\)\.fixedSize\(\)\.hidden\(\)\.frame\(width: 0\) \}\s*"
                      r"\} else \{\s*AxisTick\(length: Self\.sozsuzCentik\)\.foregroundStyle\(Color\.rdlMetin\)\s*\}\s*\}", grafik) \
