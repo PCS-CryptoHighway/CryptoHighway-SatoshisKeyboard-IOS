@@ -80,7 +80,8 @@ MUTASYONLAR = [
     ("D25 Signal seri kapsülü yine DAY", "L1", UYG / "Components/Signal/SignalStreakBar.swift",
      'Text(s > 0 ? SKSayi.sayi(Double(s), hane: 0, dil: AppLocale.paraDili) : ZeroLaw.dayOneParcalari.ust)', 'Text(s > 0 ? SKSayi.sayi(Double(s), hane: 0, dil: AppLocale.paraDili) : "DAY")'),
     ("D26 marj eki yine USD", "U1", UYG / "SK/Terminal/SKEmirPaneli.swift",
-     'yerTutucu: "0", ek: AppLocale.t("sim.badge"))', 'yerTutucu: "0", ek: "USD")'),
+     # #516: 089868dba (X261) alana `acik: !formKapali` ekledi — çapa aynı marj alanının bugünkü satırı.
+     'yerTutucu: "0", ek: AppLocale.t("sim.badge"), acik: !formKapali)', 'yerTutucu: "0", ek: "USD", acik: !formKapali)'),
     ("D27 profil ilanı yine 5000 USD", "U1", UYG / "Components/Trade/TradeItem.swift",
      'var requestPrice: String = "—"', 'var requestPrice: String = "5200 USD"'),
     ("D28 eşya pazarı başlığı ham kod", "U1", UYG / "NewComponents/Sheets/SelectPairSheet.swift",
@@ -88,9 +89,11 @@ MUTASYONLAR = [
      'Text("\\(pair.baseItemName)/\\(pair.quoteItemName ?? pair.quoteAsset)")'),
     # SK-m1c kabul turu 59799879 (K6 · I-K6-7)
     ("D29 grafik giriş çizgisi yine ENTRY", "L1", UYG / "SK/Terminal/SKTerminalKoku.swift",
-     'baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"))', 'baslik: "ENTRY")'),
+     # #516: f6f4eef90 (X269) çizgiye `olcegeGirer: false` ekledi — aynı giriş çizgisi etiketi.
+     'baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"), olcegeGirer: false))', 'baslik: "ENTRY", olcegeGirer: false))'),
     ("D30 terminal yüzde çipi yine % sonda", "L1", UYG / "SK/Terminal/SKEmirPaneli.swift",
-     ': SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0)) {', ': "\\(Int(oran * 100))%") {'),
+     # #516: 089868dba (X261) çipe `acik:` ekledi, etiket ayrı satıra indi — aynı yüzde çipi etiketi.
+     ': SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0),', ': "\\(Int(oran * 100))%",'),
     ("D31 Signal dağılımı yine %55.0", "L1", UYG / "View/Main/Signal/Signal.swift",
      'let percentageText = SKSayi.bps(asset.percentage * 100, dil: AppLocale.paraDili, hane: 0...1)',
      'let percentageText = "%\\(asset.percentage)"'),
