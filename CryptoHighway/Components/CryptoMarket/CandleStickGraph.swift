@@ -54,6 +54,11 @@ struct PriceLineChart: View {
     @State private var cizimAlaniBoyu: CGFloat = 0
     /// #402: çizim alanının eni — «LIVE» düğmesi Y ekseni bandının soluna oturur (bant = grafik eni − çizim alanı eni).
     @State private var cizimAlaniEni: CGFloat = 0
+    /// #440 ikinci aşama: gövde / kuyruk dikişi ekran pikseline oturur → çizim alanının ekrandaki sol kenarı ve TAM eni
+    /// (`cizimAlaniEni` ≥ 1 pt kapılıdır; dikiş için yetmez) ve ekranın piksel ölçeği.
+    @State private var cizimAlaniSolu: CGFloat = 0
+    @State private var cizimAlaniTamEni: CGFloat = 0
+    @Environment(\.displayScale) private var ekranOlcegi
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
@@ -117,6 +122,21 @@ struct PriceLineChart: View {
         // #440: çizilen seri ekran çözünürlüğüne seyreltilir (kova başına ilk · en düşük · en yüksek · son; canlı nokta hep
         // kalır). Ölçek (`yMin` / `yMax`), inceleme ve güncel fiyat işareti TAM veriden (`items`) okur; tik animasyonu aynen.
         let seyrek: [Candle] = Self.seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)
+        // #440 ikinci aşama (patlama): tik yalnız son noktayı oynatır; animasyonun her karesinde bütün seriyi yeniden kurmamak
+        // için seri gövde (animasyonsuz ayrı `Chart`, `GrafikGovdeKatmani`) + kuyruk (bu `Chart`) diye bölünür
+        // (`SKGrafikEksenIsaretleri.kuyrukBol`). Bölünemiyorsa (`nil`) hepsi burada çizilir; gövde katmanı yalnız ızgarayı taşır.
+        let bolum: SKGrafikEksenIsaretleri.Kuyruk? = SKGrafikEksenIsaretleri.kuyrukBol(
+            seyrek.map(\.openTime), bas: domainStart.timeIntervalSince1970, son: domainEnd.timeIntervalSince1970,
+            alanSolu: Double(cizimAlaniSolu), alanEni: Double(cizimAlaniTamEni), olcek: Double(ekranOlcegi),
+            kovaSuresi: SKGrafikEksenIsaretleri.seyreltKovaSuresi(bas: domainStart.timeIntervalSince1970, son: domainEnd.timeIntervalSince1970, en: Double(cizimAlaniEni)))
+        let govde: [Candle] = bolum.map { Array(seyrek[..<$0.sabitSon]) } ?? []
+        let kuyruk: [Candle] = bolum.map { Array(seyrek[$0.kuyrukBas...]) } ?? seyrek
+        let pencereSuresi: TimeInterval = domainEnd.timeIntervalSince(domainStart)
+        let maskeSolu: Date = domainStart.addingTimeInterval(-pencereSuresi)
+        let maskeSagi: Date = domainEnd.addingTimeInterval(pencereSuresi)
+        let govdeSonu: Date = bolum.map { Date(timeIntervalSince1970: $0.solSon) } ?? maskeSolu
+        let kuyrukBasi: Date = bolum.map { Date(timeIntervalSince1970: $0.sagBas) } ?? maskeSolu
+        let dolguUstu: Double = SKGrafikEksenIsaretleri.dolguUstu(enYuksek: seyrek.map(\.close).max() ?? yMax, alt: yDomain.lowerBound, ust: yDomain.upperBound)
         let sonNoktaGorunur: Bool = items.last.map { $0.day >= domainStart && $0.day <= domainEnd } ?? false
 
         return Group {
@@ -131,7 +151,8 @@ struct PriceLineChart: View {
                     )
             } else {
                 Chart {
-                    seriesContent(items: seyrek, yMin: yMin, pad: pad, renk: yonRenk)
+                    seriesContent(items: kuyruk, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu)
+                        .mask { RectangleMark(xStart: .value("Time", kuyrukBasi), xEnd: .value("Time", maskeSagi)) }
                     if let lastItem = items.last {
                             currentPriceIndicator(symbol: symbol, item: lastItem, nokta: sonNoktaGorunur)
                         }
@@ -170,7 +191,7 @@ struct PriceLineChart: View {
                 .simulatedChartWatermark()
                 .chartXAxis {
                     AxisMarks(values: ticks) { v in
-                        AxisGridLine()
+                        // #440 ikinci aşama: ızgara çizgisi gövde katmanında (`GrafikGovdeKatmani`) — serinin gövdesinin altında kalsın.
                         if let d: Date = v.as(Date.self), sozlu.contains(d) {
                             AxisTick().foregroundStyle(Color.rdlMetin)
                             // X420 Ş2 + denetim 2 şart 4: Swift Charts sözü komşu İŞARETE kadar olan ene sıkıştırıyor («19:…»),
@@ -188,7 +209,6 @@ struct PriceLineChart: View {
                         position: .trailing,
                         values: .automatic
                     ) { v in
-                        AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
                         // X420 denetim 2: güncel fiyat etiketinin hizasındaki söz basılmaz (etiket yarım örtüyordu).
                         // Denetim 4 (a): her söz, bandın asgari eni kadar bir YER TUTUCU da taşır (boyu 0). Eskiden bant yalnız
@@ -220,6 +240,10 @@ struct PriceLineChart: View {
                     }
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
                         if abs(w - cizimAlaniEni) >= 1 { cizimAlaniEni = w }
+                    }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { c in
+                        if abs(c.minX - cizimAlaniSolu) >= 0.01 { cizimAlaniSolu = c.minX }
+                        if abs(c.width - cizimAlaniTamEni) >= 0.01 { cizimAlaniTamEni = c.width }
                     }
                 }
                 .chartBackground { proxy in
@@ -267,6 +291,17 @@ struct PriceLineChart: View {
                 .frame(width: normalizeWidth(360), height: cizimBoyu)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxX } action: { x in
                     if abs(x - grafikSagi) >= 0.5 { grafikSagi = x }
+                }
+                // #440 ikinci aşama: serinin gövdesi + ızgara çizgileri, bu grafiğin tam altında (aynı çerçeve, ikiz eksenler).
+                .background {
+                    GrafikGovdeKatmani(
+                        govde: govde, mumSayisi: items.count, sonKapanis: items.last?.close,
+                        domain: domain, yDomain: yDomain, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu,
+                        maskeSolu: maskeSolu, govdeSonu: govdeSonu, veriHareketi: veriHareketi,
+                        ticks: ticks, sozlu: sozlu, xLabelFormat: xLabelFormat, bantEni: bantEni, dil: dil, eksenHane: eksenHane,
+                        cizimAlaniBoyu: cizimAlaniBoyu, eksenSozMurekkebi: eksenSozMurekkebi, eksenSozBoyu: eksenSozBoyu, sozsuzCentik: Self.sozsuzCentik,
+                        en: normalizeWidth(360), boy: cizimBoyu
+                    )
                 }
                 .background {
                     GrafikFiyatEtiketi(symbol: symbol, olcu: true)
@@ -428,14 +463,17 @@ private func currentPriceIndicator(
     }
 }
 
+/// #440 ikinci aşama: gövde katmanı (`GrafikGovdeKatmani.swift`) da bu tanımı çağırır → dosya dışına açık.
 @ChartContentBuilder
-private func seriesContent(
+func seriesContent(
     items: [Candle],
     yMin: Double,
     pad: Double,
     /// Serinin YÖNÜ — çağıran türetir (görünen pencereden). Grafik rengi
     /// icat etmez, kanondan (`brandGreen`/`brandRed`) gelir; düzde nötr.
-    renk: Color
+    renk: Color,
+    /// #440 ikinci aşama: dolgunun başladığı yer, çizim alanının boyuna oranla (`SKGrafikEksenIsaretleri.dolguUstu`).
+    dolguUstu: Double
 ) -> some ChartContent {
     ForEach(items, id: \.openTime) { item in
         LineMark(
@@ -453,15 +491,18 @@ private func seriesContent(
         )
         .interpolationMethod(PriceLineChart.egri)
         .foregroundStyle(
+            // #440 ikinci aşama: seri gövde + kuyruk diye iki `Chart`ta çizilir; dolgu parçanın kendi kutusuna değil çizim
+            // alanına hizalanır ve serinin en yüksek kapanışından başlar → iki parça tek dolgu gibi birleşir (bölünmeden önceki ile aynı).
             LinearGradient(
-                colors: [
-                    renk.opacity(0.22),
-                    renk.opacity(0),
+                stops: [
+                    .init(color: renk.opacity(0.22), location: dolguUstu),
+                    .init(color: renk.opacity(0), location: 1),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
         )
+        .alignsMarkStylesWithPlotArea()
     }
 }
 

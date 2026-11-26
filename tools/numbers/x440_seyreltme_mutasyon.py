@@ -31,7 +31,7 @@ MUTASYONLAR = [
     ("M8 kova 0,25 pt (seyreltmez)", E, "static let seyreltKovaEni: Double = 2", "static let seyreltKovaEni: Double = 0.25"),
     ("M9 kovalar pencereye oturur (kayınca noktalar değişir)", E, "func kovaNo(_ x: Double) -> Double { (x / sure).rounded(.down) }", "func kovaNo(_ x: Double) -> Double { ((x - bas) / sure).rounded(.down) }"),
     ("M10 okunamayan girdide boş döner", E, "else { return Array(noktalar.indices) }", "else { return [] }"),
-    ("M11 seri seyreltilmeden çizilir", G, "seriesContent(items: seyrek, yMin:", "seriesContent(items: cizilen, yMin:"),
+    ("M11 seri seyreltilmeden çizilir", G, "Array(seyrek[$0.kuyrukBas...]) } ?? seyrek", "Array(seyrek[$0.kuyrukBas...]) } ?? cizilen"),
     ("M12 seyreltme kırpılmamış veriden", G, "Self.seyrekMumlar(cizilen, bas: domainStart", "Self.seyrekMumlar(items, bas: domainStart"),
     ("M13 seyreltme eni sabit 0 (hiç seyreltmez)", G, "son: son.timeIntervalSince1970, en: Double(en))", "son: son.timeIntervalSince1970, en: 0)"),
     ("M14 seyreltme y = açılış", G, "SKGrafikEksenIsaretleri.seyrelt(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }", "SKGrafikEksenIsaretleri.seyrelt(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.open) }"),
