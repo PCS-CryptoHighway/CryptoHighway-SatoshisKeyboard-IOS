@@ -3,7 +3,7 @@
 
 Nöbetin okuduğu dört Swift dosyasının GEÇİCİ kopyası bozulur; nöbet `SK_X476_KOK=<kopya>` ile koşar ve beklenen
 yasayla KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı. KONTROL'ler yeşil kalır. M0 düzeltmenin GERİ ALINMIŞ hâlidir
-(dört dosya taban 6bacacb31, `git show` ile). M44–M49 + K4–K7: #527 (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
+(dört dosya taban 6bacacb31, `git show` ile). M44–M52 + K4–K9: #527 (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
 """
 from __future__ import annotations
 
@@ -84,6 +84,15 @@ MUTANTLAR = [
      "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n    private func zincir() -> String { pilEtiketi() }\n"),
     ("M49 kök gövdesinde tek kaynaktan doğrudan pilDegeri okuyor", KABUK, "            .tint(tabRengi)\n",
      "            .tint(SKKabukDurumu.ortak.pilDegeri(.terminal, proCoin: \"\") == \"fun\" ? tabRengi : .clear)\n", "D5"),
+    # #527 denetci-3 RET: `Button(action:) { … }` arkadaki kapanış ETİKETTİR (gövdede koşar).
+    ("M50 kök Button(action:) etiketinde pilDegeri okuyor", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Button(action: {}) { Text(durum.pilDegeri(.terminal, proCoin: \"\")) }\n", "D5"),
+    ("M51 kök gövdede parantezsiz yöntem başvurusu (.map(pilF))", KABUK, "            .tint(tabRengi)\n",
+     "            .tint([\"a\"].map(pilF).isEmpty ? .clear : tabRengi)\n", "D5",
+     "    private func pilF(_ s: String) -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
+    ("M52 işleyicideki dize «{» sonraki gövde okumasını gizliyor", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Color.clear.onAppear { print(\"{\") }\n"
+     "            Text(durum.pilDegeri(.terminal, proCoin: \"\"))\n", "D5"),
     ("M21 dilim sınıfı silindi", DURUM, "final class SKKabukDilimi: ObservableObject {", "final class SKKabukDilimiX: ObservableObject {", "D4"),
     ("M24 mod kaydı yine didSet'te", DURUM, "        didSet { modKaydiniErtele() }\n",
      "        didSet { yaz(SKDunya.terminal, mod.rawValue) }\n", "D6"),
@@ -128,8 +137,13 @@ KONTROLLER = [
     ("K5 kök task kapanışında pilDegeri okur", KABUK, TRAIN,
      TRAIN + "        .task { _ = durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
     ("K6 kök Button eyleminde pilDegeri okur", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     # Eylem ARGÜMANDA (`action:`), etiket sabit → yeşil. Etikette okuma M50'de kırmızı.
      "            SKCekmece(acik: $cekmeceAcik)\n            Button(action: { _ = durum.pilDegeri(.terminal, proCoin: \"\") }) { Text(\"x\") }\n"
      "            Button { _ = durum.pilDegeri(.pro, proCoin: \"\") } label: { Text(\"y\") }\n"),
+    ("K8 işleyicide dize «}» ile okuma", KABUK, TRAIN,
+     TRAIN + "        .onAppear { print(\"}\"); _ = durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
+    ("K9 onChange perform: kapanışında okuma", KABUK, TRAIN,
+     TRAIN + "        .onChange(of: dunya, perform: { _ in _ = durum.pilDegeri(.terminal, proCoin: \"\") })\n"),
     ("K7 lekeli yöntem yalnız işleyiciden çağrılır", KABUK, TRAIN,
      TRAIN + "        .onChange(of: dunya) { _, _ in _ = pilEtiketi() }\n",
      "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),

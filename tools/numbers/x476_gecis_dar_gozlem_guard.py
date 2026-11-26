@@ -88,7 +88,40 @@ def blok(t: str, bas: str) -> str:
     return ""
 
 
-ISLEYICI = re.compile(r"\.(?:onChange|onReceive|onAppear|onDisappear|task)\b|\b(?:set|action):\s*(?=\{)|\bButton\s*(?=[({])")
+ISLEYICI = re.compile(r"\.(?:onChange|onReceive|onAppear|onDisappear|task)\b|\b(?:set|action|perform):\s*(?=\{)|\bButton\s*(?=[({])")
+
+
+def dizesiz(t: str) -> str:
+    """Dize içeriği `x` olur (satır sonları ve `\\( … )` aradeğerleri aynen): dizedeki `{` · `}` · `.task` sayılmaz,
+    aradeğerdeki okuma (`"\\(durum.pilDegeri(…))"`) görünür kalır."""
+    out, i, n = [], 0, len(t)
+    while i < n:
+        uc = '"""' if t.startswith('"""', i) else ('"' if t[i] == '"' else "")
+        if not uc:
+            out.append(t[i])
+            i += 1
+            continue
+        out.append(uc)
+        i += len(uc)
+        while i < n and not t.startswith(uc, i):
+            if uc == '"' and t[i] == "\n":
+                break
+            if t.startswith("\\(", i):
+                son = kapanis_sonu(t, i + 1, "(", ")")
+                son = son if son > 0 else n - 1
+                out.append("\\" + dizesiz(t[i + 1:son + 1]))
+                i = son + 1
+                continue
+            if t[i] == "\\" and i + 1 < n:
+                out.append("xx")
+                i += 2
+                continue
+            out.append("\n" if t[i] == "\n" else "x")
+            i += 1
+        if t.startswith(uc, i):
+            out.append(uc)
+            i += len(uc)
+    return "".join(out)
 
 
 def kapanis_sonu(t: str, j: int, ac: str, kapa: str) -> int:
@@ -105,7 +138,10 @@ def kapanis_sonu(t: str, j: int, ac: str, kapa: str) -> int:
 
 
 def isleyicisiz(t: str) -> str:
-    """Olay işleyicisi KAPANIŞLARI boşaltılır; argümanlar (`.onChange(of: …)`) gövdede kalır — onlar her gövdede okunur."""
+    """Olay işleyicisi KAPANIŞLARI boşaltılır; argümanlar (`.onChange(of: …)`, `.task(id: …)`) gövdede kalır — onlar her
+    gövdede okunur (argümandaki `perform:` / `action:` / `set:` kapanışı yine işleyicidir). `Button(… action: …) { … }`
+    biçiminde arkadaki kapanış ETİKETTİR, gövdede koşar → boşaltılmaz; `Button { eylem } label: { … }` ve
+    `Button("x") { eylem }` biçiminde ilk kapanış eylemdir. Girdi `dizesiz` geçmiş olmalı."""
     out, i = [], 0
     while True:
         m = ISLEYICI.search(t, i)
@@ -115,20 +151,21 @@ def isleyicisiz(t: str) -> str:
         k = m.end()
         while k < len(t) and t[k].isspace():
             k += 1
+        etiket_kapanisi = False
         if k < len(t) and t[k] == "(" and not m.group(0).rstrip().endswith(":"):
             arg_son = kapanis_sonu(t, k, "(", ")")
             if arg_son < 0:
                 out.append(t[i:])
                 return "".join(out)
-            arg = t[k:arg_son + 1]
-            # `Button(action: { … })` — argümandaki eylem kapanışı da işleyicidir.
-            out.append(t[i:k] + (isleyicisiz(arg[1:-1]).join("()") if m.group(0).startswith("Button") else arg))
+            arg = t[k + 1:arg_son]
+            out.append(t[i:k] + "(" + isleyicisiz(arg) + ")")
+            etiket_kapanisi = m.group(0).startswith("Button") and re.search(r"\baction\s*:", arg) is not None
             k = arg_son + 1
             while k < len(t) and t[k].isspace():
                 k += 1
         else:
             out.append(t[i:k])
-        if k < len(t) and t[k] == "{":
+        if k < len(t) and t[k] == "{" and not etiket_kapanisi:
             son = kapanis_sonu(t, k, "{", "}")
             if son < 0:
                 out.append(t[k:])
@@ -139,7 +176,9 @@ def isleyicisiz(t: str) -> str:
 
 
 def kok_pil_govde_okumalari(kokk: str) -> list[str]:
-    """`SKKokKabuk`ta gövde zamanında (`body` + hesaplanan `var`) okunan `pilDegeri(`; yöntemler zincirle izlenir."""
+    """`SKKokKabuk`ta gövde zamanında (`body` + hesaplanan `var`) okunan `pilDegeri`; yöntemler zincirle izlenir
+    (çağrı da parantezsiz başvuru da — `.map(pilF)`)."""
+    kokk = dizesiz(kokk)
     yontem: dict[str, str] = {}
     for m in re.finditer(r"\bfunc\s+(\w+)\s*\(", kokk):
         g = blok(kokk[m.start():], f"func {m.group(1)}(")
@@ -150,10 +189,10 @@ def kok_pil_govde_okumalari(kokk: str) -> list[str]:
         if m.group(1) != "durum":
             son = kapanis_sonu(kokk, m.end() - 1, "{", "}")
             degisken[m.group(1)] = kokk[m.end():son] if son > 0 else ""
-    pil = re.compile(r"\bpilDegeri\s*\(")
+    pil = re.compile(r"\.pilDegeri\b")
     lekeli = {ad for ad, g in yontem.items() if pil.search(g)}
     while True:
-        yeni = {ad for ad, g in yontem.items() if ad not in lekeli and any(re.search(rf"\b{x}\s*\(", g) for x in lekeli)}
+        yeni = {ad for ad, g in yontem.items() if ad not in lekeli and any(re.search(rf"\b{x}\b", g) for x in lekeli)}
         if not yeni:
             break
         lekeli |= yeni
@@ -161,10 +200,10 @@ def kok_pil_govde_okumalari(kokk: str) -> list[str]:
     for ad, g in sorted(degisken.items()):
         r = isleyicisiz(g)
         if pil.search(r):
-            bulgu.append(f"`SKKokKabuk.{ad}` gövdede `pilDegeri(…)` okuyor")
+            bulgu.append(f"`SKKokKabuk.{ad}` gövdede `pilDegeri` okuyor")
         for x in sorted(lekeli):
-            if re.search(rf"\b{x}\s*\(", r):
-                bulgu.append(f"`SKKokKabuk.{ad}` gövdede `{x}()` çağırıyor — o `pilDegeri(…)` okur")
+            if re.search(rf"\b{x}\b", r):
+                bulgu.append(f"`SKKokKabuk.{ad}` gövdede `{x}`e başvuruyor — o `pilDegeri` okur")
     return bulgu
 
 
@@ -176,7 +215,7 @@ def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     try:
         router = yorumsuz((KOK / ROUTER).read_text(encoding="utf-8"))
-        kabuk = yorumsuz((KOK / KABUK).read_text(encoding="utf-8"))
+        kabuk = yorumsuz(dizesiz((KOK / KABUK).read_text(encoding="utf-8")))  # dizedeki `{` `}` `//` blok saymayı bozmaz
         durum = yorumsuz((KOK / DURUM).read_text(encoding="utf-8"))
         efekt = yorumsuz((KOK / EFEKT).read_text(encoding="utf-8"))
     except OSError as e:
