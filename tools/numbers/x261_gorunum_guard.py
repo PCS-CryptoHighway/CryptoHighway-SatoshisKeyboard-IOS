@@ -118,6 +118,10 @@ def main() -> int:
     # ── R · Boş değer rengi ───────────────────────────────────────────────
     s = dosyalar[SATIR]
     yasa("R", ".foregroundStyle(Self.gorunenRenk(deger: deger, renk: degerRengi))" in s, "SKKotasyonSatiri değer rengi boş değer süzgecinden geçmiyor (S-2)")
+    # #518: #443'ten beri değer üç dizilim dalında (yatay · sarar · dikey) basılır; biri ham `degerRengi`ne dönerse
+    # «in» denetimi öteki ikisiyle yeşil kalıyordu (M16 kördü). Rol kuralı: hiçbir dal süzgeci atlamaz.
+    ham = len(re.findall(r"\.foregroundStyle\(\s*degerRengi\s*\)", s))
+    yasa("R", ham == 0, f"SKKotasyonSatiri değer rengi {ham} dalda süzgeçsiz (`.foregroundStyle(degerRengi)`; S-2)")
     g = re.search(r"static func gorunenRenk\(deger: String, renk: Color\) -> Color \{(.*?)\n    \}", s, re.S)
     gg = g.group(1) if g else ""
     yasa("R", 'deger == "—"' in gg and all(c in gg for c in (".rdlZarar", ".rdlVeri", ".rdlAmber", ".rdlVurgu")) and "return .rdlMetin" in gg,

@@ -28,9 +28,9 @@ MUTASYONLAR = [
      "                    AmbientBreath(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu) { faz in\n"
      "                        nokta.opacity(0.5 + 0.5 * faz)\n                    }\n"),
     ("M2 nabız OFFLINE dalında da kuruldu", ROZET, "R1",
-     "            Text(AppLocale.t(\"sk.rozet.cevrimdisi\", value: \"OFFLINE\"))\n",
-     "            AmbientNabiz(screenKey: nabizAnahtari, period: 2, renk: .rdlAmber, cap: normalize(6))\n"
-     "            Text(AppLocale.t(\"sk.rozet.cevrimdisi\", value: \"OFFLINE\"))\n"),
+     "        case .cevrimdisi:\n",
+     "        case .cevrimdisi:\n"
+     "            AmbientNabiz(screenKey: nabizAnahtari, period: 2, renk: .rdlAmber, cap: normalize(6))\n"),
     ("M3 Düşük Güç kapısı düştü", NABIZ, "R2",
      "            && !ProcessInfo.processInfo.isLowPowerModeEnabled\n", ""),
     ("M4 görünürlük kapısı düştü", NABIZ, "R2", "            && gorunur\n    }\n", "    }\n"),

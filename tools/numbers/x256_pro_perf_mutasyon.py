@@ -26,8 +26,8 @@ BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 
 MUTANTLAR = [
     ("M1 CoinValue fiyat ışıltısı renkli gölgeye döner", DEGER,
-     "                    .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)\n\n                HStack {",
-     "                    .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))\n\n                HStack {", "G"),
+     "                    .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)\n                    // X417 ölçü kopyası",
+     "                    .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))\n                    // X417 ölçü kopyası", "G"),
     ("M2 ProCoinCard ışıltısı renkli gölgeye döner", KART, ".skTikIsiltisi(tickColor, guc: 0.45, yaricap: normalize(4), flash: tickFlash)",
      ".shadow(color: tickColor.opacity(0.45 * tickFlash), radius: normalize(4))", "G"),
     ("M3 Merchants kartı ışıltısı renkli gölgeye döner", TUCCAR, ".skTikIsiltisi(tickColor, guc: 0.5, yaricap: normalize(5), flash: tickFlash)",
