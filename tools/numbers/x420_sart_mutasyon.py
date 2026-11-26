@@ -126,7 +126,7 @@ MUT = [
     ("H3 sağ kenar kırpılmaz", EKSEN, "            if p.x >= bas, p.x <= son { sonuc.append(p) }\n", "            if p.x >= bas { sonuc.append(p) }\n", "S8a"),
     ("H4 kenar değeri aradeğersiz", EKSEN, "Nokta(x: x, y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)) }", "Nokta(x: x, y: a.y) }", "S8a"),
     ("H5 sınırdaki nokta düşer", EKSEN, "            if p.x >= bas, p.x <= son { sonuc.append(p) }\n", "            if p.x > bas, p.x < son { sonuc.append(p) }\n", "S8a"),
-    ("H6 seri kırpılmadan çizilir", GRAFIK, "seriesContent(items: cizilen, yMin:", "seriesContent(items: items, yMin:", "S8b"),
+    ("H6 seri kırpılmadan çizilir", GRAFIK, "Self.seyrekMumlar(cizilen, bas: domainStart", "Self.seyrekMumlar(items, bas: domainStart", "S8b"),
     ("H7 pencere bütün veri", GRAFIK, "Self.pencereMumlari(items, bas: domainStart, son: domainEnd)", "Self.pencereMumlari(items, bas: .distantPast, son: .distantFuture)", "S8b"),
     ("H8 son nokta hep çizilir", GRAFIK, "item: lastItem, nokta: sonNoktaGorunur)", "item: lastItem, nokta: true)", "S8b"),
     ("H9 kırpma kuraldan değil", GRAFIK, "        return SKGrafikEksenIsaretleri.pencereyeKirp(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }, bas: b, son: s).map {\n", "        return mumlar.filter { $0.openTime >= b && $0.openTime <= s }.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }.map {\n", "S8b"),

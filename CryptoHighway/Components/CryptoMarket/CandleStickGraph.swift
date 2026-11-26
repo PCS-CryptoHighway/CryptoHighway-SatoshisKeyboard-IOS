@@ -114,6 +114,9 @@ struct PriceLineChart: View {
         // mumla kayınca (ya da oyuncu kaydırınca / yakınlaştırınca) pencerenin dışında kalan eski mumlar çizim alanının
         // soluna, kenar boşluğuna çiziliyordu (iz: «Süre» 600 sn pencere, 30 sn'de bir kayma → her kaymada ≈ 12 pt daha).
         let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)
+        // #440: çizilen seri ekran çözünürlüğüne seyreltilir (kova başına ilk · en düşük · en yüksek · son; canlı nokta hep
+        // kalır). Ölçek (`yMin` / `yMax`), inceleme ve güncel fiyat işareti TAM veriden (`items`) okur; tik animasyonu aynen.
+        let seyrek: [Candle] = Self.seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)
         let sonNoktaGorunur: Bool = items.last.map { $0.day >= domainStart && $0.day <= domainEnd } ?? false
 
         return Group {
@@ -128,7 +131,7 @@ struct PriceLineChart: View {
                     )
             } else {
                 Chart {
-                    seriesContent(items: cizilen, yMin: yMin, pad: pad, renk: yonRenk)
+                    seriesContent(items: seyrek, yMin: yMin, pad: pad, renk: yonRenk)
                     if let lastItem = items.last {
                             currentPriceIndicator(symbol: symbol, item: lastItem, nokta: sonNoktaGorunur)
                         }
@@ -355,6 +358,14 @@ struct PriceLineChart: View {
         return SKGrafikEksenIsaretleri.pencereyeKirp(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }, bas: b, son: s).map {
             Candle(openTime: $0.x, open: $0.y, high: $0.y, low: $0.y, close: $0.y, volume: 0, quoteVolume: 0, closeTime: $0.x, takerBuyQuoteVolume: 0)
         }
+    }
+
+    /// #440: çizilen mumları ekran çözünürlüğüne seyreltir (`SKGrafikEksenIsaretleri.seyrelt`): x = `openTime`, y = kapanış,
+    /// `en` = çizim alanının eni (pt; ölçülmeden önce 0 → hepsi aynen). Kalan her mum gerçek mumdur, kimliği (`openTime`) aynı.
+    static func seyrekMumlar(_ mumlar: [Candle], bas: Date, son: Date, en: CGFloat) -> [Candle] {
+        let kalan = SKGrafikEksenIsaretleri.seyrelt(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) },
+                                                    bas: bas.timeIntervalSince1970, son: son.timeIntervalSince1970, en: Double(en))
+        return kalan.count == mumlar.count ? mumlar : kalan.map { mumlar[$0] }
     }
 
     // Canlıya dön

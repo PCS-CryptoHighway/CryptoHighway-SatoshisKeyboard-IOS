@@ -183,6 +183,51 @@ enum SKGrafikEksenIsaretleri {
     }
     // PENCEREYE-KIRP:SON
 
+    // SEYRELT:BAS
+    /// #440 (Piyasa boşta 160–300 ms/s): canlı tik animasyonunun her karesinde Swift Charts çizilen HER nokta için bir
+    /// `LineMark` + bir `AreaMark` kurar; «Süre» açılışta ≈ 1 200 nokta taşır, çizim alanı ≈ 330 pt → pt başına 3–4 nokta
+    /// üst üste basılır. Seri ekran çözünürlüğüne seyreltilir: zaman ekseni `kovaEni` pt'lik kovalara bölünür (kova çizgi
+    /// kalınlığından geniş değildir), her kovadan dört nokta kalır — İLK, EN DÜŞÜK, EN YÜKSEK, SON (zaman sırasıyla).
+    /// «Her şey gerçek» (#401): kalan her nokta gerçek kapanıştır (ortalama, aradeğer yok), hiçbir tepe / dip kaybolmaz;
+    /// ilk + son kaldığı için çizgi kovadan kovaya kopmadan geçer. Serinin SON (canlı) noktası her zaman kalır.
+    /// Kovalar pencereye değil MUTLAK zamana oturur (`x / kova süresi`): pencere yeni mumla kayınca eski kovaların
+    /// seçtiği noktalar değişmez, çizgi kıpırdamaz. Kova süresi üç anlamlı basamağa yuvarlanır (pencere süresindeki
+    /// kayan nokta tozu kovaları kaydırmasın). Dönen: kalan noktaların sıra numaraları (artan). `x` artan sıralı.
+    /// Okunamayan girdi ya da seyrek seri (kova başına ≤ 1 nokta) → hepsi aynen.
+    static let seyreltKovaEni: Double = 2
+    static func seyreltKovaSuresi(bas: Double, son: Double, en: Double, kovaEni: Double = seyreltKovaEni) -> Double? {
+        guard bas.isFinite, son.isFinite, en.isFinite, kovaEni.isFinite, kovaEni > 0, bas < son, en >= kovaEni else { return nil }
+        let ham = (son - bas) / (en / kovaEni).rounded(.down)
+        let basamak = pow(10, log10(ham).rounded(.down) - 2)
+        let sure = (ham / basamak).rounded() * basamak
+        return sure.isFinite && sure > 0 ? sure : nil
+    }
+    static func seyrelt(_ noktalar: [Nokta], bas: Double, son: Double, en: Double, kovaEni: Double = seyreltKovaEni) -> [Int] {
+        let n = noktalar.count
+        guard n > 2, let sure = seyreltKovaSuresi(bas: bas, son: son, en: en, kovaEni: kovaEni) else { return Array(noktalar.indices) }
+        func kovaNo(_ x: Double) -> Double { (x / sure).rounded(.down) }
+        var kalan: [Int] = []
+        kalan.reserveCapacity(n)
+        var ilk = 0
+        while ilk < n {
+            let kova = kovaNo(noktalar[ilk].x)
+            var sonSira = ilk, enDusuk = ilk, enYuksek = ilk
+            while sonSira + 1 < n, kovaNo(noktalar[sonSira + 1].x) == kova {
+                sonSira += 1
+                if noktalar[sonSira].y < noktalar[enDusuk].y { enDusuk = sonSira }
+                if noktalar[sonSira].y > noktalar[enYuksek].y { enYuksek = sonSira }
+            }
+            kalan.append(ilk)
+            let once = min(enDusuk, enYuksek), sonra = max(enDusuk, enYuksek)
+            if once > ilk, once < sonSira { kalan.append(once) }
+            if sonra > ilk, sonra < sonSira, sonra != once { kalan.append(sonra) }
+            if sonSira > ilk { kalan.append(sonSira) }
+            ilk = sonSira + 1
+        }
+        return kalan
+    }
+    // SEYRELT:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)
