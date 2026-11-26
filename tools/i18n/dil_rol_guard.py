@@ -77,8 +77,9 @@ ESKI_LITERAL = {
     ' TRIALS PASSED"': "Activity kahraman kartı sınav sayacı sabit EN",
     ' : "DAY"': "iki parçalı DAY ONE sabit EN (ZeroLaw.dayOneParcalari okunmalı)",
     # SK-m1c kabul turu 59799879 (K6 · I-K6-7): TR ekranda EN etiket + yüzde biçimi.
-    'baslik: "ENTRY")': "grafik giriş çizgisi sabit EN (TR GİRİŞ; TP/SL/TRAIL KARAR 58 c ile iki dilde aynı)",
-    'baslik: "LIQ")': "grafik likidasyon çizgisi sabit EN (TR LİK)",
+    # #516: f6f4eef90 (X269) çizgiye `olcegeGirer:` ekledi → `baslik: "ENTRY")` deseni kör kalmıştı; kapanış ayracı düştü.
+    'baslik: "ENTRY"': "grafik giriş çizgisi sabit EN (TR GİRİŞ; TP/SL/TRAIL KARAR 58 c ile iki dilde aynı)",
+    'baslik: "LIQ"': "grafik likidasyon çizgisi sabit EN (TR LİK)",
     '+ " / h"': "saat başı birimi sabit EN (KARAR 58 d: TR sa)",
     'label: "PROGRESS")': "Günlük Operasyon çerçevesi sabit EN",
     'label: "TIMER")': "Günlük Operasyon çerçevesi sabit EN",

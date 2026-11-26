@@ -35,7 +35,8 @@ M = [
 ]
 KONTROL = [
     ("C1 yorumda siyah sayılmaz", TRUE, "struct TruePositionCard: View {", "struct TruePositionCard: View {\n    // eskiden .foregroundStyle(.colorBlack) idi"),
-    ("C2 başka rolde brand serbest", GRAF, "                .tint(.brand)\n", "                .tint(.brand)\n                .foregroundStyle(.brand)\n"),
+    # C2 çapası ed0069c76 (X95 T3) tint `.brand` → `Color.rdlVurgu` olunca taşındı; kontrol aynı: Grafik dosyasında hap dışı rolde `.brand` serbest (#516).
+    ("C2 başka rolde brand serbest", GRAF, "                .tint(Color.rdlVurgu)\n", "                .tint(Color.rdlVurgu)\n                .foregroundStyle(.brand)\n"),
 ]
 
 

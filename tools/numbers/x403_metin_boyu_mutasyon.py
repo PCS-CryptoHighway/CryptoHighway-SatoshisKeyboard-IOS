@@ -8,6 +8,7 @@ YAZILMAZ. Karne: `x403_metin_boyu_karnesi.txt`. Bu dosya nöbet değildir: kuyru
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -105,7 +106,9 @@ MUTANTLAR = [
     ("M44 seviye adı çok satır", "Components/Signal/SignalStreakBar.swift", ".rdlYazi(.etiket).skTekSatir()", ".rdlYazi(.etiket)", "I1"),
     ("M45 eski yorum geri", FONT, "    /// `inter()` de büyür:", "    /// `inter()` sabit puntodur; büyür:", "J1"),
     ("M46 düzeltme notu silinir", "tools/numbers/dinamik_tip_guard.py", "⚠ DÜZELTME (Onay 294 · 1.j", "⚠ (", "J1"),
-    ("M47 taban değişir", "tools/numbers/dinamik_tip_taban.txt", "1976\n# dinamik_tip_guard tabanı", "1981\n# dinamik_tip_guard tabanı", "J1"),
+    # #516: taban mandalı düştükçe (1976 → … → bbadec946 1813 → 3c2b9f7d8 1812) sabit sayı çapası bayatlıyordu;
+    # çapa artık «ilk satırdaki sayı, hangisi olursa» (RE:) — mutant aynı: taban 1980'i aşar → J1.
+    ("M47 taban değişir", "tools/numbers/dinamik_tip_taban.txt", "RE:\\A\\d+\\n(?=# dinamik_tip_guard tabanı)", "1981\n", "J1"),
     # V1
     ("M33 Font.swift yok", FONT, None, None, "V1"),
     ("M34 ölçek bloğu işaretsiz", NP, "    // NUMPAD-EYLEM-OLCEK:SON\n", "", "V1"),
@@ -144,6 +147,11 @@ def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
     if eski == "PLACEHOLDER":
         return p.exists()
     s = p.read_text(encoding="utf-8")
+    if eski.startswith("RE:"):  # #516: değişen sayıya bağlanmayan çapa (tek eşleşme şart)
+        if len(re.findall(eski[3:], s)) != 1:
+            return False
+        p.write_text(re.sub(eski[3:], lambda _: yeni, s, count=1), encoding="utf-8")
+        return True
     if s.count(eski) != 1:
         return False
     p.write_text(s.replace(eski, yeni), encoding="utf-8")

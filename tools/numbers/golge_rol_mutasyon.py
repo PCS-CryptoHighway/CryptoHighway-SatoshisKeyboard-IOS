@@ -35,8 +35,9 @@ M = [
     ("M10 çekmece paneli zemine döner", "G6", CEK, "Color.rdlOrtuPaneli.ignoresSafeArea()", "Color.rdlZemin.ignoresSafeArea()"),
     ("M11 örtü paneli açıkta zemin", "G6", RENK, "TemaYonetici.ortak.etkinTema.acik ? Color(hex: TemaYonetici.palet.kart) : rdlZemin",
      "TemaYonetici.ortak.etkinTema.acik ? rdlZemin : rdlZemin"),
-    ("M12 Focus kartı örtüyle aynı", "G6", TEMA, 'return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1, ortu: "FFFFFF", cukurOpak: true, golgeOrani: 0.27,\n                           girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,\n                           metin: "111111", soluk: "6A6A6A", vurgu: "111111",\n                           kazanc: "2B2B2B"',
-     'return SKPalet(zemin: "FFFFFF", kart: "FFFFFF", kartOpaklik: 1, ortu: "FFFFFF", cukurOpak: true, golgeOrani: 0.27,\n                           girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,\n                           metin: "111111", soluk: "6A6A6A", vurgu: "111111",\n                           kazanc: "2B2B2B"'),
+    # M12 çapası 302daaa87 (X127-5) `kazima` alanı eklenince taşındı (#516).
+    ("M12 Focus kartı örtüyle aynı", "G6", TEMA, 'return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1, ortu: "FFFFFF", cukurOpak: true, golgeOrani: 0.27, kazima: "FFFFFF",\n                           girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,\n                           metin: "111111", soluk: "6A6A6A", vurgu: "111111",\n                           kazanc: "2B2B2B"',
+     'return SKPalet(zemin: "FFFFFF", kart: "FFFFFF", kartOpaklik: 1, ortu: "FFFFFF", cukurOpak: true, golgeOrani: 0.27, kazima: "FFFFFF",\n                           girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,\n                           metin: "111111", soluk: "6A6A6A", vurgu: "111111",\n                           kazanc: "2B2B2B"'),
 ]
 KONTROL = [
     ("C1 yorumda siyah gölge sayılmaz", TOST, ".shadow(color: Color.rdlGolge(0.30)", "// eskiden .shadow(color: .black.opacity(0.30))\n            .shadow(color: Color.rdlGolge(0.30)"),

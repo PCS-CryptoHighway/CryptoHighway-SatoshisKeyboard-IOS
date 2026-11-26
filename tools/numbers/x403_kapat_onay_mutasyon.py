@@ -49,8 +49,9 @@ MUTANTLAR = [
     ("M10 sayfa başarıda kapanmaz", PI, "                    positionsVM.closeAllPositions {\n                        bitti()\n",
      "                    positionsVM.closeAllPositions {\n", "P2"),
     ("M11 onay eylemi boş", TUS, "            ) {\n                kapat(nil) { kapatOnayi = nil }\n            }", "            ) {\n            }", "P2"),
-    ("M11b Piyasa eski tuşlara döner", PI, "            PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }\n",
-     "            closeButton(direction: nil, text: AppLocale.t(\"market.close.all\"))\n", "P2"),
+    # #516: d26fdc308 (X416) tuşlar `kapatTuslari` özelliğine çıktı, girinti 8 boşluğa indi — aynı çağrı.
+    ("M11b Piyasa eski tuşlara döner", PI, "        PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }\n",
+     "        closeButton(direction: nil, text: AppLocale.t(\"market.close.all\"))\n", "P2"),
     # P3
     ("M12 Tümünü uPnL hesap toplamına döner", TUS, "                pnl: ozet.pnl,\n                pnlBilinen: ozet.bilinen,\n                pnlAn: ozet.an,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),",
      "                pnl: realTimeVM.unrealizedPnl,\n                pnlBilinen: ozet.bilinen,\n                pnlAn: ozet.an,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),", "P4"),
@@ -61,8 +62,9 @@ MUTANTLAR = [
      "                // emsal\n", "P3"),
     ("M15 Piyasa ortak sunumsuz", TUS, "            kapatOnaySayfasi(onay)\n                .skKapatSayfaSunumu()",
      "            kapatOnaySayfasi(onay)\n                .presentationDetents([.large])", "P3"),
-    ("M15b ikinci yuva", TUS, "        HStack {\n            closeButton(direction: .short",
-     "        HStack {\n            EmptyView().sheet(isPresented: .constant(false)) { EmptyView() }\n            closeButton(direction: .short", "P3"),
+    # #516: bd937567f (X414) şerit `HStack(spacing: 0)` oldu — aynı tuş şeridine ikinci yuva.
+    ("M15b ikinci yuva", TUS, "        HStack(spacing: 0) {\n            closeButton(direction: .short",
+     "        HStack(spacing: 0) {\n            EmptyView().sheet(isPresented: .constant(false)) { EmptyView() }\n            closeButton(direction: .short", "P3"),
     # P4
     ("M16 kilitli satır sayılır", TUS, "            p.signalLocked != true\n                && ", "            true\n                && ", "P4"),
     ("M17 eksik liste sayılır", TUS, "        guard !positionsVM.canLoadMoreOpen else { return nil }\n", "", "P4"),
