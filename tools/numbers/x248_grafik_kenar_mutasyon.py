@@ -65,9 +65,10 @@ MUTANTLAR = [
     ("M17 sessiz satır grafiğin noktasını okur", F, SON_TIK, "", "K2"),
     ("M18 çevrimdışı satır grafiğin noktasını okur", F, CEV_TIK[0], CEV_TIK[1], "K2"),
     ("M18b tikten yaşı kesirli yazar", F, "an: simdi.timeIntervalSince1970 - Double(yasMs / 1000))", "an: simdi.timeIntervalSince1970 - Double(yasMs) / 1000)", "K2"),
-    ("M19 başlık önce grafiği okur", K, "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"",
-     "                        if let n = SKGrafikSonNokta.ortak.oku(sembol) { SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n)) }\n"
-     "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"", "K2"),
+    # 7f5936dcd (#469): LAST TRADE dalı `fiyatDurumu(…, sarar:)` işlevine taşındı (girinti 12/16); kural aynı
+    ("M19 başlık önce grafiği okur", K, "            if tik != nil, let yasMs {\n                SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"",
+     "            if let n = SKGrafikSonNokta.ortak.oku(sembol) { SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n), sarar: sarar) }\n"
+     "            if tik != nil, let yasMs {\n                SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"", "K2"),
     # K3 · soluk son değer
     ("M20 Terminal soluk renk vermez", F, F_SOLUK, "sonDegerSolukHex: nil)", "K3"),
     # X267

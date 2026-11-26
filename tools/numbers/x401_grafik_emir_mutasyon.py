@@ -64,7 +64,8 @@ MUTANTLAR = [
      "        guard let serbestP1x, serbestP1x.isFinite, tutarP1x.isFinite else { return true }", "B"),
     ("M12 soluk kural bakiyeyi okumaz", TUS, "        tutarSifir || klavyeYok || bakiyeyiAsiyor(tutarP1x: tutarP1x, serbestP1x: serbestP1x)",
      "        tutarSifir || klavyeYok", "B"),
-    ("M13 sayfa eski opaklık satırına döner (bakiye aşımında parlak)", EMIR, None, "OPAK", "B"),
+    # çapa = bugünkü soluk() çağrısının başı; "OPAK" işareti çağrının tamamını eski satıra indirir (opak_eski)
+    ("M13 sayfa eski opaklık satırına döner (bakiye aşımında parlak)", EMIR, YENI_OPAK_BAS, "OPAK", "B"),
     ("M14 tuş bakiye aşımında kapanır (görünüm yerine davranış)", EMIR, "            .disabled(marketFiyatBekleniyor)\n",
      "            .disabled(marketFiyatBekleniyor || usdAmountInput == \"0\")\n", "B"),
     ("M15 tavan yerine toplam bakiye", EMIR, "                serbestP1x: userVM.wallet?.marketAvailableBalance\n",
@@ -174,7 +175,7 @@ def main() -> int:
                 continue
             p = kopya / dosya
             t = p.read_text(encoding="utf-8")
-            if eski is None:
+            if yeni == "OPAK":
                 m = opak_eski(t)
                 if m == t:
                     satirlar.append(f"🔴 {ad}: çapa yok ({dosya})")
