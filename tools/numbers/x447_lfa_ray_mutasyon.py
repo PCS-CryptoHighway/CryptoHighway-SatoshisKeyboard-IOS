@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MUTASYON SINAVI — `x447_lfa_ray_guard.py` (#447, 2026-11-20; #456 M24–M34, 2026-11-21). Dosya GERÇEKTEN değiştirilir, her koşudan sonra bayt bayt
+MUTASYON SINAVI — `x447_lfa_ray_guard.py` (#447, 2026-11-20; #456 M24–M34, 2026-11-21; #513 M47–M55, 2026-11-26). Dosya GERÇEKTEN değiştirilir, her koşudan sonra bayt bayt
 geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
 import subprocess
@@ -12,6 +12,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x447_lfa_ray_guard.py"
 LFA = KOK / "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 PRESS = KOK / "CryptoHighway/Components/Common/LFAPressStyle.swift"
+RDL = KOK / "CryptoHighway/Extensions&Enums/RDLYazi.swift"
 CER = ".frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))"
 
 MUT = [
@@ -72,6 +73,19 @@ MUT = [
     ("M45 bir hap varsayılan basış", ".buttonStyle(LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik))\n        .disabled(!lfaStore.canUltimate)",
      ".buttonStyle(LFAPressStyle())\n        .disabled(!lfaStore.canUltimate)", "B1"),
     ("M46 LFAPressStyle parametreyi yok sayar", ".opacity(configuration.isPressed ? basiliOpaklik : 1.0)", ".opacity(configuration.isPressed ? 0.82 : 1.0)", "B1", PRESS),
+    # #513 — Classic hap başlığı = resmi CH 1.3 (9 pt); SK eylem 10 kalır; alt yazı başlığın 9/11'i
+    ("M47 Classic başlık yine 10", "static let rayBaslikPuntosuClassic: CGFloat = 9", "static let rayBaslikPuntosuClassic: CGFloat = 10", "R1"),
+    ("M48 bir hap çıplak eylem", ".rdlYazi(.eylem, punto: rayBaslikPuntosu)", ".rdlYazi(.eylem)", "R1"),
+    ("M49 SK kabuğu da 9 olur", "(skKabukIcinde || skItilenEkran) ? RDLYaziRolu.eylem.punto : Self.rayBaslikPuntosuClassic",
+     "Self.rayBaslikPuntosuClassic", "R1"),
+    ("M50 uygulayıcı yüzey puntosunu yok sayar", "normalize(rol.punto) * olcek * puntoCarpani,", "normalize(rol.punto) * olcek,", "R1", RDL),
+    ("M51 overload puntoyu geçirmez", "modifier(RDLYaziUygulayici(rol: rol, punto: punto))", "modifier(RDLYaziUygulayici(rol: rol))", "R1", RDL),
+    ("M52 eylem rolü global 9 (SK değişir)", "case .bolum, .eylem, .ad: return 10", "case .bolum, .eylem, .ad: return 9", "R1", RDL),
+    ("M53 alt yazı yine başlığa bağlı (Classic 7,4)", "normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi, relativeTo",
+     "normalize(rayBaslikPuntosu) * Self.rayAltYaziOrani * Self.rayOlcegi, relativeTo", "A3"),
+    ("M54 alt yazı aralığı başlığa bağlı", ".tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)",
+     ".tracking(rol.araliki * rayBaslikPuntosu / rol.punto * Self.rayAltYaziOrani * Self.rayOlcegi)", "A3"),
+    ("M55 rozet küçülür (alt yazı < 8,2)", "case .etiket, .rozet, .bilgi: return 10", "case .etiket, .rozet, .bilgi: return 9", "A3", RDL),
 ]
 
 
@@ -81,7 +95,7 @@ def kos():
 
 
 def main():
-    yedek = {LFA: LFA.read_bytes(), PRESS: PRESS.read_bytes()}
+    yedek = {LFA: LFA.read_bytes(), PRESS: PRESS.read_bytes(), RDL: RDL.read_bytes()}
     sonuc = []
     try:
         rc, cikti = kos()
