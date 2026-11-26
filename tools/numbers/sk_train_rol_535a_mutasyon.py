@@ -97,10 +97,11 @@ MUTANTLAR = [
      "SKTrainRolSunum.cal(.islemAcildi)"),
     ("A4 eşleme successPop", GOR, "ActionSound.tradeOpen, haptic: .medium)", "ActionSound.tradeOpen, haptic: .successPop)"),
     ("A5 kararVer önceki dolum 0", OYN, "let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0", "let once = 0"),
-    ("A9 ses tazelemeden sonra (DÜZELT 2)", OYN, "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            await tazele(s.id)\n",
-     "            await tazele(s.id)\n            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n"),
-    ("A15 tazeleden sonra ek tradeOpen (d2)", OYN, "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            await tazele(s.id)\n",
-     "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            await tazele(s.id)\n            SKTrainRolSunum.cal(.islemAcildi)\n"),
+    # 463: X281 `acilanTuruYaz` kabul sesi ile `tazele` arasına girdi — çapa üç satır; mutant aynı kural (ses tazelemeden sonra).
+    ("A9 ses tazelemeden sonra (DÜZELT 2)", OYN, "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            // X281: basışın cevabı (açılan tur) şeride HEMEN yazılır; şerit `GET /sefer`i beklemez, okuma arkadan tamamlar.\n            acilanTuruYaz(tur, seferId: s.id)\n            await tazele(s.id)\n",
+     "            // X281: basışın cevabı (açılan tur) şeride HEMEN yazılır; şerit `GET /sefer`i beklemez, okuma arkadan tamamlar.\n            acilanTuruYaz(tur, seferId: s.id)\n            await tazele(s.id)\n            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n"),
+    ("A15 tazeleden sonra ek tradeOpen (d2)", OYN, "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            // X281: basışın cevabı (açılan tur) şeride HEMEN yazılır; şerit `GET /sefer`i beklemez, okuma arkadan tamamlar.\n            acilanTuruYaz(tur, seferId: s.id)\n            await tazele(s.id)\n",
+     "            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }\n            // X281: basışın cevabı (açılan tur) şeride HEMEN yazılır; şerit `GET /sefer`i beklemez, okuma arkadan tamamlar.\n            acilanTuruYaz(tur, seferId: s.id)\n            await tazele(s.id)\n            SKTrainRolSunum.cal(.islemAcildi)\n"),
     ("A16 kararVer ek tradeOpen (d2)", OYN, "            kabulSesi(oncekiDolum: once, tur, bolgeKilidi: ders?.kart.kalip == .itki)\n            await tazele(s.id)\n",
      "            kabulSesi(oncekiDolum: once, tur, bolgeKilidi: ders?.kart.kalip == .itki)\n            await tazele(s.id)\n            SKTrainRolSunum.cal(SKTrainRolSunum.KararSesi.islemAcildi)\n"),
     ("A17 kabulSesi dışı ses fonksiyonu (d2)", OYN, "    private func kabulSesi(oncekiDolum:",
@@ -115,7 +116,8 @@ MUTANTLAR = [
     # ── H (hata yeri) ──
     ("H1 kararVer şeride yazar (eski)", OYN, "            let h = SKTrainHatasi.sinifla(error)\n            hataYaz(h, .karar)",
      "            let h = SKTrainHatasi.sinifla(error)\n            hata = h"),
-    ("H2 tazele kaynağı karar", OYN, "hataYaz(h, .okuma)", "hataYaz(h, .karar)"),
+    # 463: X133 `sonBitenSeferiGetir` de `.okuma` yazar — çapa `tazele`nin satırı (`okumaHatasi = h` ile tek).
+    ("H2 tazele kaynağı karar", OYN, "hataYaz(h, .okuma)\n            okumaHatasi = h", "hataYaz(h, .karar)\n            okumaHatasi = h"),
     ("H3 P02 satır teklif kartında (eski)", SIN, "                girisTusu(t, secili: secili)\n",
      "                girisTusu(t, secili: secili)\n                if let h = kararHatasi {\n                    SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)\n                }\n"),
     ("H4 P02 409 kırmızı", SIN, "renk: h.kararReddi ? .rdlZarar : .rdlSoluk)\n                }\n                if !kacanlar",
