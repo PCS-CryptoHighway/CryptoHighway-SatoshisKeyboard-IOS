@@ -16,12 +16,12 @@ yeni TR baytı yok (`ONAY-PAKETI-2026-11-26.md` #475 tablosu).
       (1 · 0,5 · 0 · −0,5 · −1; aynı rol, aynı biçimleyici).
   U6  (#515) Signal klasörünün TÜM dosyalarında `Text("…\\(…)…")` 0 — `LocalizedStringKey` araya sokması sayıyı
       CİHAZ yereliyle biçimler (TR uygulama + EN cihaz → «1,234»). Sayı `Text(verbatim: SKSayi.sayi(…, dil:
-      AppLocale.paraDili))` ile verilir (KARAR 52: dil = uygulamanın seçili dili). Tek istisna `ISTISNA` tablosu:
-      SignalStreakBar «Lv.» — katalogda bayt karşılığı yok, Reader metin paketinde (#515); istisna tam bir kez
-      bulunmazsa (eridi/ikilendi) de kırmızı.
-  U7  (#515) Altı sayı yeri `SKSayi.sayi(Double(<değer>), hane: 0, dil: AppLocale.paraDili)` ile, beklenen
+      AppLocale.paraDili))` ile verilir (KARAR 52: dil = uygulamanın seçili dili). İstisna YOK
+      (`ISTISNA` boş): SignalStreakBar seviye çipi `AppLocale.t("lfa.passive.level", SKSayi.sayi(…))` (mevcut
+      anahtar «Lv %@» / «Seviye %@»; çıplak «Lv.» geri gelirse kırmızı).
+  U7  (#515) Yedi sayı yeri `SKSayi.sayi(Double(<değer>), hane: 0, dil: AppLocale.paraDili)` ile, beklenen
       dosyada tam bir kez (TruePositionCard executeCount · Leaderboard rank + value · Reactions count ·
-      StreakBar seri + XP).
+      StreakBar seri + XP + seviye).
   U8  (#517) LFA kombo (`LFAStore.formatCombo` → `displayCombo`: InstantComboView · LFAButton · LFAGame) uygulama
       dilinin kısa SAYI biçimi (KARAR 52 i; kombo tap sayacıdır, sanal $ değil): gövde tam bir kez
       `formatToShortNumber(value, dil: AppLocale.paraDili)`, yerel `floored`/sabit «B»/«M» yok; tek biçimleyici
@@ -68,10 +68,10 @@ CAPA = [
 TERIM = ("MTPI", "LTPI")
 SB = f"{SIG}/SignalStreakBar.swift"
 RB = f"{SIG}/SignalReactionsBar.swift"
-# (dosya, araya sokmalı Text içeriği) — #515: «Lv.» katalog karşılığı yok, Reader metin paketi
-ISTISNA = [(SB, r"Lv.\(progress.signalLevel)")]
+# (dosya, araya sokmalı Text içeriği) — #515: istisna kalmadı (Lv. artık lfa.passive.level)
+ISTISNA = []
 SAYI_YERI = [(TP, "executeCount"), (LB, "entry.rank"), (LB, "entry.value"), (RB, "count"),
-             (SB, "s"), (SB, "progress.signalXp")]
+             (SB, "s"), (SB, "progress.signalXp"), (SB, "progress.signalLevel")]
 
 LS = "CryptoHighway/Model/LFAStore.swift"
 KOMBO_KAYNAK = ["CryptoHighway/SK/Cekirdek/SKSanalDolar.swift", "CryptoHighway/SK/Cekirdek/SKSayi.swift",
@@ -303,7 +303,7 @@ def main() -> int:
         return 1
     print(f"✅ x475_uygulama_dili_guard — U1 3 dosyada çıplak Text 0 · U2 {len(CAPA)} yer AppLocale.t · "
           f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR · U5 eksen 5/5 verbatim SKSayi · "
-          f"U6 Signal {len(sig_kaynak)} dosyada araya sokmalı LocalizedStringKey 0 (+{len(ISTISNA)} istisna Lv.) · "
+          f"U6 Signal {len(sig_kaynak)} dosyada araya sokmalı LocalizedStringKey 0 (istisna {len(ISTISNA)}) · "
           f"U7 {len(SAYI_YERI)} sayı yeri SKSayi uygulama dili · "
           f"U8 kombo uygulama dili {len(KOMBO_VEKTOR)}×2 vektör (EN 1.2M · TR 1,2 Mn)")
     return 0

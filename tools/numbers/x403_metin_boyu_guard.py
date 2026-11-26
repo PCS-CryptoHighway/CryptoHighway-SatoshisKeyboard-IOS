@@ -292,7 +292,7 @@ def main() -> int:
         if not lb:
             yasa["V1"].append("levelBadge bulunamadı")
         else:
-            if not re.search(r'Text\("Lv\.\\\(progress\.signalLevel\)"\)\s*\.rdlYazi\(\.satirMetni\)\.bold\(\)\.skTekSatir\(\)', lb):
+            if not re.search(r'Text\(AppLocale\.t\("lfa\.passive\.level", SKSayi\.sayi\(Double\(progress\.signalLevel\), hane: 0, dil: AppLocale\.paraDili\)\)\)\s*\.rdlYazi\(\.satirMetni\)\.bold\(\)\.skTekSatir\(\)', lb):
                 yasa["I1"].append("«Lv.N» tek satır değil")
             if not re.search(r"Text\(levelName\)\s*\.rdlYazi\(\.etiket\)\.skTekSatir\(\)", lb):
                 yasa["I1"].append("seviye adı tek satır değil")

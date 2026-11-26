@@ -122,7 +122,7 @@ struct SignalStreakBar: View {
                 .fill(levelColor)
                 .frame(width: normalizeWidth(8), height: normalizeWidth(8))
             // Onay 294 · 1.i: çip tek satır (SE XL'de «Lv.1 BRONZE» kırılıyordu); tek satır sözleşmesi.
-            Text("Lv.\(progress.signalLevel)")
+            Text(AppLocale.t("lfa.passive.level", SKSayi.sayi(Double(progress.signalLevel), hane: 0, dil: AppLocale.paraDili)))
                 .rdlYazi(.satirMetni).bold().skTekSatir()
                 .foregroundStyle(levelColor)
                 .contentTransition(.numericText())
