@@ -425,6 +425,8 @@ struct InstantComboView: View {
         return HStack(alignment: .bottom, spacing: normalize(2)) {
             Text(verbatim: "\(lfaStore.displayCombo)x")   // KARAR 62 c: kombo sonda küçük x
                 .font(.inter(normalize(13), weight: .black))
+                // #517: TR kısa biçimi («1,2 Mnx») tek satır sözleşmesi (taban 0,76); kesilmez/sarılmaz.
+                .skTekSatir()
                 .foregroundStyle(counterColor)
                 .shadow(color: glowColor, radius: glowRadius)
                 .animation(.easeInOut(duration: 0.4), value: glowRadius)
