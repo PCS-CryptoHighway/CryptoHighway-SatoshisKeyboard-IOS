@@ -831,7 +831,8 @@ fi
 # 2026-11-26 · iOS fix/457-ulti-gecis (sk-orkestra #457 · denetci-3 #456 ara kare d3b-isik-L-en-bagli-c-1845ms: ULTI kapanırken giden amber gösterge pasif alt yazının altında 0,42 sn kayıyor, L-EN 3,60:1; ONE/OMEG kapanışında aynı kök 3,49): 707 + x457_ray_gecis_kontrast_guard (Y1 gösterge yalnız seçili hapta, görünürlük yazı rengiyle aynı karede animasyonsuz · Y2 6 geçiş + boss 0–1,2 sn 120 Hz zaman çizelgesi, ölçülen cam pikselleri, en düşük ≥ 4,5 · Y3 kalibrasyon: eski kural ULTI 3,61 = kare 3,60; mutasyon `x457_ray_gecis_kontrast_mutasyon.py` 9/9, M0 = düzeltme geri alındı; x447 M29 çıpası güncellendi 46/46) = 708.
 # 2026-11-26 · iOS fix/457-ulti-gecis (denetci-3 TEMİZ + alfa geçiş hissi kararı): x457 genişledi, nöbet eklemedi — Y4 boş an ≤ 50 ms (uzaklık bir yuvaya sınırlı; ULTI ↔ ONE 111 → 39 ms) · Y5 öbür 8 tema palet koddan, cam vekili tema zemini, geçiş kalıcının altına inmez (DOKUN alt yazısı sabit `.white` → `rdlMetin`, Simple/Focus 1,00 → 5,80); mutasyon 12/12, x447 I1 + M17 sınırlı uzaklığa uyarlandı 46/46 = 708.
 # 2026-11-26 · iOS fix/513-lfa-baslik (sk-orkestra #513 · #450 ölçümü: Classic LFA hap başlığı 10 pt, resmi CH 1.3 LFAPlayView.swift:643,688,765 9 pt): x447 genişledi, nöbet eklemedi — R1 Classic hap başlığı 9 = resmi CH (dosya okunabiliyorsa ondan), SK kabuğu `eylem` 10 kalır, `rdlYazi(_:punto:)` yalnız puntoyu çarpar; A2 alt yazı başlığın 9/11'i; mutasyon 53/53 = 708.
-NOBET_TABANI=708
+# 2026-11-26 · iOS fix/513-lfa-baslik (denetci-3 RET dar + alfa): alt yazı başlıktan ayrıldı (rozet × 9/11 ≈ 8,2, iki kabukta) — x447 A3 (başlıktan bağımsız, ≥ 8,2; mutasyon 55/55) · 708 + x513_punto_izin_guard (P1 `rdlYazi(…, punto:)` yalnız izin listesinde — bugün LFA rayının 3 hap başlığı · P2 sayı · V1 tanım; mutasyon `x513_punto_izin_mutasyon.py` 5/5) = 709.
+NOBET_TABANI=709
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

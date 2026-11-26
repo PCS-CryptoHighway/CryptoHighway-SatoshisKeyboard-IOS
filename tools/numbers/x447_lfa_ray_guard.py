@@ -38,6 +38,8 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
      arada temanın metin rengine doğru L ≥ 0,30'a açılır; geçiş `.animation(nil, value: …)` ile ANİMASYONSUZ.
   B1 BASILI HAP SOLMAZ — üç hap `LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik)`, `rayBasiliOpaklik` 1.0
      (0,82 soluklaşma alt yazıyı 3,8–4,4:1'e düşürüyordu); `LFAPressStyle` opaklığı parametreden.
+  A3 ALT YAZI BAŞLIKTAN BAĞIMSIZ (#513 denetim, denetci-3 RET) — resmi CH'de hap alt yazısı yok (`:636–660`); alt yazı
+     ölçüsü `rayBaslikPuntosu`na bağlanmaz, `rozet` × 9/11 ≥ 8,2 pt (L) iki kabukta aynı.
   R1 RESMİ CH HAP BAŞLIĞI (#513, #450 ölçümü) — Classic'in referansı resmi CH 1.3 kabuğu: `LFAPlayView.swift:643,688,765`
      TAP · ULTI · ONE/OMEG `.font(.system(size: normalize(9), weight: .black, design: .monospaced))`. Bizde üç hap adı
      `.rdlYazi(.eylem, punto: rayBaslikPuntosu)`; `rayBaslikPuntosuClassic` 9; SK kabuğunda (kök ya da itilen) `eylem`
@@ -72,7 +74,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "B1", "R1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "A3", "U1", "B1", "R1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -197,10 +199,12 @@ def main() -> int:
             yasa["A1"].append("alt yazı ortalı sarmıyor")
         if "* Self.rayOlcegi, relativeTo: rol.stil" not in ab or not re.search(r"\.tracking\(rol\.araliki[^\n]*\* Self\.rayOlcegi\)", ab):
             yasa["O1"].append("alt yazı tavanlı ölçeği almıyor (punto + aralık)")
-        if "let olcu = rayBaslikPuntosu / rol.punto * Self.rayAltYaziOrani" not in ab \
-                or "normalize(rol.punto) * olcu * Self.rayOlcegi" not in ab \
-                or ".tracking(rol.araliki * olcu * Self.rayOlcegi)" not in ab:
-            yasa["A2"].append("alt yazı başlığın 9/11'i değil (M0 `.lfab small` oranı başlık puntosundan punto + aralığa uygulanmıyor)")
+        if "normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi" not in ab \
+                or ".tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)" not in ab:
+            yasa["A2"].append("alt yazı başlıkla aynı boy (M0 `.lfab small` 9/11 oranı punto + aralığa uygulanmıyor)")
+        # A3 (#513 denetim): alt yazı başlık puntosundan BAĞIMSIZ — Classic başlık 9'a inince alt yazı küçülmez.
+        if "rayBaslikPuntosu" in ab or "olcu" in ab:
+            yasa["A3"].append("alt yazı ölçüsü başlığa bağlı (`rayBaslikPuntosu`) — Classic'te 8,2 → 7,4 pt küçülür, resmi CH'de alt yazı yok")
         if ".opacity(Self.rayAltYaziOpakligi)" not in ab:
             yasa["A2"].append("alt yazı ikincil değil (M0 opacity .8)")
         if "let rol = RDLYaziRolu.rozet" not in ab:
@@ -273,6 +277,11 @@ def main() -> int:
         if "normalize(rol.punto) * olcek * puntoCarpani," not in rdl \
                 or "private var puntoCarpani: CGFloat { punto.map { $0 / rol.punto } ?? 1 }" not in rdl:
             yasa["R1"].append("`RDLYaziUygulayici` yüzey puntosunu uygulamıyor (`puntoCarpani`)")
+        mr = re.search(r"case ([^\n]*\.rozet[^\n]*): return ([0-9.]+)", rdl)
+        mo9 = re.search(r"static let rayAltYaziOrani: CGFloat = ([0-9.]+) / ([0-9.]+)", t)
+        alt = float(mr.group(2)) * float(mo9.group(1)) / float(mo9.group(2)) if mr and mo9 else 0.0
+        if alt < 8.18:
+            yasa["A3"].append(f"alt yazı L tasarım puntosu {alt:.2f} < 8,2 (rozet × 9/11; Classic alt yazı küçülmez)")
         if "modifier(RDLYaziUygulayici(rol: rol, punto: punto))" not in rdl:
             yasa["R1"].append("`rdlYazi(_:punto:)` puntoyu uygulayıcıya geçirmiyor")
     except OSError as e:
@@ -297,7 +306,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 açık hap: opak dolgu + mürekkep · B1 basılı hap solmaz · R1 Classic hap başlığı 9 = resmi CH{resmi_not}, SK eylem 10")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · A3 alt yazı başlıktan bağımsız ≥ 8,2 · U1 açık hap: opak dolgu + mürekkep · B1 basılı hap solmaz · R1 Classic hap başlığı 9 = resmi CH{resmi_not}, SK eylem 10")
     return 0
 
 

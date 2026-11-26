@@ -229,14 +229,14 @@ struct LFAPlayView: View {
     /// onu "3.7S" yapardı. Renk `lfaDugmeYazisi` (pasif hâl de okunur).
     private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
         let rol = RDLYaziRolu.rozet
-        // #513: alt yazı başlığın 9/11'i — başlık Classic'te 9 (resmi CH), SK'de 10; rozet puntosundan başlığa göre ölçeklenir.
-        let olcu = rayBaslikPuntosu / rol.punto * Self.rayAltYaziOrani
+        // #513 denetim (denetci-3 RET): alt yazı ölçüsü başlıktan BAĞIMSIZ — resmi CH'de hap alt yazısı yok, Classic başlığın
+        // 9'a inmesi alt yazıyı küçültmez. İki kabukta aynı: `rozet` × 9/11 (L ≈ 8,2 pt).
         return Text(verbatim: metin)
             // #447: ray ölçeği (`rayOlcegi`) — rayın yazısı metin boyuyla `rayTavani`na kadar büyür, hap M0 kapsülü kalır.
             // #456: M0 `.lfab small` — alt yazı başlıktan KÜÇÜK (11 → 9 px, aralık 2 → 1,5) ve ikincil (opacity .8).
-            // Ad `eylem` (Classic 9 · SK 10, #513); alt yazı adın 9/11'i (Classic L ≈ 7,4 · SK ≈ 8,2 pt). AX1'de ray ölçeği ikisini birlikte büyütür.
-            .font(.rdlAile(rol.aile, normalize(rol.punto) * olcu * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
-            .tracking(rol.araliki * olcu * Self.rayOlcegi)
+            // Ad `eylem` (Classic 9 = resmi CH · SK 10, #513); alt yazı `rozet` × 9/11 (iki kabukta L ≈ 8,2 pt). AX1'de ray ölçeği ikisini birlikte büyütür.
+            .font(.rdlAile(rol.aile, normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
+            .tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
             .opacity(Self.rayAltYaziOpakligi)
             // #443/#447: alt yazı kesilmez; sığmazsa sözcük arasından EN ÇOK iki satıra iner (ortalı), küçülmez.
