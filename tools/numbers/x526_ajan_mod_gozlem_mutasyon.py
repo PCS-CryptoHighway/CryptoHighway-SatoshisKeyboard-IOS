@@ -27,6 +27,9 @@ PANEL = "        SKAjanPaneli(mod: dilim.mod, tamEkran: true, acik: .constant(tr
 KOK_KULLANIM = "                    SKAjanDunyaPaneli()\n"
 DILIM = "    static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$mod)\n"
 TEK = "    var mod: SKMod { SKKabukDurumu.ortak.mod }\n"
+MOD_YAZ = "            mod = SKMod(rawValue: deger) ?? mod\n"
+TERMINAL_DAL = "        } else if dunya == .terminal {\n"
+AJAN_SEC = "            SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)\n"
 
 MUTANTLAR = [
     ("M1 panel yine gözlemsiz okuyor", DUNYA, PANEL,
@@ -50,16 +53,27 @@ MUTANTLAR = [
      "    static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$proPiyasa)\n", "A4"),
     ("M12 mod dilimi silindi", DURUM, DILIM, "", "A4"),
     ("M13 dilimin mod alanı sabit", DURUM, TEK, "    var mod: SKMod { .fun }\n", "A4"),
-    ("M14 ajan modu başka dünyaya yazıyor", AJAN, "            SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)\n",
+    ("M14 ajan modu başka dünyaya yazıyor", AJAN, AJAN_SEC,
      "            SKKabukDurumu.ortak.sec(.signal, hedef.rawValue)\n", "A5"),
     ("M15 SKAjanDunyasi okunamaz", DUNYA, None, None, "V1"),
     ("M16 uygula bulunamaz", AJAN, "    private func uygula(", "    private func uygulaX(", "V1"),
+    ("M17 sec(.terminal) mod yazımı silindi (#530)", DURUM, MOD_YAZ, "", "A6"),
+    ("M18 sec mod yazımı blok yorumda", DURUM, MOD_YAZ, "            /* mod = SKMod(rawValue: deger) ?? mod */\n", "A6"),
+    ("M19 sec mod yazımı satır yorumunda", DURUM, MOD_YAZ, "            // mod = SKMod(rawValue: deger) ?? mod\n", "A6"),
+    ("M20 sec terminal dalı başka alana yazıyor", DURUM, MOD_YAZ, "            altPil[dunya] = deger\n", "A6"),
+    ("M21 sec terminal dalı silindi (else'e düşer)", DURUM, TERMINAL_DAL + MOD_YAZ, "", "A6"),
+    ("M22 sec modu sabit yazıyor", DURUM, MOD_YAZ, "            mod = .fun\n", "A6"),
+    ("M23 ajan .mod eyleminin sec çağrısı silindi (#530)", AJAN, AJAN_SEC, "", "A5"),
+    ("M24 sec bulunamaz", DURUM, "    func sec(_ dunya: SKDunya, _ deger: String) {",
+     "    func secX(_ dunya: SKDunya, _ deger: String) {", "V1"),
 ]
 
 KONTROLLER = [
     ("K1 eski okuma yorumda anılır", DUNYA, GOZLEM,
      "    // eskiden: SKAjanPaneli(mod: SKKabukDurumu.ortak.mod, …)\n" + GOZLEM),
     ("K2 yaprak ek erişim taşır", DUNYA, PANEL, PANEL.replace("        SKAjanPaneli", "        let _ = dilim.mod\n        return SKAjanPaneli")),
+    ("K3 sec mod yazımı satır sonu yorumu taşır", DURUM, MOD_YAZ, "            mod = SKMod(rawValue: deger) ?? mod // ajan + pil\n"),
+    ("K4 sec mod yazımı ayrı blok yorumla anılır", DURUM, MOD_YAZ, "            /* ajan + pil */\n" + MOD_YAZ),
 ]
 
 

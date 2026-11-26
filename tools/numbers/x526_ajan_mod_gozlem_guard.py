@@ -17,6 +17,9 @@ izleyen `SKKabukDilimi.mod`; gözlem yaprakta (`SKAjanDunyaPaneli`), bütün `SK
   A4 DİLİM DOĞRU — `SKKabukDilimi` içinde `static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$mod)`
      ve `var mod: SKMod { SKKabukDurumu.ortak.mod }` (tek kaynak; ikinci gerçeklik yok).
   A5 TETİK YERİNDE — `SKAjanDurumu` `.mod` eylemi `SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)` (gözlenen alan bu).
+  A6 YAZIM YERİNDE (#530) — `SKKabukDurumu.sec(_:_:)` `.terminal` dalında `mod = SKMod(rawValue: deger) ?? mod`
+     yazar (blok yorumu `/* … */` da maskelenir); A5 ile zincir uçtan uca çivili: ajan `.mod` → `sec(.terminal, …)`
+     → `mod` → `$mod` dilimi → panel.
   V1 ÖLÇÜLEBİLİRLİK — üç dosya okunur, gövdeler bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X526_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -32,7 +35,7 @@ KOK = Path(os.environ.get("SK_X526_KOK") or Path(__file__).resolve().parents[2])
 DUNYA = "CryptoHighway/SK/Terminal/SKAjanDunyasi.swift"
 DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 AJAN = "CryptoHighway/SK/Terminal/SKAjanDurumu.swift"
-YASALAR = ["A1", "A2", "A3", "A4", "A5", "V1"]
+YASALAR = ["A1", "A2", "A3", "A4", "A5", "A6", "V1"]
 
 
 def yorumsuz(t: str) -> str:
@@ -76,8 +79,9 @@ def main() -> int:
     yaprak = blok(dunya, "struct SKAjanDunyaPaneli: View {")
     dilim = blok(durum, "final class SKKabukDilimi: ObservableObject {")
     uygula = blok(ajan, "private func uygula(")
-    if not kok or not dilim or not uygula:
-        yasa["V1"].append("`SKAjanDunyasi` / `SKKabukDilimi` / `SKAjanDurumu.uygula` gövdesi bulunamadı")
+    sec = blok(durum, "func sec(_ dunya: SKDunya, _ deger: String) {")
+    if not kok or not dilim or not uygula or not sec:
+        yasa["V1"].append("`SKAjanDunyasi` / `SKKabukDilimi` / `SKAjanDurumu.uygula` / `SKKabukDurumu.sec` gövdesi bulunamadı")
         return rapor(yasa)
 
     d = sikis(dunya)
@@ -123,6 +127,11 @@ def main() -> int:
     if "case.mod(lethedef):SKKabukDurumu.ortak.sec(.terminal,hedef.rawValue)" not in sikis(uygula):
         yasa["A5"].append("ajanın `.mod` eylemi `SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)` değil — gözlenen alanla bağ koptu")
 
+    # A6 — sec(.terminal, …) modu yazar (blok yorumları da maskelenir; gövdede dize yok)
+    sg = sikis(re.sub(r"/\*.*?\*/", "", sec, flags=re.S))
+    if "elseifdunya==.terminal{mod=SKMod(rawValue:deger)??mod}" not in sg:
+        yasa["A6"].append("`SKKabukDurumu.sec(.terminal, …)` modu yazmıyor (`mod = SKMod(rawValue: deger) ?? mod`) — ajan tetiği gözlenen alana ulaşmaz")
+
     return rapor(yasa)
 
 
@@ -138,7 +147,7 @@ def rapor(yasa: dict[str, list[str]]) -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · Signal › SK·AI paneli modu kendi diliminden gözler · bütün kabuk gözlenmez · gözlem yaprakta · ajan tetiği yerinde")
+    print("✅ yeşil · Signal › SK·AI paneli modu kendi diliminden gözler · bütün kabuk gözlenmez · gözlem yaprakta · ajan tetiği yerinde · sec(.terminal) modu yazar")
     return 0
 
 
