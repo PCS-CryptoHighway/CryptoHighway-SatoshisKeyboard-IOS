@@ -148,6 +148,9 @@ KABUK_ARG=()
 if [ "${CHW_OTURUM:-}" = "sim" ]; then
   echo "== 1/4 token: ATLANDI (CHW_OTURUM=sim — simülatörün mevcut oturumu) =="
 else
+# Sim hesabı burada ÇÖZÜLMEZ (#509): mint kendisi çözer — CHW_SIM_EMAIL →
+# ~/sk-data/sim-hesap → açık hata (Server scripts/sim-hesap.sh). Tek kural,
+# tek kaynak; dosya yoksa mint rc≠0 döner ve bu betik de durur.
 MINT="$IOS_DIR/../CryptoH1/CryptoHighwayServer/scripts/mint-sim-token.sh"
 TAZE=0
 if [ -f "$TOKEN_FILE" ]; then
