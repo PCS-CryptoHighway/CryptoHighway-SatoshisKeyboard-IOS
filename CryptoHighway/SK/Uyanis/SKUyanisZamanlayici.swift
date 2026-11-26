@@ -15,6 +15,7 @@
 //  zamanlayıcılar iptal edilmiyordu. Burada:
 //   · her iş bir BİTİŞ ANI taşır (`ContinuousClock.Instant`) — süre nominal;
 //   · tek görev `Task.sleep(until:tolerance:clock:)` ile uyur (tolerans sıfır);
+//     saat + uyku `init`e enjekte edilebilir (varsayılan budur; nöbet sahte saat verir);
 //   · `duraklat()` anı kaydeder ve uykuyu iptal eder; `surdur()` açık kalınan
 //     süreyi HER bitiş anına ekler ve uykuyu yeniden kurar;
 //   · `dusur()` bütün işleri ve uykuyu atar (vuruş değişti / uyanış bitti).
@@ -43,19 +44,32 @@ final class SKUyanisZamanlayici {
     var duraklatildi: Bool { duraklamaAni != nil }
     var bekleyenSayisi: Int { bekleyenler.count }
 
-    init() {}
+    /// Saat ve uyku enjekte edilebilir (#523): uygulama varsayılanı kullanır —
+    /// `ContinuousClock.now` + `Task.sleep(until:tolerance: .zero, clock: .continuous)`;
+    /// nöbet fikstürü sahte saat verip KAÇ uyku, HANGİ bitiş anı istendiğini
+    /// duvar saatinden bağımsız, kesin sınar.
+    private let simdi: () -> ContinuousClock.Instant
+    private let uyu: @MainActor (ContinuousClock.Instant) async -> Void
+
+    init(simdi: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now },
+         uyu: @escaping @MainActor (ContinuousClock.Instant) async -> Void = { an in
+             try? await Task.sleep(until: an, tolerance: .zero, clock: .continuous)
+         }) {
+        self.simdi = simdi
+        self.uyu = uyu
+    }
 
     /// `ms` sonra `calis`. Duraklatılmışken de yazılabilir: bitiş anı şimdiden
     /// hesaplanır, sürdürülünce öteki işler gibi açık kalınan süre kadar ötelenir.
     func sonra(ms: Int, _ calis: @escaping @MainActor () -> Void) {
-        bekleyenler.append(Is(bitis: .now + .milliseconds(ms), calis: calis))
+        bekleyenler.append(Is(bitis: simdi() + .milliseconds(ms), calis: calis))
         if duraklamaAni == nil { kur() }
     }
 
     /// Saati durdur (ⓘ açıldı). İkinci çağrı no-op.
     func duraklat() {
         guard duraklamaAni == nil else { return }
-        duraklamaAni = .now
+        duraklamaAni = simdi()
         gorev?.cancel()
         gorev = nil
     }
@@ -65,7 +79,7 @@ final class SKUyanisZamanlayici {
     @discardableResult
     func surdur() -> Duration {
         guard let d = duraklamaAni else { return .zero }
-        let gecen = d.duration(to: .now)
+        let gecen = d.duration(to: simdi())
         for i in bekleyenler.indices { bekleyenler[i].bitis += gecen }
         duraklamaAni = nil
         kur()
@@ -84,15 +98,16 @@ final class SKUyanisZamanlayici {
     private func kur() {
         gorev?.cancel()
         guard let ilk = bekleyenler.map(\.bitis).min() else { gorev = nil; return }
+        let uyu = self.uyu
         gorev = Task { @MainActor [weak self] in
-            try? await Task.sleep(until: ilk, tolerance: .zero, clock: .continuous)
+            await uyu(ilk)
             guard !Task.isCancelled, let self, self.duraklamaAni == nil else { return }
             self.vadesiGelenleriKostur()
         }
     }
 
     private func vadesiGelenleriKostur() {
-        let simdi = ContinuousClock.now
+        let simdi = self.simdi()
         // Teker teker, bitiş sırasıyla: bir iş `dusur()` çağırırsa (vuruş değişti)
         // liste boşalır ve döngü biter — bayat iş yeni vuruşa taşınmaz.
         while let ix = bekleyenler.indices.min(by: { bekleyenler[$0].bitis < bekleyenler[$1].bitis }),
