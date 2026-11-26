@@ -75,7 +75,7 @@ struct TruePositionCard: View {
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 if executeCount > 0 {
-                    Text("\(executeCount)")
+                    Text(verbatim: SKSayi.sayi(Double(executeCount), hane: 0, dil: AppLocale.paraDili))
                         .rdlYazi(.rozet)
                         .skSatirSarar(dogalEn: true)
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
