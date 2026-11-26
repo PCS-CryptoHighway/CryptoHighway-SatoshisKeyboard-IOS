@@ -54,7 +54,10 @@ struct SKKulvarPaneli: View {
         .padding(RDLOlcu.yogunKartIcBosluk)
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlVurgu.opacity(0.4), lineWidth: 1))
-        .task {
+        // #494 (tarama 14 TR L: kulvar kartı 20 sn «yükleniyor…»): `kulvarYukle` servis açılmadan (`acik == nil`) erken
+        // döner; çıplak `.task` o an koşup 60 sn uyuyordu. Kimlik `servis.acik`: açılınca (ya da kapanınca) döngü
+        // hemen yeniden kurulur (emsal `SKEmirPaneli` kotasyon görevi). Nöbet: x494_panel_acik_guard.
+        .task(id: servis.acik) {
             while !Task.isCancelled {
                 await servis.kulvarYukle()
                 try? await Task.sleep(for: .seconds(60))
