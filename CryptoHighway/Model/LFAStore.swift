@@ -219,26 +219,22 @@ class LFAStore: ObservableObject {
     // K1 (2026-08-05, The Reader kararı) — GÖSTERİM yuvarlaması AŞAĞI.
     // Neden: `String(format:"%.1f")` en yakına yuvarlıyordu, yani 12.999 combo
     // ekrana "13.0K" düşüyordu — oyuncuya SAHİP OLMADIĞI bir sayı gösterilmiş
-    // oluyordu. Uygulamanın kanonik kısa-sayı formatter'ı (SymbolFormatting'teki
-    // formatToShortNumber) bu yasayı zaten uyguluyor ("hiçbir yuvarlama oyuncunun
-    // lehine olamaz"); combo tek istisnaydı, istisna kapatıldı.
+    // oluyordu. Kural §7b.5: hiçbir yuvarlama oyuncunun lehine olamaz (−∞).
+    // #517 (KARAR 52 i): kombo bir oyuncu SAYISIDIR (tap/Ultimate sayacı,
+    // `rawCombo` Int; P1X/$ değil — sanal $ kuralı `kisa` değil). Sayı kısa
+    // biçiminin TEK biçimleyicisi `formatToShortNumber(_:dil:)`
+    // (SymbolFormatting.swift: "Para OLMAYAN kısa sayı (puan, üye, hacim,
+    // kombo)") — ayraç ve harf uygulamanın SEÇİLİ dilinden: EN `1.2M` · TR
+    // `1,2 Mn` (U+00A0); `.0` düşer (`1K`); 1000 altı birebir `"\(value)"`.
+    // Önceki yerel `floored(...)` her dilde «.» + B/M basıyordu (TR'de `1.2M`).
     // Neden ikinci bir formatter açılmadı: tek gerçek kaynağı korumak için.
     // displayCombo'yu tüketen üç yüzey (InstantComboView, LFAButton, LFAGame
     // STATS) dokunulmadan doğru yönü alır.
     // KAPSAM UYARISI: burada YALNIZCA ekrana yazılan metin değişir. rawCombo,
     // localCombo, comboPhase, drop hesabı, çarpanlar ve eşikler DONUK.
+    // 🔒 Nöbet: tools/i18n/x475_uygulama_dili_guard.py U8 (vektör EN + TR).
     private func formatCombo(_ value: Int) -> String {
-        // Neden kayan nokta değil tam sayı aritmetiği: `floor(x*10)/10` bazı
-        // değerlerde çift-yuvarlama yüzünden bir ondalığı YUKARI itebilir ve
-        // yasayı sessizce delerdi. Tam sayı bölmesi her zaman aşağı keser.
-        func floored(_ unit: Int, _ suffix: String) -> String {
-            "\(value / unit).\((value % unit) * 10 / unit)\(suffix)"
-        }
-        if value >= 1_000_000_000 { return floored(1_000_000_000, "B") }
-        if value >= 1_000_000 { return floored(1_000_000, "M") }
-        if value >= 1_000 { return floored(1_000, "K") }
-        // 1000 altı çıktı birebir korunur — yeni oyuncu için sıfır değişim.
-        return "\(value)"
+        formatToShortNumber(value, dil: AppLocale.paraDili)
     }
 
     /// Left button → Ultimate (consume combo). Opens 1.9s Omegatsu window.

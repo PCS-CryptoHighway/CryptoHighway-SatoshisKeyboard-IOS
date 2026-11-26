@@ -25,7 +25,14 @@ SB = f"{SIG}/SignalStreakBar.swift"
 RB = f"{SIG}/SignalReactionsBar.swift"
 LF = f"{SIG}/LFAButton.swift"
 # U6 bütün Signal klasörünü tarar: kopya da bütün klasörü alır (#515)
-DOSYALAR = tuple(sorted(f"{SIG}/{p.name}" for p in (KOK / SIG).glob("*.swift"))) + (EN, TR)
+LS = "CryptoHighway/Model/LFAStore.swift"
+SF = "CryptoHighway/Extensions&Enums/SymbolFormatting.swift"
+SD = "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift"
+# U8 (#517) kombo: LFAStore + tek biçimleyicinin derlenen kaynakları + probe
+KOMBO = (LS, SD, "CryptoHighway/SK/Cekirdek/SKSayi.swift", SF, "CryptoHighway/Utils/BuyukHarf.swift",
+         "tools/i18n/x517_kombo_probe.swift", "CryptoHighway/NewComponents/Activity/InstantComboView.swift")
+DOSYALAR = tuple(sorted(f"{SIG}/{p.name}" for p in (KOK / SIG).glob("*.swift"))) + (EN, TR) + KOMBO
+KG = "formatToShortNumber(value, dil: AppLocale.paraDili)"
 F = "SKSayi.sayi(Double({}), hane: 0, dil: AppLocale.paraDili)"
 
 MUTASYONLAR = [
@@ -58,6 +65,22 @@ MUTASYONLAR = [
      'Text(verbatim: "Lv.\\(progress.signalLevel)")'),
     ("M26 #515 sayı yeri uygulama dili yerine sabit dil (U7)", TP, F.format("executeCount"),
      "SKSayi.sayi(Double(executeCount), hane: 0, dil: .en)"),
+    ("M27 #517 kombo uygulama dili yerine sabit EN (U8)", LS, KG, "formatToShortNumber(value, dil: .en)"),
+    ("M28 #517 kombo yerel kısaltıcıya döner (U8)", LS, KG,
+     'value >= 1_000_000 ? "\\(value / 1_000_000).\\((value % 1_000_000) / 100_000)M" : "\\(value)"'),
+    ("M29 #517 biçimleyici TR Mn harfini kaybeder (U8 vektör)", SD, '"\\u{00A0}Mn"', '"M"'),
+    ("M30 #517 kısa biçim en yakına yuvarlar (U8 vektör · 12999 → 13K)", SF, "floor(shortVal * 10) / 10.0",
+     "(shortVal * 10).rounded() / 10.0"),
+    ("M31 #517 «.0» temizliği düşer (U8 vektör · 1K → 1.0K)", SF, 'if formatted.hasSuffix(".0") {',
+     'if formatted.hasSuffix(".0") && false {'),
+    ("M32 #517 TR ondalık ayracı «.» kalır (U8 vektör)", SF,
+     'formatted.replacingOccurrences(of: ".", with: dil.ondalik) + suffix', 'formatted + suffix'),
+    ("M33 #517 tuş kombo dizesi tek satır kilidini kaybeder (U8 sığma)", LF,
+     "                                .lineLimit(1)\n                                .minimumScaleFactor(0.5)\n", ""),
+    ("M34 #517 anlık kombo küçülmesi düşer (U8 sığma)", "CryptoHighway/NewComponents/Activity/InstantComboView.swift",
+     "                .minimumScaleFactor(0.6)\n", ""),
+    ("M35 #517 tuş kombo dizesi daire genişliğine bağlanmaz (U8 sığma)", LF,
+     "                                .frame(maxWidth: normalize(56))\n", ""),
     ("M10 TR bayt sessizce değişir", TR, '"Rank" = "Sıralama";', '"Rank" = "Sıra";'),
     ("M11 MTPI TR'de çevrilir (U4)", TR, '"MTPI" = "MTPI";', '"MTPI" = "OTPI";'),
     ("M12 EN anahtar silinir", EN, '"You" = "You";\n', ''),
@@ -70,6 +93,7 @@ KONTROLLER = [
      '// Text("\\(count)")\n                Text(verbatim: ' + F.format("count") + ')'),
     ("K4 verbatim araya sokması serbest (#515)", LB, "Text(verbatim: " + F.format("entry.rank") + ")",
      'Text(verbatim: "#\\(' + F.format("entry.rank") + ')")'),
+    ("K5 #517 yorumda yerel kısaltıcı izi serbest (U8)", LS, KG, KG + '  // eski: floored(1_000_000, "M")'),
     ("K3 verbatim serbest", LB, 'Text(AppLocale.t("signal.leaderboard.title"))', 'Text(verbatim: "Leaderboard")'),
 ]
 
@@ -95,7 +119,7 @@ def main() -> int:
         for rel in DOSYALAR:
             (gecici / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(KOK / rel, gecici / rel)
-        (gecici / "tools/i18n").mkdir(parents=True)
+        (gecici / "tools/i18n").mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / "tools/i18n/x475_uygulama_dili_guard.py", gecici / "tools/i18n")
         if kos(gecici) != 0:
             print("🔴 MUTASYON SINAVI: mutasyonsuz kopya kırmızı — sınav geçersiz")

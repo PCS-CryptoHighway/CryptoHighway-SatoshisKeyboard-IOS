@@ -22,14 +22,23 @@ yeni TR baytı yok (`ONAY-PAKETI-2026-11-26.md` #475 tablosu).
   U7  (#515) Altı sayı yeri `SKSayi.sayi(Double(<değer>), hane: 0, dil: AppLocale.paraDili)` ile, beklenen
       dosyada tam bir kez (TruePositionCard executeCount · Leaderboard rank + value · Reactions count ·
       StreakBar seri + XP).
+  U8  (#517) LFA kombo (`LFAStore.formatCombo` → `displayCombo`: InstantComboView · LFAButton · LFAGame) uygulama
+      dilinin kısa SAYI biçimi (KARAR 52 i; kombo tap sayacıdır, sanal $ değil): gövde tam bir kez
+      `formatToShortNumber(value, dil: AppLocale.paraDili)`, yerel `floored`/sabit «B»/«M» yok; tek biçimleyici
+      `tools/i18n/x517_kombo_probe.swift` ile derlenip vektör tablosuyla EN + TR bayt bayt sınanır
+      (EN `1.2M` · TR `1,2\u00a0Mn`; AŞAĞI; `.0` düşer). swiftc yoksa kırmızı (ölçülemeyen yeşil sayılmaz).
 
 Mutasyon: `tools/i18n/x475_uygulama_dili_mutasyon.py`.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(os.environ.get("SK_X475_KOK") or Path(__file__).resolve().parents[2])
@@ -58,6 +67,71 @@ RB = f"{SIG}/SignalReactionsBar.swift"
 ISTISNA = [(SB, r"Lv.\(progress.signalLevel)")]
 SAYI_YERI = [(TP, "executeCount"), (LB, "entry.rank"), (LB, "entry.value"), (RB, "count"),
              (SB, "s"), (SB, "progress.signalXp")]
+
+LS = "CryptoHighway/Model/LFAStore.swift"
+KOMBO_KAYNAK = ["CryptoHighway/SK/Cekirdek/SKSanalDolar.swift", "CryptoHighway/SK/Cekirdek/SKSayi.swift",
+                "CryptoHighway/Extensions&Enums/SymbolFormatting.swift", "CryptoHighway/Utils/BuyukHarf.swift",
+                "tools/i18n/x517_kombo_probe.swift"]
+KOMBO_GOVDE = "private func formatCombo(_ value: Int) -> String {\n        formatToShortNumber(value, dil: AppLocale.paraDili)\n    }"
+N = "\u00a0"
+# (kombo, EN, TR) — SANAL-DOLAR-ISTEMCI-KURALI.md harfleri (EN K M B T bitişik · TR U+00A0 + B Mn Mr Tn), yön AŞAĞI
+KOMBO_VEKTOR = [
+    (0, "0", "0"), (7, "7", "7"), (999, "999", "999"), (1000, "1K", f"1{N}B"), (1234, "1.2K", f"1,2{N}B"),
+    (12999, "12.9K", f"12,9{N}B"), (100000, "100K", f"100{N}B"), (999999, "999.9K", f"999,9{N}B"),
+    (1000000, "1M", f"1{N}Mn"), (1234567, "1.2M", f"1,2{N}Mn"), (1999999, "1.9M", f"1,9{N}Mn"),
+    (1250000000, "1.2B", f"1,2{N}Mr"), (2000000000000, "2T", f"2{N}Tn"),
+]
+KOMBO_SIGMA = [
+    (f"{SIG}/LFAButton.swift", (".lineLimit(1)", ".minimumScaleFactor(0.5)", ".frame(maxWidth: normalize(56))")),
+    ("CryptoHighway/NewComponents/Activity/InstantComboView.swift", (".lineLimit(1)", ".minimumScaleFactor(0.6)")),
+]
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+
+def kombo_olcumu() -> tuple[dict | None, str]:
+    swiftc = shutil.which("swiftc")
+    if not swiftc:
+        p = subprocess.run(["xcrun", "-f", "swiftc"], capture_output=True, text=True, timeout=60,
+                           env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
+        swiftc = p.stdout.strip() if p.returncode == 0 else None
+    if not swiftc:
+        return None, "swiftc bulunamadı (DEVELOPER_DIR?)"
+    yollar = [KOK / k for k in KOMBO_KAYNAK]
+    eksik = [str(y) for y in yollar if not y.is_file()]
+    if eksik:
+        return None, f"kaynak yok: {eksik}"
+    # Önbellek derlemeyi atlar, denetimi atlamaz: anahtar girdilerin + swiftc sürümünün özeti.
+    ozet = hashlib.sha256()
+    for y in yollar:
+        ozet.update(y.read_bytes())
+    ozet.update(subprocess.run([swiftc, "--version"], capture_output=True, text=True, timeout=60).stdout.encode())
+    ikili = Path(tempfile.gettempdir()) / f"sk-x517-kombo-{ozet.hexdigest()[:16]}"
+    if not ikili.is_file():
+        with tempfile.TemporaryDirectory() as td:
+            gecici = Path(td) / "kombo"
+            d = subprocess.run([swiftc, "-parse-as-library", *map(str, yollar), "-o", str(gecici)],
+                               capture_output=True, text=True, timeout=300,
+                               env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
+            if d.returncode != 0:
+                return None, "swiftc derlemedi: " + (d.stderr.strip().splitlines() or [""])[-1]
+            for eski in Path(tempfile.gettempdir()).glob("sk-x517-kombo-*"):
+                try:
+                    eski.unlink()
+                except OSError:
+                    pass
+            shutil.copy2(gecici, ikili)
+            ikili.chmod(0o755)
+    r = subprocess.run([str(ikili), *[str(v) for v, _, _ in KOMBO_VEKTOR]], capture_output=True, text=True,
+                       timeout=60)
+    if r.returncode != 0:
+        return None, "probe çöktü: " + (r.stderr.strip().splitlines() or [""])[-1]
+    out = {}
+    for s in r.stdout.split("\n"):
+        p = s.split("\t")
+        if len(p) == 3:
+            out[int(p[0])] = (p[1], p[2])
+    return out, ""
+
 
 CIPLAK = re.compile(r'\bText\(\s*"((?:[^"\\]|\\.)*)"')
 
@@ -170,6 +244,37 @@ def main() -> int:
             c = f"Text(verbatim: SKSayi.sayi({e}, dil: AppLocale.paraDili))"
             if kaynak[PR].count(c) != 1:
                 hata.append(f"U5 {PR}: eksen etiketi {c} {kaynak[PR].count(c)} kez (beklenen 1)")
+    lp = KOK / LS
+    if not lp.is_file():
+        hata.append(f"U8 {LS} okunamadı")
+    else:
+        lk = "\n".join(x.rstrip() for x in yorumsuz(lp.read_text(encoding="utf-8")).split("\n"))
+        if lk.count(KOMBO_GOVDE) != 1:
+            hata.append(f"U8 {LS}: formatCombo gövdesi `formatToShortNumber(value, dil: AppLocale.paraDili)` değil "
+                        f"({lk.count(KOMBO_GOVDE)} kez) — kombo uygulama dilinin tek kısa sayı biçimleyicisinden")
+        for yasak in ("floored(", '"M")', '"B")', '"K")'):
+            if yasak in lk:
+                hata.append(f"U8 {LS}: yerel kısaltıcı izi `{yasak}` — ikinci biçimleyici yasak")
+    kombo_metin = 'Text(verbatim: "\\(lfaStore.displayCombo)x")'
+    for rel, zincir in KOMBO_SIGMA:
+        yp = KOK / rel
+        if not yp.is_file():
+            hata.append(f"U8 {rel} okunamadı")
+            continue
+        yk = yorumsuz(yp.read_text(encoding="utf-8"))
+        i = yk.find(kombo_metin)
+        govde = yk[i:i + 900] if i >= 0 else ""
+        govde = govde[:govde.find("\n", govde.find("Text(", 10)) if govde.find("Text(", 10) > 0 else len(govde)]
+        for z in zincir:
+            if z not in govde:
+                hata.append(f"U8 {rel}: kombo dizesinde `{z}` yok — uzun TR biçimi dar alanda kesilir/sarılır")
+    olcum, neden = kombo_olcumu()
+    if olcum is None:
+        hata.append(f"U8 kombo vektörü ölçülemedi: {neden}")
+    else:
+        for v, eb, tb in KOMBO_VEKTOR:
+            if olcum.get(v) != (eb, tb):
+                hata.append(f"U8 kombo {v}: ölçülen {olcum.get(v)} (beklenen EN {eb!r} · TR {tb!r})")
     if hata:
         print("🔴 x475_uygulama_dili_guard")
         for h in hata:
@@ -178,7 +283,8 @@ def main() -> int:
     print(f"✅ x475_uygulama_dili_guard — U1 3 dosyada çıplak Text 0 · U2 {len(CAPA)} yer AppLocale.t · "
           f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR · U5 eksen 5/5 verbatim SKSayi · "
           f"U6 Signal {len(sig_kaynak)} dosyada araya sokmalı LocalizedStringKey 0 (+{len(ISTISNA)} istisna Lv.) · "
-          f"U7 {len(SAYI_YERI)} sayı yeri SKSayi uygulama dili")
+          f"U7 {len(SAYI_YERI)} sayı yeri SKSayi uygulama dili · "
+          f"U8 kombo uygulama dili {len(KOMBO_VEKTOR)}×2 vektör (EN 1.2M · TR 1,2 Mn)")
     return 0
 
 
