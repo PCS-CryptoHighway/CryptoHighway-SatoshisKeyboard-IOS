@@ -15,14 +15,19 @@
 //  · Geri sayım `SKSayacTakvimi(.countdown)` (`CountdownCadence`: sona
 //    yaklaştıkça saniyelik) YALNIZ bu satırda; şerit
 //    görünmüyorsa saat de yok (120 Hz bütçesi, plan §3.3).
-//  · Saat = OYUN SAATİ (#434): `SKTrainZaman` `SKOyunSaati.ortak.saat`i okur —
-//    `GET /sk/time` ile hizalanan TEK örnek (`SKIlerlemeServisi` · sunum
-//    paneli `hizala()` çağırır). Hizalanmadıysa fark `nil` → cihaz saati
-//    (`SKOyunSaati.durum` söyler). Train'in bütün sayaçları (tur başlığı · P03
-//    / P16 / P18 kartları · #432 pencere kapısı) bu saatten: sunucunun 409
-//    kuralı (`şimdi ≥ sonKararMs`) sunucu saatiyle karşılaştırılır, cihaz
-//    saati ileri/geri olsa da kapı sunucuyla aynı anda kapanır. Geri sayım
-//    yine GÖSTERİMDİR: turu açan/kapatan sunucudur (KARAR 5).
+//  · Saat = OYUN SAATİ (#434) · DUVAR ANI (#500, #436 yol 1): `SKTrainZaman`
+//    `SKOyunSaati.ortak.trainSaat`i okur — `GET /sk/time` ile hizalanan TEK
+//    örneğin (`SKIlerlemeServisi` · sunum paneli `hizala()` çağırır) Train
+//    saati: sunucunun duvar anı `epochMs − saatOfsetMs` (alan yoksa 0, eski
+//    sunucu). Server Train'i duvar saatinde tutar (karar penceresi borsa
+//    tik/mum zamanından doğar); sunum ofseti ≠ 0 iken ofsetli `epochMs`
+//    okumak kartı ofset kadar erken/geç kapatırdı. Train dışı yüzeyler (seri ·
+//    gün · kesim · arena) ofsetli `saat` ile kalır. Hizalanmadıysa fark `nil`
+//    → cihaz saati (`SKOyunSaati.durum` söyler). Train'in bütün sayaçları (tur
+//    başlığı · P03 / P16 / P18 kartları · #432 pencere kapısı) bu saatten:
+//    sunucunun 409 kuralı (`şimdi ≥ sonKararMs`) sunucunun duvar saatiyle
+//    karşılaştırılır, cihaz saati ileri/geri olsa da kapı sunucuyla aynı ms'de
+//    kapanır. Geri sayım yine GÖSTERİMDİR: turu açan/kapatan sunucudur (KARAR 5).
 //  · Mum aralığı etiketi KARAR 58 (d): TR `15DK · 1SA · 1GÜN`, EN `15M · 1H ·
 //    1D` (Server `KLINE_ARALIK_MS`: s · m · h · d; çip emsali `sk.m3.piyasa.grafik.5dk` "5M"/"5DK"); tek harf "s" yok.
 //
@@ -99,9 +104,10 @@ enum SKTrainDurumSozu {
 enum SKTrainZaman {
     /// #434 · Oyun saati: `/sk/time` ile hizalanan tek örnek (`SKOyunSaati.ortak`). Çıplak `SKSaat()` YOK —
     /// ikinci, hiç hizalanmayan bir saat Train'i cihaz saatine düşürürdü (dosya başı).
-    @MainActor static var saat: SKSaat { SKOyunSaati.ortak.saat }
+    /// #500 · `trainSaat` = duvar anı (`epochMs − saatOfsetMs`); ofsetli `saat` Train'de okunmaz (#436 yol 1).
+    @MainActor static var saat: SKSaat { SKOyunSaati.ortak.trainSaat }
 
-    /// Şu an — oyun saati üzerinden (kaynak dışarıdan; saf çekirdek kuralı).
+    /// Şu an — Train saati (oyun saatinin duvar anı, #500) üzerinden (kaynak dışarıdan; saf çekirdek kuralı).
     @MainActor static func simdi(_ cihaz: Date) -> Date {
         let ms = saat.simdiEpochMs(cihazEpochMs: Int64(cihaz.timeIntervalSince1970 * 1000))
         return Date(timeIntervalSince1970: TimeInterval(ms) / 1000)
@@ -122,7 +128,7 @@ enum SKTrainZaman {
     /// Açılış anı GEÇTİYSE `nil` (denetim notu 1: gece yarısından sonra START kapalı kalmaz; sunucu
     /// hâlâ kapalı derse 409 `.ertesiGun` dersi yeniden okutur — `SKDersOynaticiDurumu.seferiGetir`).
     @MainActor static func yeniSeferSatiri(_ iso: String?, simdi: Date? = nil) -> String? {
-        let simdi = simdi ?? SKTrainZaman.simdi(Date())   // #434: oyun saati (varsayılan argüman yalıtım almaz)
+        let simdi = simdi ?? SKTrainZaman.simdi(Date())   // #434/#500: Train duvar saati (varsayılan argüman yalıtım almaz)
         guard let t = SKM3Istemci.an(iso), t > simdi, let an = utcAn(iso) else { return nil }
         return String(format: AppLocale.t("sk.train.durum.yeniSeferAcilis", value: "A new campaign opens %@ UTC."), an)
     }

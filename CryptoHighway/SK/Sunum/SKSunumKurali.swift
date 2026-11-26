@@ -101,9 +101,16 @@ struct SKSunumZorlaCevabiDTO: Decodable, Equatable {
 }
 
 /// `GET /sk/time` (`sk.service.ts` `sunucuZamani`).
+/// #436 yol 1: `saatOfsetMs` sunum ofseti (üretimde 0); eski sunucu göndermez → `nil` = 0.
 struct SKSunucuZamaniDTO: Decodable, Equatable {
     let epochMs: Int64
     let iso: String?
+    let saatOfsetMs: Int64?
+
+    /// #500 · Train DUVAR SAATİ = `epochMs − saatOfsetMs` (alan yoksa 0). Server Train'i duvar saatinde tutar
+    /// (#436 yol 1: karar penceresi borsa tik/mum zamanından doğar), 409 kıyası `şimdi ≥ sonKararMs` da o saatte.
+    /// Train dışı yüzeyler (seri · gün · kesim · arena · deneme) ofsetli `epochMs` ile kalır.
+    var duvarEpochMs: Int64 { epochMs - (saatOfsetMs ?? 0) }
 }
 
 // MARK: - Hâl

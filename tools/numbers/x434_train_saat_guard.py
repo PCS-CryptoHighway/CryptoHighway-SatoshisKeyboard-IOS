@@ -6,7 +6,8 @@ NÖBET — #434 · Train zamanı oyun saatinden (`/sk/time` ile hizalanan `SKOyu
 #432 denetimi (denetci-3): `SKTrainZaman.saat = SKSaat()` hiç hizalanmıyordu → Train sayaçları (tur başlığı · P03 /
 P16 / P18 kartları · #432 pencere kapısı) cihaz saatini okuyordu; cihaz ileriyse kapı sunucu hâlâ kabul ederken kapanırdı.
 
-  S1 TEK SAAT — `SKTrainZaman.saat` = `SKOyunSaati.ortak.saat`; `SKTrainZaman` gövdesinde `SKSaat()` kurulmaz.
+  S1 TEK SAAT — `SKTrainZaman.saat` = `SKOyunSaati.ortak.trainSaat` (#500: aynı `/sk/time` hizalamasının duvar anı,
+     `epochMs − saatOfsetMs`; davranışı `x500_train_duvar_saati_guard`); `SKTrainZaman` gövdesinde `SKSaat()` kurulmaz.
   S2 ŞİMDİ — `SKTrainZaman.simdi` `saat.simdiEpochMs(cihazEpochMs:)` ile (oyun saati farkı uygulanır).
   S3 İKİNCİ SAAT YOK — `CryptoHighway/SK/Train/**` içinde çıplak `SKSaat()` kurulmaz (Train kendi saatini doğurmaz).
   S4 HİZALAMA VAR — oyuncu yolunda `SKIlerlemeServisi` `SKOyunSaati.ortak.hizala()` çağırır (sunum paneli sayılmaz).
@@ -56,8 +57,8 @@ def main() -> int:
     if not z:
         hata.append("V `enum SKTrainZaman` yok")
     else:
-        if "@MainActor static var saat: SKSaat { SKOyunSaati.ortak.saat }" not in z:
-            hata.append("S1 `SKTrainZaman.saat` oyun saati (`SKOyunSaati.ortak.saat`) değil")
+        if "@MainActor static var saat: SKSaat { SKOyunSaati.ortak.trainSaat }" not in z:
+            hata.append("S1 `SKTrainZaman.saat` oyun saatinin Train saati (`SKOyunSaati.ortak.trainSaat`) değil")
         if "SKSaat()" in kodsuz_yorum(z):
             hata.append("S1 `SKTrainZaman` çıplak `SKSaat()` kuruyor (hizalanmayan ikinci saat)")
         simdi = govde(z, "static func simdi(_ cihaz: Date) -> Date {")
@@ -90,7 +91,7 @@ def main() -> int:
         for h in hata:
             print("   " + h)
         return 1
-    print(f"✅ x434_train_saat_guard — S1 Train saati SKOyunSaati.ortak · S2 simdi farkı uygular · "
+    print(f"✅ x434_train_saat_guard — S1 Train saati SKOyunSaati.ortak.trainSaat · S2 simdi farkı uygular · "
           f"S3 {len(dosyalar)} Train dosyasında çıplak SKSaat() 0 · S4 oyuncu yolunda hizala() {hizala} · S5 not güncel")
     return 0
 

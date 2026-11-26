@@ -13,6 +13,8 @@
 //  Presenter `saat` gücüyle sunucunun `/sk/time` ofsetini kaydırırsa
 //  (yalnız üretim dışı + kum havuzu, Server `sunum.saat.ts`), yeniden hizalama
 //  kaymış anı okur — panelin "game" satırı sunucunun gördüğü saattir.
+//  #500 (#436 yol 1): Train bu kaymayı OKUMAZ — Server Train'i duvar saatinde
+//  tutar; `trainSaat` aynı cevabın `epochMs − saatOfsetMs` anıyla hizalanır.
 //
 //  ⚠ HİZALANMADIYSA SÖYLER: `durum == .hizalanmadi/.ulasilamadi` iken ekran
 //    "not aligned" basar; cihaz saatini sunucu saati gibi göstermez.
@@ -32,6 +34,9 @@ final class SKOyunSaati {
     enum Durum: Equatable { case hizalanmadi, hizalaniyor, hizalandi, ulasilamadi }
 
     private(set) var saat = SKSaat()
+    /// #500 · Train saati: aynı `/sk/time` cevabının DUVAR anıyla (`epochMs − saatOfsetMs`) hizalanır. Sunum ofseti
+    /// ≠ 0 iken Train kartı sunucunun 409 verdiği ms'de kapanır; ofset 0 (üretim) iken `saat` ile aynıdır.
+    private(set) var trainSaat = SKSaat()
     private(set) var durum: Durum = .hizalanmadi
     /// Son hizalamanın gidiş-dönüşü (ms); ölçülmediyse `nil`.
     private(set) var gidisDonusMs: Int64?
@@ -57,7 +62,9 @@ final class SKOyunSaati {
             let cevap: SKSunucuZamaniDTO = try await Self.ilkDeger(
                 client.send(Endpoint(path: "/sk/time", method: .GET), body: Optional<EmptyRequestBody>.none))
             let rtt = kaynak.monotonMs - gidis
-            saat.hizala(sunucuEpochMs: cevap.epochMs, cihazEpochMs: kaynak.cihazEpochMs, gidisDonusMs: rtt)
+            let cihaz = kaynak.cihazEpochMs
+            saat.hizala(sunucuEpochMs: cevap.epochMs, cihazEpochMs: cihaz, gidisDonusMs: rtt)
+            trainSaat.hizala(sunucuEpochMs: cevap.duvarEpochMs, cihazEpochMs: cihaz, gidisDonusMs: rtt)
             gidisDonusMs = rtt
             durum = .hizalandi
         } catch {
