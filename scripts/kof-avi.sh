@@ -93,6 +93,9 @@ tazelik_kapisi "$SIM" "$BUNDLE" "$KOK" || exit 2
 
 # ── 1) token (50 dk kuralı — sim-probe.sh ile aynı) ────────────────────────
 TOKEN_FILE="$KOK/.sim-token"
+# Sim hesabı burada ÇÖZÜLMEZ (#509): mint kendisi çözer — CHW_SIM_EMAIL →
+# ~/sk-data/sim-hesap → açık hata (Server scripts/sim-hesap.sh). Tek kural,
+# tek kaynak; dosya yoksa mint rc≠0 döner ve bu betik de durur.
 MINT="$KOK/../CryptoH1/CryptoHighwayServer/scripts/mint-sim-token.sh"
 TAZE=0
 if [ -f "$TOKEN_FILE" ]; then
