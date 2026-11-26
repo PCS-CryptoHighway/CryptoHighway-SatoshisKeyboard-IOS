@@ -18,12 +18,16 @@ MUTANTLAR = [
     ("M1 P02 sinyal satırı ham", T / "Kalip/SKKalipSinyal.swift", f"Text(verbatim: {KA}(t.sinyal.sembol))", "Text(verbatim: t.sinyal.sembol)", "K1"),
     ("M2 P02 tur satırı ham", T / "Kalip/SKKalipSinyal.swift", f"Text(verbatim: {KA}(tur.sembol))", "Text(verbatim: tur.sembol)", "K1"),
     ("M3 P02 dize içi değer", T / "Kalip/SKKalipSinyal.swift", f"Text(verbatim: {KA}(tur.sembol))", 'Text(verbatim: "\\(tur.sembol)")', "K1"),
-    ("M4 P03 çağrı hücresi ham", T / "Kalip/SKKalipCagri.swift", f"                    Text(verbatim: {KA}(t.sembol))", "                    Text(verbatim: t.sembol)", "K1"),
+    # #518: 1cf7c7e7c (x347b) iki P03 hücresi aynı girintiye indi (biri 20 → 16) → iki çapa tpSlTur (M5/M5b) gibi
+    # hücrenin kendi yığın aralığıyla tekil: 8 = açık çağrı, 6 = defter.
+    ("M4 P03 çağrı hücresi ham", T / "Kalip/SKKalipCagri.swift", f"spacing: normalizeHeight(8)) {{\n            HStack(spacing: normalizeWidth(8)) {{\n                yonRozeti(t)\n                Text(verbatim: {KA}(t.sembol))",
+     "spacing: normalizeHeight(8)) {\n            HStack(spacing: normalizeWidth(8)) {\n                yonRozeti(t)\n                Text(verbatim: t.sembol)", "K1"),
     ("M5 tpSlTur açık işlem hücresi ham", T / "Kalip/SKKalipTpSlTur.swift", f"spacing: normalizeHeight(8)) {{\n            HStack(spacing: normalizeWidth(8)) {{\n                yonRozeti(long: long)\n                Text(verbatim: {KA}(t.sembol))",
      "spacing: normalizeHeight(8)) {\n            HStack(spacing: normalizeWidth(8)) {\n                yonRozeti(long: long)\n                Text(verbatim: t.sembol)", "K1"),
     ("M5b tpSlTur defter hücresi ham", T / "Kalip/SKKalipTpSlTur.swift", f"spacing: normalizeHeight(6)) {{\n            HStack(spacing: normalizeWidth(8)) {{\n                yonRozeti(long: long)\n                Text(verbatim: {KA}(t.sembol))",
      "spacing: normalizeHeight(6)) {\n            HStack(spacing: normalizeWidth(8)) {\n                yonRozeti(long: long)\n                Text(verbatim: t.sembol)", "K1"),
-    ("M4b P03 ikinci çağrı hücresi ham", T / "Kalip/SKKalipCagri.swift", f"\n                Text(verbatim: {KA}(t.sembol))", "\n                Text(verbatim: t.sembol)", "K1"),
+    ("M4b P03 ikinci çağrı hücresi ham", T / "Kalip/SKKalipCagri.swift", f"spacing: normalizeHeight(6)) {{\n            HStack(spacing: normalizeWidth(8)) {{\n                yonRozeti(t)\n                Text(verbatim: {KA}(t.sembol))",
+     "spacing: normalizeHeight(6)) {\n            HStack(spacing: normalizeWidth(8)) {\n                yonRozeti(t)\n                Text(verbatim: t.sembol)", "K1"),
     ("M8b P07 karne soluk etiketi ham", T / "SKP07Karnesi.swift", f"Text(verbatim: {KA}(p.sembol)).rdlYazi(.etiket)", "Text(verbatim: p.sembol).rdlYazi(.etiket)", "K1"),
     ("M6 P08 «son» biçim argümanı ham", T / "Kalip/SKKalipTasfiye.swift", f"{KA}(k.sembol)))", "k.sembol))", "K1"),
     ("M7 P08 pozisyon başlığı ham", T / "SKP08Parcalari.swift", f"[{KA}(sembol), SKP08Sunum.kaldirac", "[sembol, SKP08Sunum.kaldirac", "K1"),

@@ -57,7 +57,8 @@ MUTASYONLAR = [
     ("X8 gizli küme sınırı kapalı (≤)", "N6 JS", TC, "if p != L, abs(p - L) < L * r, yuvarlakMi(p)", "if p != L, abs(p - L) <= L * r * 1.02, yuvarlakMi(p)"),
     ("X9 gizli kümede yuvarlak sınaması yok", "N6 JS", TC, "if p != L, abs(p - L) < L * r, yuvarlakMi(p)", "if p != L, abs(p - L) < L * r"),
     ("X10 canlı tik kapıdan geçmez", "N6 BAĞ", TC, "SKEksenJS.canliYenidenYazilir(yazili: yazilanCanli, yeni: candle.close, oran: eksenGizle.oran)", "false"),
-    ("X11 çizgisiz grafikte ölçülmez", "N6 BAĞ", TC, "            DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }\n        }\n\n        func updateLast", "            if !cizgiler.isEmpty { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }\n        }\n\n        func updateLast"),
+    # #518: c82ecabae `setData` ile `updateLast` arasına X381 `boyaninca` girdi → çapa setData kapanışı + X381 yorumu.
+    ("X11 çizgisiz grafikte ölçülmez", "N6 BAĞ", TC, "            DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }\n        }\n\n        /// X381 (G5)", "            if !cizgiler.isEmpty { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }\n        }\n\n        /// X381 (G5)"),
     ("X12 çizgi ölçümü her güncellemede", "N6 BAĞ", TC, "if degisti { DispatchQueue.main.async", "if true || degisti { DispatchQueue.main.async"),
     ("X13 aynı küme yine yazılır", "N6 JS", TC, "        return a != b\n", "        return a != b || true\n"),
     ("X14 merkez ızgarası kaba (adım ×10)", "N6 JS", TC, "let us = floor(log10(alt)) - 3", "let us = floor(log10(alt)) - 2"),

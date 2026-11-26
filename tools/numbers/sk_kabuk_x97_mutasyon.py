@@ -30,9 +30,13 @@ UYA = K / "SK/Uyanis/SKUyanisSatirlari.swift"
 M = [
     ("M1 LFA eski alt pay", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? 0 : normalizeHeight(40)", "normalizeHeight(40)"),
     ("M1b LFA çift pay (X258 öncesi örtü + kabuğun payı)", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? 0 :", "(skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi :"),
-    ("M2 itilen LFA unutuldu", "G1", LFA, "(skKabukIcinde || skItilenEkran) ?", "skKabukIcinde ?"),
+    # #518: #513 ray başlık puntosu da `(skKabukIcinde || skItilenEkran) ?` taşıyor (çapa 2 kez → ilki, punto, bozuluyordu;
+    # nöbet doğru yeşil kaldı) → çapa alt pay satırının kendisi.
+    ("M2 itilen LFA unutuldu", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? 0 :", "skKabukIcinde ? 0 :"),
     ("M3 örtü elle sayı", "G1", ALT, "normalize(yukseklik + altPay + insetUst)", "normalize(57)"),
-    ("M4 çip şekli söküldü", "G2", RAY, "                .contentShape(Self.hedefSekli)\n        }\n", "        }\n"),
+    # #518: 697c977e3 (#482) çipin `hedefSekli` satırının ardına `.transaction` (seçim animasyonsuz) geldi → çapa çipin
+    # kendi satırı + #482 yorumu (pilin `hedefSekli`si 24 boşlukta, bu 16 boşlukta: tekil).
+    ("M4 çip şekli söküldü", "G2", RAY, "                .contentShape(Self.hedefSekli)\n                // #482 aynı rol", "                // #482 aynı rol"),
     ("M5 kap uzamıyor", "G2", RAY, "                .padding(.bottom, Self.hedefTasmasi)\n            }\n", "            }\n"),  # X321 Y4: kaydırma kabı (pil bloğu ayrı)
     ("M6 yerleşim büyüdü", "G2", RAY, "            }\n            .padding(.bottom, -Self.hedefTasmasi)\n", "            }\n"),
     ("M7 ray ⓘ kaymasız", "G2", RAY, ", dokunmaKaymasi: Self.hedefTasmasi / 2", ""),
@@ -75,8 +79,8 @@ def main() -> int:
         asil = dosya.read_bytes()
         try:
             metin = asil.decode()
-            if eski not in metin:
-                print(f"🔴 {ad}: çapa yok")
+            if metin.count(eski) != 1:  # #518: çapa 2 kez → ilk (yanlış) eşleşme bozuluyordu (M2)
+                print(f"🔴 {ad}: çapa {metin.count(eski)} kez (1 olmalı)")
                 continue
             dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
             kod, c = kos()

@@ -71,8 +71,9 @@ MUTASYONLAR = [
      "    var fiyatEkseniOlceklenir: Bool = true\n",
      "    var fiyatEkseniOlceklenir: Bool = false\n"),
     ("M6 L1b köprü geçirmiyor", "L1b KÖPRÜ", SARMAL,
-     "                         cevirici: cevirici,\n                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir)",
-     "                         cevirici: cevirici)"),
+     # #518: X231 (bb5be7753) köprü satırının ardına `seriTuru:` geldi (satır `)` değil `,` ile biter) → çapa bugünkü satır.
+     "                         cevirici: cevirici,\n                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,\n",
+     "                         cevirici: cevirici,\n"),
     # Blok 544: Train kalıpları `SKTrainGrafigi(`e geçti — eski M7–M9 çapaları (SKFiyatGrafigi çağrısı) yok.
     ("M7 L6 tp-sl-tur sarmalayıcıya bayrak", "L6 TRAIN", TPSL,
      # 544-c: 546 çağrıyı `dikeyler: p05Dikeyleri)` satırıyla ikiye böldü — çapa kapanış satırı.
@@ -83,8 +84,9 @@ MUTASYONLAR = [
     ("M9 L6 Train sarmalayıcısı Train dışında", "L6 TRAIN", TERMINAL,
      "import SwiftUI\n", "import SwiftUI\nprivate let _m9 = SKTrainGrafigi(sembol: \"BTC\", aralik: nil)\n"),
     ("M10 L6 Terminal false (eksiltme)", "L6 CH 1.3", TERMINAL,
-     "pozisyonlar: servis.acikPozisyonlar))\n",
-     "pozisyonlar: servis.acikPozisyonlar),\n                                   fiyatEkseniOlceklenir: false)\n"),
+     # #518: X231 (bb5be7753) Terminal çağrısı `kaynak: .mum)` ile kapanıyor → bayrak bildirim sırasıyla (kaynak'tan önce) eklenir.
+     "pozisyonlar: servis.acikPozisyonlar),\n                                   kaynak: .mum)\n",
+     "pozisyonlar: servis.acikPozisyonlar),\n                                   fiyatEkseniOlceklenir: false,\n                                   kaynak: .mum)\n"),
     ("M11 L6 Arena açıkça true", "L6 CH 1.3", DUELLO,
      "SKFiyatGrafigi(sembol: d.market, cizgiler: cizgiler(d))",
      "SKFiyatGrafigi(sembol: d.market, cizgiler: cizgiler(d), fiyatEkseniOlceklenir: true)"),

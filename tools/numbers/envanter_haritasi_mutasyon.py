@@ -51,7 +51,8 @@ ORIJINAL = YEDEK_KOK / "orijinal"
 MUTASYONLAR = [
     (
         "MH1", "Y5 (kazanılan ≠ satın alınan)", KART,
-        "        case .notr:      return Color.colorTextDark.dimmed()\n",
+        # #518: 63c4faf89 (T5 tema rolleri) nötr metin rengi `colorTextDark` → `rdlMetin`; kural Y5 aynı dal.
+        "        case .notr:      return Color.rdlMetin.dimmed()\n",
         "        case .notr:      return Color.brandGold\n",
     ),
     (

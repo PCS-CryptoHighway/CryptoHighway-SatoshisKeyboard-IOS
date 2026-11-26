@@ -24,7 +24,8 @@ MUTASYONLAR = [
     ("M2 Legend durum vermez", "D2", EKR / "SKLegendKoku.swift",
      ', durum: yoklama.durum, itilen: false)', ', itilen: false)'),
     ("M3 Vote sabit .offline verir", "D2", EKR / "SKVoteKoku.swift",
-     'durum: yoklama.durum)', 'durum: .offline)'),
+     # #518: d69bec9ec (KARAR 167) çağrıya `yol: .vote` (kapalı kökten açık yere düğme) eklendi → çapa `durum:` argümanı.
+     'durum: yoklama.durum, yol: .vote)', 'durum: .offline, yol: .vote)'),
     ("M4 Boards hiç sormaz", "D3", EKR / "SKBoardsKoku.swift",
      "        .task { await yoklama.yokla() }\n", ""),
     ("M5 yoklama .offline doğar", "D4", YOKLAMA,

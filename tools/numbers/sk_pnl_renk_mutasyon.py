@@ -34,10 +34,11 @@ MUTASYONLAR = [
      'let isaret = govdeSifir(govde) ? "" : (p < 0 ? "-" : "+")', 'let isaret = p == 0 ? "" : (p < 0 ? "-" : "+")'),
     ("M5 isaretli cent sıfırında eksi basar", "R2", DOLAR,
      'return (usd < 0 && sent != 0 ? "-" : "+") + "$" + govde(sent, dil)', 'return (usd < 0 ? "-" : "+") + "$" + govde(sent, dil)'),
+    # #518: 01021f730 (X364) iki geçit `switch` yerine tek kural `skYonRengi(_:)`e devreder → çapa devrin argümanı.
     ("M6 para renk geçidi ham", "R3", PARCALAR,
-     "    switch SKSanalDolar.yon(usd) {", "    switch usd < 0 ? -1 : 1 {"),
+     "    skYonRengi(SKSanalDolar.yon(usd))", "    skYonRengi(usd < 0 ? -1 : 1)"),
     ("M7 yüzde renk geçidi ham", "R3", PARCALAR,
-     "    switch SKSanalDolar.yuzdeYonu(pct) {", "    switch pct < 0 ? -1 : (pct > 0 ? 1 : 0) {"),
+     "    skYonRengi(SKSanalDolar.yuzdeYonu(pct))", "    skYonRengi(pct < 0 ? -1 : (pct > 0 ? 1 : 0))"),
     # R4 · PnL çifti (dil-rol, TF 2009 K3 kalıntısı)
     ("M8 kart tutarı sıfırda + basan isaretli'ye döner", "R4a", KART,
      "m.map { SKSanalDolar.pnl($0.pnlNet, dil: AppLocale.paraDili) }",
