@@ -787,6 +787,22 @@ extension Color {
     static let madalyaBronzHex = "CD7F32"
     static let madalyaBronz = Color(hex: madalyaBronzHex)
 
+    // ── SIGNAL SEVİYE MERDİVENİ (#519 · #525) ────────────────────────────
+    // `SignalStreakBar` seviye çipinin rengi. Sunucu `computeLevel` 1…4
+    // üretir; 4 yalnız Ultimate aboneliğiyle gelir (`mission.progress
+    // .service.ts:102` `paidTier === 4`) → rengi abonelik kademesinin
+    // kendi Ultimate rengi `tierUltimate` (M0'da ayrı seviye token'ı yok).
+    // Tanınmayan seviye `nil`: çağıran nötr role düşer, bronza DÜŞMEZ.
+    static func signalSeviyeRengi(_ seviye: Int) -> Color? {
+        switch seviye {
+        case 4: return tierUltimate
+        case 3: return brandGold
+        case 2: return madalyaGumus
+        case 1: return madalyaBronz
+        default: return nil
+        }
+    }
+
     // ── DROP KADEME MERDİVENİ ────────────────────────────────────────────
     // `StreakHubView.dropTiers` ile `PurchaseScreen`in DropRateRow listesi
     // AYNI tabloyu iki kez yazıyor. Primal ve Paragon zaten kanondan geliyor.

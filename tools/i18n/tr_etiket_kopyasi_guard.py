@@ -112,6 +112,7 @@ AD_AILESI = (
     "purchase.tier.", "purchase.asc.", "purchase.starter.name",   # ürün adları
     "clash.card.", "clash.ability.",                              # kart/yetenek adı
     "arena.league.", "lfk.base.", "lsa.lucky", "btcfall.power.",  # lig/eşya/güç (M4 kimlik adları)
+    "signal.level.name.",      # Signal seviye adı (#519 · #525; KARAR 121 a: kademe adı özel ad, TR = EN — `arena.league.` emsali)
     "tally.sigil.", "whatRemains.rung.",                          # sigil / basamak adı
     "sk.cip.", "sk.cekmece.", "sk.pil.", "sk.sekme.", "sk.bolum.", "sk.kabuk.",  # [K] dünya adları
     "sk.ajan.rota.", "page.", "games.hub.", "subsTut.",           # oyun/sayfa/paket içerik adları

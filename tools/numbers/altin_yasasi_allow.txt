@@ -47,7 +47,7 @@
 #   bir üyesi; yalnız onu değiştirmek tutarsızlığı AZALTMAZ, ARTIRIR
 #   (ücretsiz Gold altınsız, satın alınan Gold altınlı kalır).
 
-TANIM|Extensions&Enums/Color.swift|Color|0,0,4|token'ın kendi bildirimi (`static let brandGold`) + M1-E E1-7 `rdlAltinMetin` rolünün tanımı (altının METİN rolü: koyu temada brandGold, açık temada palet.amber); ölçülen tanım, tüketici değil.
+TANIM|Extensions&Enums/Color.swift|Color|0,0,5|token'ın kendi bildirimi (`static let brandGold`) + M1-E E1-7 `rdlAltinMetin` rolünün tanımı (altının METİN rolü: koyu temada brandGold, açık temada palet.amber) + #519/#525 `signalSeviyeRengi` `case 3: return brandGold` (Signal seviye 3; eski SignalStreakBar KAZANILDI çapası buraya TAŞINDI, Streak kademe 3); ölçülen tanım, tüketici değil.
 
 # ── KAZANILDI — yasanın örnek uygulamaları ──────────────────────────────────
 KAZANILDI|NewComponents/Activity/CharacterHeroCard.swift|CharacterHeroCard|4,8,2|`isEarned ? Color.brandGold : accent` — altın DOĞRUDAN kazanım bayrağına kapılı; yasanın kanonik uygulaması.
@@ -72,7 +72,6 @@ KAZANILDI|Components/LeaderBoard/UnvanMuhru.swift|UnvanMuhruDili|0,0,1|`kazanilm
 KAZANILDI|View/Main/LeaderBoard/LeaderBoard.swift|LeaderBoard|2,1,0|Hall/zirve vurgusu — sıralama kazanımı.
 KAZANILDI|View/Main/OrderHubView.swift|OrderHubView|3,0,0|`rank == 1 ? Color.brandGold` — Order sıralaması.
 KAZANILDI|View/Main/Signal/Signal.swift|Signal|1,0,0|trophy.fill → leaderboard butonu; kupa kazanımın simgesi.
-KAZANILDI|Components/Signal/SignalStreakBar.swift|SignalStreakBar|0,0,1|`case 3: return Color.brandGold` — Streak kademe 3.
 KAZANILDI|View/Main/Streak/StreakHubView.swift|StreakHubView|0,0,1|Paragon drop tier merdiveni. (Sahte `StreakFrame "Gold" 365` çerçevesi 2026-09-04 F1.9 ile SİLİNDİ — rozetler artık gerçek `StreakTier` eşiklerinden; TANIM 2→1.)
 KAZANILDI|Components/DailyReturn/DailyReturnCalendarGrid.swift|DayCell|1,1,1|Daily Return zincirinde sıradaki hak edilen gün.
 KAZANILDI|Components/DailyReturn/DailyReturnSceneHost.swift|DailyReturnSceneView|5,2,0|Daily Return claim sahnesi — ödül KAZANILIR (giriş zinciri).

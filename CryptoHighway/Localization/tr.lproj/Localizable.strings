@@ -4856,6 +4856,10 @@
 "signal.history.entry" = "Giriş";
 "signal.history.exit" = "Çıkış";
 "signal.leaderboard.tab.executions" = "UYGULANAN";
+"signal.level.name.1" = "Bronze";
+"signal.level.name.2" = "Silver";
+"signal.level.name.3" = "Gold";
+"signal.level.name.4" = "Ultimate";
 "signal.streak.day" = "gün";
 "signal.xp.none" = "XP · %@";
 "silkroad.filter.all" = "Tümü";

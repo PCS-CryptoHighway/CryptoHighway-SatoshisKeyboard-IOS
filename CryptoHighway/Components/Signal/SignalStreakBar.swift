@@ -8,20 +8,21 @@ import SwiftUI
 struct SignalStreakBar: View {
     let progress: SignalProgress
 
-    private var levelName: String {
+    // #519 · #525 — seviye adı katalogdan (`signal.level.name.1…4`; KARAR 121 a: kademe adı özel ad, TR = EN).
+    // Sunucu `computeLevel` 1…4 üretir (`mission.progress.service.ts:102` paidTier 4 → 4 = Ultimate).
+    // Tanınmayan seviye ADSIZ kalır (çip yalnız «Lv N» der) ve nötr renge düşer — sessizce «Bronze» olmaz.
+    private var levelName: String? {
         switch progress.signalLevel {
-        case 3: return "Gold"
-        case 2: return "Silver"
-        default: return "Bronze"
+        case 4: return AppLocale.t("signal.level.name.4")
+        case 3: return AppLocale.t("signal.level.name.3")
+        case 2: return AppLocale.t("signal.level.name.2")
+        case 1: return AppLocale.t("signal.level.name.1")
+        default: return nil
         }
     }
 
     private var levelColor: Color {
-        switch progress.signalLevel {
-        case 3: return Color.brandGold
-        case 2: return Color.madalyaGumus
-        default: return Color.madalyaBronz
-        }
+        Color.signalSeviyeRengi(progress.signalLevel) ?? Color.rdlSoluk
     }
 
     /* 🗄 SÖKÜLDÜ — 316/640 EŞİK AYNASI (2026-08-21, envanter [196])
@@ -126,9 +127,11 @@ struct SignalStreakBar: View {
                 .rdlYazi(.satirMetni).bold().skTekSatir()
                 .foregroundStyle(levelColor)
                 .contentTransition(.numericText())
-            Text(levelName)
-                .rdlYazi(.etiket).skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
+            if let levelName {
+                Text(levelName)
+                    .rdlYazi(.etiket).skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+            }
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
