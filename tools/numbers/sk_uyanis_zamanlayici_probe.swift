@@ -20,8 +20,12 @@
 //          döner, uyku t=250 (100 + 150).
 //       D6 ikinci duraklat() no-op: 100'de duraklat, 150'de yine duraklat,
 //          200'de sürdür → 100 döner (ilk anı korur).
+//       D7 iptal yolu: iptal edilmiş uyku GEÇ uyansa da iş koşturmaz, yeni
+//          uyku kurmaz, canlı uykuyu iptal etmez (`guard !Task.isCancelled`).
 //  G · GERÇEK SAAT (varsayılan `ContinuousClock` + `Task.sleep`): iş KOŞAR ve
-//      ERKEN koşmaz (alt sınır yükten bağımsızdır); sapma ⓘ bilgi satırıdır.
+//      ERKEN koşmaz (alt sınır yükten bağımsızdır); kaba tavan +500 ms her
+//      yükte; SIKI tavan ±(30 + Z0 taban) yalnız 1 dk yük < 60 iken iddia,
+//      üstünde «ölçülemedi: yük» satırı (kırmızı değil).
 //      Kaba tavan +500 ms yalnız varsayılan uykunun bozulmasını (yanlış an)
 //      yakalar — yük oynaklığı (yük ~150'de +30…60 ms, #523) tavanın çok
 //      altındadır. Eski 50 ms adımlı yazım D1'de 20 uyku isteğiyle düşer.
@@ -42,6 +46,9 @@ final class SahteSaat {
     private var sayac = 0
     private var bekleyen: [Int: (an: ContinuousClock.Instant, k: CheckedContinuation<Void, Never>)] = [:]
     var canliUyku: Int { bekleyen.count }
+    /// `true`: iptal uykuyu hemen bırakmaz, bitiş anında uyanır — iptal edilmiş
+    /// görevin GEÇ uyanmasını modeller (D7: `guard !Task.isCancelled` yolu).
+    var iptaliYoksay = false
 
     func uyu(_ an: ContinuousClock.Instant) async {
         istekler.append(UyanisZamanlayiciProbe.ms(taban.duration(to: an)))
@@ -52,7 +59,9 @@ final class SahteSaat {
                 if an <= simdi { k.resume() } else { bekleyen[id] = (an, k) }
             }
         } onCancel: {
-            Task { @MainActor in self.birak(id, iptal: true) }
+            Task { @MainActor in
+                if self.iptaliYoksay { self.iptalSayisi += 1 } else { self.birak(id, iptal: true) }
+            }
         }
     }
 
@@ -212,13 +221,43 @@ struct UyanisZamanlayiciProbe {
             iddia(eklenen == 100, "D6 ikinci duraklat() ilk anı korur: sürdür → \(f(eklenen)) ms (beklenen 100)")
         }
 
+        // D7 iptal edilen görev geç uyansa da hiçbir şey yapmaz
+        do {
+            let (z, s) = yeni()
+            s.iptaliYoksay = true
+            var a = 0, b = 0
+            z.sonra(ms: 100) { a += 1 }
+            await s.yerles()
+            z.dusur()
+            z.sonra(ms: 300) { b += 1 }
+            await s.yerles()
+            let istekOnce = s.istekler, iptalOnce = s.iptalSayisi
+            await s.ilerle(100)   // iptal edilmiş t=100 uykusu şimdi uyanır
+            iddia(a == 0 && b == 0, "D7 iptal edilen görev uyanınca düşürülen iş koşmaz (a=\(a), b=\(b))")
+            iddia(s.istekler == istekOnce && s.iptalSayisi == iptalOnce,
+                  "D7 iptal edilen görev yeni uyku kurmaz, canlı uykuyu iptal etmez (\(s.istekler), iptal \(s.iptalSayisi))")
+            await s.ilerle(200)
+            iddia(a == 0 && b == 1 && s.istekler == [100, 300],
+                  "D7 canlı uyku t=300'de işi BİR kez koşar (b=\(b), \(s.istekler))")
+        }
+
         // ═══ G · GERÇEK SAAT (varsayılan saat + uyku) ══════════════════════
         // Z0 ham uyku tabanı yalnız ⓘ: host yükünü raporlar.
+        var taban = 0.0
         do {
             let bas = ContinuousClock.now
             try? await Task.sleep(until: bas + .milliseconds(300), tolerance: .zero, clock: .continuous)
-            print("  ⓘ Z0 ham uyku tabanı: +\(f(max(0, ms(bas.duration(to: .now)) - 300))) ms (host yükü)")
+            taban = max(0, ms(bas.duration(to: .now)) - 300)
         }
+        // Sıkı tavan (eski ±30 + taban) yalnız 1 dk yük < 60 iken iddiadır; üstünde
+        // «ölçülemedi: yük» satırı — mantığı D kesin sınar, varsayılan uyku
+        // metnini nöbetin statik yasası kilitler (#523 denetçi-3).
+        var yukler = [Double](repeating: 0, count: 3)
+        let yuk = getloadavg(&yukler, 3) > 0 ? yukler[0] : .infinity
+        let sikiAcik = yuk < 60
+        let tolerans = 30.0 + taban
+        print("  ⓘ Z0 ham uyku tabanı: +\(f(taban)) ms · yük(1 dk) \(f(yuk)) → sıkı tavan " +
+              (sikiAcik ? "±\(f(tolerans)) ms" : "ölçülemedi: yük ≥ 60"))
         let tavan = 500.0
 
         // G1 nominal
@@ -232,6 +271,11 @@ struct UyanisZamanlayiciProbe {
             print("  ⓘ Z1 nominal 1000 ms → \(o.map(f) ?? "koşmadı") ms (sapma \(o.map { f($0 - 1000) } ?? "?"))")
             iddia(o != nil && o! >= 1000 && o! <= 1000 + tavan,
                   "G1 gerçek saat: koştu, erken değil, kaba tavan +\(Int(tavan)) içinde")
+            if sikiAcik {
+                iddia(o != nil && abs(o! - 1000) <= tolerans, "G1 sıkı: \(o.map(f) ?? "koşmadı") ms (1000 ±\(f(tolerans)))")
+            } else {
+                print("  ⓘ G1 sıkı ±\(f(tolerans)) ölçülemedi: yük \(f(yuk)) ≥ 60")
+            }
         }
 
         // G2 duraklat/sürdür
@@ -256,6 +300,12 @@ struct UyanisZamanlayiciProbe {
             } else {
                 iddia(o != nil && o! >= beklenen && o! <= beklenen + tavan,
                       "G2 gerçek saat: duraklama kadar ötelendi, erken değil, kaba tavan +\(Int(tavan)) içinde")
+                if sikiAcik {
+                    iddia(o != nil && abs(o! - beklenen) <= tolerans,
+                          "G2 sıkı: \(o.map(f) ?? "koşmadı") ms (\(f(beklenen)) ±\(f(tolerans)))")
+                } else {
+                    print("  ⓘ G2 sıkı ±\(f(tolerans)) ölçülemedi: yük \(f(yuk)) ≥ 60")
+                }
             }
         }
 

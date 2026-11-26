@@ -13,15 +13,20 @@ kodda "doğru görünen" şeylerdi — bu nöbet ölçer.
 
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
   Z1 ZAMAN — `SKUyanisZamanlayici.swift` + `sk_uyanis_zamanlayici_probe.swift`
-     swiftc ile derlenir ve KOŞAR (≥ 22 iddia, ≥ 20'si D, 0 düşen).
+     swiftc ile derlenir ve KOŞAR (≥ 23 D iddiası + ≥ 2 G, 0 düşen).
      D · MANTIK (sahte saat enjekte, #523): kaç uyku, hangi bitiş anı istendi
      KESİN (±0 ms) sınanır — nominal 1000 ms tek uyku t=1000; 600 ms iş 100'de
      duraklat, 400 ms açık → sürdür() TAM 400, tek yeni uyku t=1000; iki iş tek
      canlı uyku; düşürülen iş koşmaz; duraklatılmışken yazılan iş ötelenir;
-     ikinci duraklat no-op. Yükten bağımsızdır.
+     ikinci duraklat no-op; iptal edilen görev geç uyansa da bir şey yapmaz
+     (D7). Yükten bağımsızdır.
      G · GERÇEK SAAT (varsayılan saat + `Task.sleep`): iş koşar, ERKEN koşmaz,
-     kaba tavan +500 ms; sapma yalnız ⓘ satırıdır. (Eski ±30+taban duvar-saati
-     iddiası yük ~150'de oynuyordu — #523; 2026-09-26'da da paralel derlemede.)
+     kaba tavan +500 ms; sıkı tavan ±(30 + Z0 taban) yalnız 1 dk yük < 60
+     iken iddia, üstünde «ölçülemedi: yük» (yük ~150'de oynuyordu — #523).
+  Z2 VARSAYILAN ÇİVİSİ — varsayılan saat `{ ContinuousClock.now }`, varsayılan
+     uyku `Task.sleep(until: an, tolerance: .zero, clock: .continuous)` ve
+     `guard !Task.isCancelled, …` metni aynen durur; dosyada tek `Task.sleep(`
+     ve tek `ContinuousClock.now` (sahte saat varsayılanı çağırmaz).
   Z2 TEK UYKU — zamanlayıcı dosyasında `Task.sleep(until:` tekdüze saatle
      (`clock: .continuous`) uyur; `Task.sleep(for:` ile adım adım sayan döngü YOK.
   Z3 VURUŞ DEĞİŞİNCE DÜŞER — akışta `gec(` gövdesi `vurus = yeni` yazmadan
@@ -40,7 +45,8 @@ Mutasyon (elle, DURUM.md C5h; #523'te yeniden ölçüldü): `surdur()`daki
 `gorev?.cancel()` kaldırılınca (çift uyku) D3 KIRMIZI; uyku 50 ms adımlı
 döngüye çevrilince D1 (20 istek) KIRMIZI; `duraklat()`/`dusur()` uykuyu
 iptal etmeyince D2/D4 KIRMIZI; `gec(`teki `zamanlayicilariDusur()`
-kaldırılınca Z3 KIRMIZI.
+kaldırılınca Z3 KIRMIZI; varsayılan uykuya `tolerance: .seconds(1)` → Z2
+çivisi KIRMIZI; `guard !Task.isCancelled` kaldırılınca D7 KIRMIZI.
 """
 from __future__ import annotations
 
@@ -57,6 +63,11 @@ ZAMANLAYICI = KAYNAK / "SK/Uyanis/SKUyanisZamanlayici.swift"
 AKIS = KAYNAK / "SK/Uyanis/SKUyanisAkisi.swift"
 ROOT = KAYNAK / "SK/Uyanis/SKUyanisRoot.swift"
 PROBE = Path(__file__).resolve().parent / "sk_uyanis_zamanlayici_probe.swift"
+VARSAYILAN_CIVILERI = (
+    "simdi: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now }",
+    "try? await Task.sleep(until: an, tolerance: .zero, clock: .continuous)",
+    "guard !Task.isCancelled, let self, self.duraklamaAni == nil else { return }",
+)
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -85,10 +96,11 @@ def fikstur_kos() -> tuple[bool, str]:
         kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
     m = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
     d_sayisi = sum(1 for l in kos.stdout.splitlines() if l.strip().startswith(("✓ D", "✕ D")))
-    if kos.returncode != 0 or not m or m.group(2) != "0" or int(m.group(1)) < 22 or d_sayisi < 20:
+    if kos.returncode != 0 or not m or m.group(2) != "0" or d_sayisi < 23 or int(m.group(1)) < d_sayisi + 2:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:3]) or kos.stdout[-200:])
-    olcumler = [l.strip() for l in kos.stdout.splitlines() if "Z0 ham" in l or "Z1 nominal" in l or "Z2 600 ms" in l]
+    olcumler = [l.strip() for l in kos.stdout.splitlines()
+                if "Z0 ham" in l or "Z1 nominal" in l or "Z2 600 ms" in l or "ölçülemedi: yük" in l]
     return True, f"{m.group(1)} iddia ({d_sayisi} sahte saat) · " + " · ".join(olcumler)
 
 
@@ -101,6 +113,14 @@ def main() -> int:
     z = yorumsuz(ZAMANLAYICI.read_text(encoding="utf-8"))
     if "Task.sleep(until:" not in z or "clock: .continuous" not in z:
         kirmizi.append("Z2 TEK UYKU YOK: `Task.sleep(until:` + `clock: .continuous` bulunamadı")
+    # Z2 VARSAYILAN ÇİVİSİ (#523 denetçi-3): sahte saat varsayılan uykuyu
+    # çağırmaz; üretimin saati ve uyku hassasiyeti metinle kilitlenir.
+    for ifade in VARSAYILAN_CIVILERI:
+        if ifade not in z:
+            kirmizi.append(f"Z2 VARSAYILAN DEĞİŞTİ: `{ifade}` bulunamadı")
+    if z.count("Task.sleep(") != 1 or z.count("ContinuousClock.now") != 1:
+        kirmizi.append(f"Z2 VARSAYILAN DEĞİŞTİ: tek `Task.sleep(` ({z.count('Task.sleep(')}) ve tek "
+                       f"`ContinuousClock.now` ({z.count('ContinuousClock.now')}) olmalı")
     if re.search(r"while[^\n]*\{\s*[^}]*Task\.sleep\(for:", z, flags=re.S):
         kirmizi.append("Z2 ADIM ADIM SAYIM: zamanlayıcı `Task.sleep(for:` ile döngüde sayıyor")
     a = yorumsuz(AKIS.read_text(encoding="utf-8"))
