@@ -5,7 +5,7 @@ SK DENEME TÖRENİ NÖBETİ — iki sinema + Equip (Blok 269 · T5)
 
 ═══ NEDEN VAR ════════════════════════════════════════════════════════════════
 Sunucu denemesinin iki anı (10./20. dakika açılımı · replay; 30. dakika
-bitişi) web `w-trial-221` `TrialUnlockCinematic` / `TrialEndCinematic` ile
+bitişi) web `TrialUnlockCinematic` / `TrialEndCinematic` ile
 aynı sinemayla gösterilir; yuva `SK/Rehber/SKDenemeToreni.swift`
 (`SKKokKatmani`). IOS-RN-TRIAL-MIMARI-NOTU.md §4 (Equip satırı) · §6.6 ·
 §9 T5. Gösterimi T3'ün dedektörü (`SKIlerlemeServisi.denemeGosterimi`)
@@ -29,9 +29,8 @@ aynı sinemayla gösterilir; yuva `SK/Rehber/SKDenemeToreni.swift`
      ile çizer; kapalı satırı `sk.deneme.kusan.kapali`.
   C4 SÖZ = WEB — EN değerler web `fx:trialUnlock.*` / `fx:trialEnd.*` (kapsam
      içindekiler), `forge:tier.look.*`, `terminalScreen:server.closed` ile
-     aynı (yer tutucu `{{x}}` ↔ `%d`/`%@`; web kökü önce `origin/w-beat-247`
-     — web Blok 293 üç "Forge" satırını Quantum Reforge'a çekti, `AD_YASASI`
-     istisnası Blok 294'te kalktı); TR satırı var; tören
+     bayt bayt aynı (yalnız yer tutucu `{{x}}` ↔ `%d`/`%@`; web kökü ana web
+     klonunun `origin/main`i — #408 indi, istisna yok, #504); TR satırı var; tören
      her anahtarı okur. Defter (KARAR 81 · onay 27): `ONAYLI_TR`deki 21 satır
      başka gözle onaylı — TR değeri burada çivili (değişirse 🔴) ve
      `tools/i18n/deneme269_onaysiz_tr.txt` defterinde GÖRÜNMEZ (görünürse 🔴);
@@ -90,8 +89,6 @@ SOZ.update({f"sk.deneme.gorunum.{k}": ("forge", f"tier.look.{k}") for k in KADEM
 # Onay 27 (DENETIM-TR-ONAY-27-2026-10-15.md §A, başka göz, KARAR 81 c): 21 ONAY satırı. TR değeri
 # çivili; değişen satır yeni bir okumaya döner (buradan çıkar, deftere yazılır). Onay 28
 # (DENETIM-TR-ONAY-28-2026-10-15.md): onay 27'nin DÜZELT satırı `aria` ONAY → 22.
-WEB_ESKI_KAPALI = "The game server has the terminal closed right now."
-ONAY231_EN_KAPALI = "The terminal is closed right now."
 ONAYLI_TR = {
     "sk.deneme.acilim.aria": "%@ deneme klavyesi açıldı",
     "sk.deneme.acilim.replay": "DENEME TEKRARI · BEŞ DAKİKA",
@@ -142,15 +139,13 @@ def yer_tutucusuz(s: str) -> str:
 
 def web_json(dosya: str) -> dict | None:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    # Web 293 (w-beat-247) önce; o dal silinince main (247 inmişse yeni söz) — eski 221 en son.
-    for ref in ("origin/w-beat-247", "origin/main", "origin/w-trial-221"):
-        r = subprocess.run(["git", "-C", str(KOK.parent / "CryptoHighwayApp"), "show", f"{ref}:src/i18n/en/{dosya}.json"],
-                           capture_output=True, text=True, env=env)
-        if r.returncode == 0:
-            d = json.loads(r.stdout)
-            if all(w in d for f, w in SOZ.values() if f == dosya):
-                return d
-    return None
+    # Tek kök: ana web klonunun origin/main'i (#504; #408 indi, eski dallar uzakta yok).
+    r = subprocess.run(["git", "-C", str(KOK.parent / "CryptoHighwayApp"), "show", f"origin/main:src/i18n/en/{dosya}.json"],
+                       capture_output=True, text=True, env=env)
+    if r.returncode != 0:
+        return None
+    d = json.loads(r.stdout)
+    return d if all(w in d for f, w in SOZ.values() if f == dosya) else None
 
 
 def zod_govde_alanlari(rt: str) -> list[str] | None:
@@ -287,12 +282,6 @@ def main() -> int:
             yasa["C4"].append(f"ÖLÇÜLEMEDİ: web `{f}.json` okunamadı")
     for anahtar, (f, w) in SOZ.items():
         d = webler.get(f)
-        # Dar, kendiliğinden kapanan istisna (KARAR 167 · #231): web `server.closed` eski cümlede kaldığı sürece iOS'un
-        # Onay 231 EN baytı geçer; web aynası (KARAR 167 «RN / web ayna») gelince web == iOS olur ve istisna ölü kalır.
-        # Web başka bir şeye dönerse eşitlik yine sınanır (🔴).
-        if (anahtar, d and d.get(w), en.get(anahtar)) == ("sk.deneme.kusan.kapali", WEB_ESKI_KAPALI, ONAY231_EN_KAPALI):
-            print(f"  ⓘ C4 `{anahtar}` web aynası bekliyor (KARAR 167 · #231): iOS «{ONAY231_EN_KAPALI}» · web eski cümle")
-            d = None
         if d is not None and yer_tutucusuz(en.get(anahtar, "")) != yer_tutucusuz(d[w]):
             yasa["C4"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ web `{f}:{w}` {d[w]!r}")
         if not tr.get(anahtar):

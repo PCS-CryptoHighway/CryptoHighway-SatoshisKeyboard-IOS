@@ -20,6 +20,8 @@ MUTASYON SINAVI — sk_deneme_toreni_guard.py (Blok 269 · T5; not §9 T5 satır
   M17 `aria` TR eskiye döndü («Deneme %@ açıldı»; onay 28 çivisi)        → C4 🔴
   M16 eski ad yasası satırı web'den ayrıştı (Go to the forge; Blok 294:   → C4 🔴
       `AD_YASASI` kalktı, üç satır doğrudan web 293 ile karşılaştırılır)
+  M18 kapalı satırı web eski cümleye döndü (#504: istisna yok, web      → C4 🔴
+      origin/main baytından farklı EN söz kırmızı)
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: SK_SUNUCU_WORKTREE=Server python3 tools/numbers/sk_deneme_toreni_mutasyon.py
@@ -77,6 +79,9 @@ MUTASYONLAR = [
      '"sk.deneme.acilim.aria" = "%@ deneme klavyesi açıldı";', '"sk.deneme.acilim.aria" = "Deneme %@ açıldı";'),
     ("M16 eski ad satırı ayrıştı", "C4", EN,
      '"sk.deneme.bitis.orsagit" = "Go to Quantum Reforge";', '"sk.deneme.bitis.orsagit" = "Go to the forge";'),
+    ("M18 kapalı satırı web'den ayrıştı", "C4", EN,
+     '"sk.deneme.kusan.kapali" = "The terminal is closed right now.";',
+     '"sk.deneme.kusan.kapali" = "The game server has the terminal closed right now.";'),
 ]
 
 
