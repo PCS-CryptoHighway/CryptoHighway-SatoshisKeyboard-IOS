@@ -13,7 +13,8 @@ statik ve salt okurdur (~1 sn), alfanın sık koşusu içindir. «Çözülemedi�
 ⚠ FİLOYA EKLENMEZ (alfa periyodik koşar). Çıktı: betik başına «çapa yok» mutantlar + özet.
    python3 tools/numbers/mutasyon_capa_tarama.py            # yalnız kırıkları yazar
    python3 tools/numbers/mutasyon_capa_tarama.py --ayrinti  # çözülemeyen betikleri de listeler
-Çıkış: 0 = hiç «çapa yok» yok · 1 = en az bir «çapa yok».
+Çıkış: 0 = hiç «çapa yok» yok · 1 = en az bir «çapa yok» · 2 = kontrol vakası kırmızı (tarayıcının kendisi bozuk).
+Özel çapa: eski alanı None / str değil olan mutant (koşucu kendi yoluyla uygular) — sayılır, aranmaz; yeni alan asla çapa olmaz.
 """
 from __future__ import annotations
 
@@ -95,7 +96,10 @@ def _var(x: str, dosya: bool = False) -> bool:
 
 
 def _mutantlar(ad_alani: dict):
-    """(ad, dosya, çapa) — demette ilk dosyadan (Path ya da kök-göreli yol) sonraki ilk str çapadır."""
+    """(ad, dosya, çapa) — çapa demette ilk dosyadan (Path ya da kök-göreli yol) sonraki ilk yasa-kodu-dışı alandır.
+
+    O alan str değilse (None · liste · işaret nesnesi) mutant «özel» sayılır ve çapa=None döner: koşucu onu kendi
+    yoluyla uygular (ör. x401 `opak_eski`). YENİ alan hiçbir zaman çapa olarak aranmaz (#518 C, denetci-3)."""
     gorulen = set()
     for isim, deger in ad_alani.items():
         if isim.startswith("__") or not isinstance(deger, (list, tuple, dict)):
@@ -111,15 +115,21 @@ def _mutantlar(ad_alani: dict):
                 continue
             hedef = d[i] if isinstance(d[i], Path) else KOK / d[i]
             # yasa kodu (ör. ("M1 …", ROZET, "R1", eski, yeni)) çapa değildir
-            sonra = [x for x in d[i + 1:] if isinstance(x, str) and not YASA_KODU.fullmatch(x)]
-            if len(sonra) < 2:  # çapa + yeni metin yoksa mutant değil (ör. dosya listesi)
+            alanlar = [x for x in d[i + 1:] if not (isinstance(x, str) and YASA_KODU.fullmatch(x))]
+            if len(alanlar) < 2:  # çapa + yeni yoksa mutant değil (ör. dosya listesi)
                 continue
             ad = adlar[0]
-            anahtar = (ad, str(hedef), sonra[0])
+            if not isinstance(alanlar[0], str):  # None / özel çapa: yeni alana kayılmaz
+                capa = None
+            elif not isinstance(alanlar[1], str):  # str çapa ama yeni metin değil: mutant demeti değil
+                continue
+            else:
+                capa = alanlar[0]
+            anahtar = (ad, str(hedef), capa)
             if anahtar in gorulen:
                 continue
             gorulen.add(anahtar)
-            yield ad, hedef, sonra[0]
+            yield ad, hedef, capa
 
 
 def _capa_var(metin: str, capa: str) -> bool:
@@ -136,11 +146,37 @@ def _capa_var(metin: str, capa: str) -> bool:
         return False
 
 
+def _sinav() -> list[str]:
+    """Kontrol vakaları (#518 C): None çapa → özel; yeni alandaki metin çapa sayılmaz; yasa kodu atlanır."""
+    hedef = Path(__file__).resolve()
+    metin = hedef.read_text(encoding="utf-8")
+    var = "def _capa_var(metin: str, capa: str) -> bool:"  # bu dosyada geçen metin
+    yok = "X518C" + "_YOK_CAPA"  # birleşik hâli dosyada geçmez
+    alan = {"MUT": [("S1 None çapa", hedef, None, var, "B"),
+                    ("S2 çapa yok, yeni dosyada", hedef, yok, var, "B"),
+                    ("S3 yasa kodu önde", hedef, "R1", var, "yeni")]}
+    sonuc = {ad: capa for ad, _, capa in _mutantlar(alan)}
+    hata = []
+    if sonuc.get("S1 None çapa", "eksik") is not None:
+        hata.append(f"S1 None çapa özel sayılmadı: {sonuc.get('S1 None çapa', 'eksik')!r}")
+    if sonuc.get("S2 çapa yok, yeni dosyada") != yok or _capa_var(metin, yok):
+        hata.append("S2 yeni alandaki metin çapa sayıldı (çapa yok yerine var)")
+    if sonuc.get("S3 yasa kodu önde") != var or not _capa_var(metin, var):
+        hata.append("S3 yasa kodundan sonraki alan çapa olmadı")
+    return hata
+
+
 def main() -> int:
     ayrinti = "--ayrinti" in sys.argv
+    sinav = _sinav()
+    if sinav:
+        for s in sinav:
+            print(f"🔴 kontrol vakası: {s}")
+        return 2
     t0 = time.monotonic()
     betikler = sorted(ARAC.rglob("*_mutasyon.py"))
     kirik, cozulemeyen, hatali, mutant_say = {}, [], {}, 0
+    ozel: dict[Path, list[str]] = {}
     onbellek: dict[Path, str | None] = {}
     for b in betikler:
         try:
@@ -153,6 +189,9 @@ def main() -> int:
             cozulemeyen.append(b)
             continue
         for ad, dosya, capa in liste:
+            if capa is None:
+                ozel.setdefault(b, []).append(ad)
+                continue
             mutant_say += 1
             if dosya not in onbellek:
                 onbellek[dosya] = dosya.read_text(encoding="utf-8", errors="replace") if dosya.is_file() else None
@@ -169,10 +208,13 @@ def main() -> int:
     for b, e in hatali.items():
         print(f"⚠ {b.relative_to(KOK)} — kuru yükleme hatası: {e}")
     if ayrinti:
+        for b, adlar in ozel.items():
+            print(f"· {b.relative_to(KOK)} — {len(adlar)} özel çapa (koşucu kendi uygular): {', '.join(a.split()[0] for a in adlar)}")
         for b in cozulemeyen:
             print(f"· {b.relative_to(KOK)} — mutant demeti çözülemedi (Path+çapa biçimi değil)")
     toplam_kirik = sum(len(v) for v in kirik.values())
     print(f"── {len(betikler)} betik · {mutant_say} mutant çapası tarandı · {len(kirik)} betikte {toplam_kirik} «çapa yok»"
+          f" · {sum(len(v) for v in ozel.values())} özel çapa ({len(ozel)} betik)"
           f" · {len(cozulemeyen)} betik çözülemedi · {len(hatali)} yükleme hatası · {sure:.1f} sn")
     return 1 if toplam_kirik else 0
 
