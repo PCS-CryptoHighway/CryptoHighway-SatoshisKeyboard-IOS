@@ -21,6 +21,8 @@ MUT = [
      ".rdlYazi(.eylem, punto: rayBaslikPuntosu)\n                    .rdlYazi(.eylem, punto: rayBaslikPuntosu)", "P2"),
     ("M4 tanım kaybolur", RDL, "func rdlYazi(_ rol: RDLYaziRolu, punto: CGFloat)", "func rdlYaziP(_ rol: RDLYaziRolu, punto: CGFloat)", "V1"),
     ("M5 başka rolle yeni kullanım", GAME, ".rdlYazi(.eylem)", ".rdlYazi(.rozet, punto: rayBaslikPuntosu)", "P1"),
+    ("M6 başka dosyada çok satırlı kaçak", GAME, ".rdlYazi(.eylem)", ".rdlYazi(.eylem,\n                             punto: 7)", "P1"),
+    ("M7 rayda çok satırlı çıplak sayı", LFA, ".rdlYazi(.eylem, punto: rayBaslikPuntosu)", ".rdlYazi(\n                        .eylem,\n                        punto: 8\n                    )", "P1"),
 ]
 
 
