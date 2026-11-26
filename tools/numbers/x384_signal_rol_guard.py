@@ -303,7 +303,7 @@ def main() -> int:
             yasa["E5"].append(f"{p.relative_to(KOK)} signalArrow eksenini kendi çiziyor (TrendChart kullanılmalı)")
 
     # B1 · üç ufuk başlığı
-    basliklar = [r'Text\("Macro\\nEnvironment"\)', r'Text\("Medium"\)', r'Text\(AppLocale\.t\("signal\.horizon\.long"\)\)']
+    basliklar = [r'Text\(AppLocale\.t\("Macro\\nEnvironment"\)\)', r'Text\(AppLocale\.t\("Medium"\)\)', r'Text\(AppLocale\.t\("signal\.horizon\.long"\)\)']
     ok_ = r'(?:\s*//[^\n]*)?\s*\.rdlYazi\(\.kartBasligi\)\s*\.environment\(\\\.skYaziOlcegi, baslikOlcegi\)'
     for b in basliklar:
         if len(re.findall(b + ok_, olas)) != 1:

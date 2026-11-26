@@ -113,10 +113,10 @@ struct SignalLeaderboardSheet: View {
     // MARK: - Column Headers
     private var columnHeaders: some View {
         HStack {
-            Text("Rank")
+            Text(AppLocale.t("Rank"))   // #475: uygulama dili (çıplak Text cihaz diline bakar)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
-            Text("User")
+            Text(AppLocale.t("User"))   // #475
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.leading, normalizeWidth(40))
@@ -229,7 +229,7 @@ struct SignalLeaderboardSheet: View {
                         .foregroundStyle(Color.rdlMetin.opacity(0.1))
 
                     HStack(spacing: normalizeWidth(6)) {
-                        Text("You")
+                        Text(AppLocale.t("You"))   // #475
                             .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)
 
