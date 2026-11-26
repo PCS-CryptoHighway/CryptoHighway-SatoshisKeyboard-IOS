@@ -46,6 +46,11 @@ MUTASYONLAR = [
         } else {"""),
     ("M10 cent yuvarlaması sıfıra doğru", "V4", SD,
      'let c = (usd.magnitude * 100).rounded(.toNearestOrAwayFromZero)', 'let c = (usd.magnitude * 100).rounded(.down)'),
+    # v2 · #506: Server `isaretli` + `pnl` tabloları (V5, V6).
+    ("M11 pnl'de sıfıra + (cent'e sıfır işaret taşır)", "V6", SD,
+     'yon(usd) == 0 ? metin(usd, dil: dil) : isaretli(usd, dil: dil)', 'isaretli(usd, dil: dil)'),
+    ("M12 isaretli tablosu: sıfırda + kalkar", "V5", SD,
+     'return (usd < 0 && sent != 0 ? "-" : "+") + "$"', 'return (usd < 0 && sent != 0 ? "-" : "") + "$"'),
     ("M9 yerel ayna Server'dan sapar", "A", AYNA,
      '"tr": "$10.000,00"', '"tr": "$10,000.00"'),
 ]

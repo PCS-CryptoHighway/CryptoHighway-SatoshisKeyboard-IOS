@@ -13,6 +13,11 @@ BİREBİR koşar: biçimleyici kayarsa kırmızı.
 ═══ NE ÖLÇÜLÜR ═══════════════════════════════════════════════════════════════
   V1 · METİN    — `SKSanalDolar.metin(p1x/100, dil:)` EN + TR = tablo (9 satır).
   V2 · İŞARETLİ — `isaretli` = metnin işaretli hâli (sıfırda `+`, `—` aynen).
+  V5 · İŞARETLİ TABLO (v2 · #506) — `SKSanalDolar.isaretli(p1x/100, dil:)` EN + TR
+                  = Server `isaretli` tablosu (6 satır; sıfırda `+`, kural dosyası).
+  V6 · PNL TABLO (v2 · #506) — `SKSanalDolar.pnl(p1x/100, dil:)` EN + TR = Server
+                  `pnl` tablosu (9 satır; cent'e sıfır yuvarlanan 0, ±0,4 P1X
+                  İŞARETSİZ `$0.00`; ±0,5 → `±$0.01`). PnL yüzeyleri `pnl` okur.
   V3 · KISA     — `SKSanalDolar.kisa(p1x/100, dil:)` EN + TR = tablo (10 satır;
                   TR U+00A0 dahil, bayt bayt).
   V4 · GEÇİT    — paylaşılan `formatToShortNumber(Double)` negatifte kademe
@@ -26,7 +31,8 @@ BİREBİR koşar: biçimleyici kayarsa kırmızı.
                   diski → `origin/sk` → `origin/sk-sanal-dolar`. Hiçbirinde
                   yoksa ÖLÇÜLEMEDİ (yerel kopya tek başına kanıt değildir).
   Ö  · ÖZ-SINAV — karşılaştırıcı sentetik bozuk beklentiyi yakalar; vakum:
-                  metin ≥ 9, kisa ≥ 10 satır, her satırda iki dil.
+                  metin ≥ 9, isaretli ≥ 6, pnl ≥ 9, kisa ≥ 10 satır, her
+                  satırda iki dil.
 
 Çıkış: 0 yeşil · 1 sapma · 2 ölçülemedi (ölçülemedi ≠ temiz).
 Mutasyon sınavı: `python3 tools/numbers/sanal_dolar_vektor_mutasyon.py`.
@@ -54,7 +60,7 @@ YEREL = KOK / "tools/numbers/sanal-dolar-vektorleri.json"
 SUNUCU_YOL = "tests/icerik/sanal-dolar-vektorleri.json"
 KOPRU = KOK / "tools/ortak/sunucu_koprusu.sh"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
-METIN_ALT, KISA_ALT = 9, 10
+METIN_ALT, KISA_ALT, ISARETLI_ALT, PNL_ALT = 9, 10, 6, 9
 EK_BEKLENEN = {
     "formatToShortNumber(-999950)": "-1M",
     "formatToShortNumber(-1250)": "-1.3K",
@@ -65,6 +71,8 @@ EK_BEKLENEN = {
     "metin(-0.0,en)": "$0.00",
     "metin(-0.004,tr)": "$0,00",
     "isaretli(-0.004,en)": "+$0.00",
+    "pnl(-0.004,en)": "$0.00",
+    "pnl(-0.005,tr)": "-$0,01",
     "kisa(-0.0,tr)": "$0",
     "metin(-0.005,en)": "-$0.01",
     "metin(0.005,tr)": "$0,01",
@@ -150,6 +158,13 @@ def karsilastir(tablo: dict, olcum: dict) -> list[str]:
         for dil in ("en", "tr"):
             if o[dil] != b[dil]:
                 sapma.append(f"V3 kisa[{i}] p1x={b['p1x']} {dil}: {o[dil]!r} ≠ {b[dil]!r}")
+    for yasa, ad in (("V5", "isaretli"), ("V6", "pnl")):
+        for i, (b, o) in enumerate(zip(tablo[ad], olcum.get(ad, []))):
+            for dil in ("en", "tr"):
+                if o[dil] != b[dil]:
+                    sapma.append(f"{yasa} {ad}[{i}] p1x={b['p1x']} {dil}: {o[dil]!r} ≠ {b[dil]!r}")
+        if len(olcum.get(ad, [])) != len(tablo[ad]):
+            sapma.append(f"{yasa} {ad}: ölçülen satır sayısı tabloyla eşit değil")
     if len(olcum["metin"]) != len(tablo["metin"]) or len(olcum["kisa"]) != len(tablo["kisa"]):
         sapma.append("V1/V3: ölçülen satır sayısı tabloyla eşit değil")
     for k, v in EK_BEKLENEN.items():
@@ -172,8 +187,10 @@ def main() -> int:
         return 1
     tablo = json.loads(yerel)
     if len(tablo.get("metin", [])) < METIN_ALT or len(tablo.get("kisa", [])) < KISA_ALT or \
-            any(not {"en", "tr"} <= set(r) for r in tablo["metin"] + tablo["kisa"]):
-        print(f"🔴 ÖLÇÜLEMEDİ (Ö vakum): metin ≥ {METIN_ALT}, kisa ≥ {KISA_ALT}, her satır en+tr")
+            len(tablo.get("isaretli", [])) < ISARETLI_ALT or len(tablo.get("pnl", [])) < PNL_ALT or \
+            any(not {"en", "tr"} <= set(r) for r in tablo["metin"] + tablo["isaretli"] + tablo["pnl"] + tablo["kisa"]):
+        print(f"🔴 ÖLÇÜLEMEDİ (Ö vakum): metin ≥ {METIN_ALT}, isaretli ≥ {ISARETLI_ALT}, pnl ≥ {PNL_ALT}, "
+              f"kisa ≥ {KISA_ALT}, her satır en+tr")
         return 2
     olcum, hata = swift_olcumu()
     if olcum is None:
@@ -183,7 +200,9 @@ def main() -> int:
     bozuk = json.loads(yerel)
     bozuk["kisa"][0]["tr"] += "x"
     bozuk["metin"][0]["en"] += "x"
-    if len(karsilastir(bozuk, olcum)) < 2:
+    bozuk["isaretli"][0]["en"] += "x"
+    bozuk["pnl"][0]["tr"] += "x"
+    if len(karsilastir(bozuk, olcum)) < 4:
         print("🔴 ÖLÇÜLEMEDİ (Ö öz-sınav): karşılaştırıcı bozuk beklentiyi yakalamadı")
         return 2
     sapma = karsilastir(tablo, olcum)
@@ -192,9 +211,10 @@ def main() -> int:
         for s in sapma:
             print("  ·", s)
         return 1
-    n = 2 * (len(tablo["metin"]) * 2 + len(tablo["kisa"]))
+    n = 2 * (len(tablo["metin"]) * 2 + len(tablo["isaretli"]) + len(tablo["pnl"]) + len(tablo["kisa"]))
     print(f"✅ SANAL $ VEKTÖRLERİ BİREBİR: {n} karşılaştırma (metin+isaretli {len(tablo['metin'])} · "
-          f"kisa {len(tablo['kisa'])} · EN+TR) + geçit {len(EK_BEKLENEN)} · ayna = {kaynak}")
+          f"isaretli tablo {len(tablo['isaretli'])} · pnl {len(tablo['pnl'])} · kisa {len(tablo['kisa'])} · EN+TR) "
+          f"+ geçit {len(EK_BEKLENEN)} · ayna = {kaynak}")
     return 0
 
 
