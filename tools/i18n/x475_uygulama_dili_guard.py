@@ -27,6 +27,11 @@ yeni TR baytı yok (`ONAY-PAKETI-2026-11-26.md` #475 tablosu).
       `formatToShortNumber(value, dil: AppLocale.paraDili)`, yerel `floored`/sabit «B»/«M» yok; tek biçimleyici
       `tools/i18n/x517_kombo_probe.swift` ile derlenip vektör tablosuyla EN + TR bayt bayt sınanır
       (EN `1.2M` · TR `1,2\u00a0Mn`; AŞAĞI; `.0` düşer). swiftc yoksa kırmızı (ölçülemeyen yeşil sayılmaz).
+      Sığma: LFAButton kombo dizesi `.skTekSatir()` + `.frame(maxWidth: normalize(56))`, InstantComboView
+      `.skTekSatir()` (taban `SKMetinSozlesmesi.asgariOlcek` 0,76; kombo zincirinde 0,76 altı literal
+      `minimumScaleFactor` yasak). Ölçü (CoreText SF Mono black 12): en uzun TR «999,9 Mnx» 66,8 pt → 0,839.
+      Tek biçimleme: LFAGame kombo kutusu `LFAScoreView(score: lfaStore.rawCombo)` (ham sayı; LFAScoreView tek
+      biçimleyiciyle biçimler) — hazır `displayCombo` LFAScoreView'e verilmez (çift biçimleme).
 
 Mutasyon: `tools/i18n/x475_uygulama_dili_mutasyon.py`.
 """
@@ -82,9 +87,11 @@ KOMBO_VEKTOR = [
     (1250000000, "1.2B", f"1,2{N}Mr"), (2000000000000, "2T", f"2{N}Tn"),
 ]
 KOMBO_SIGMA = [
-    (f"{SIG}/LFAButton.swift", (".lineLimit(1)", ".minimumScaleFactor(0.5)", ".frame(maxWidth: normalize(56))")),
-    ("CryptoHighway/NewComponents/Activity/InstantComboView.swift", (".lineLimit(1)", ".minimumScaleFactor(0.6)")),
+    (f"{SIG}/LFAButton.swift", (".skTekSatir()", ".frame(maxWidth: normalize(56))")),
+    ("CryptoHighway/NewComponents/Activity/InstantComboView.swift", (".skTekSatir()",)),
 ]
+ASGARI_OLCEK = 0.76
+LG = "CryptoHighway/View/Main/Game/LFAGame.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -268,6 +275,20 @@ def main() -> int:
         for z in zincir:
             if z not in govde:
                 hata.append(f"U8 {rel}: kombo dizesinde `{z}` yok — uzun TR biçimi dar alanda kesilir/sarılır")
+        for m in re.finditer(r"\.minimumScaleFactor\(\s*([0-9.]+)\s*\)", govde):
+            if float(m.group(1)) < ASGARI_OLCEK:
+                hata.append(f"U8 {rel}: kombo dizesi minimumScaleFactor({m.group(1)}) < okunurluk tabanı "
+                            f"{ASGARI_OLCEK} (SKMetinSozlesmesi.asgariOlcek)")
+    gp = KOK / LG
+    if not gp.is_file():
+        hata.append(f"U8 {LG} okunamadı")
+    else:
+        gk = yorumsuz(gp.read_text(encoding="utf-8"))
+        if gk.count("score: lfaStore.rawCombo") != 1:
+            hata.append(f"U8 {LG}: kombo kutusu `score: lfaStore.rawCombo` {gk.count('score: lfaStore.rawCombo')} kez "
+                        f"(beklenen 1) — LFAScoreView ham sayı alır")
+        if "score: lfaStore.displayCombo" in gk:
+            hata.append(f"U8 {LG}: LFAScoreView'e hazır displayCombo verilmiş — çift biçimleme")
     olcum, neden = kombo_olcumu()
     if olcum is None:
         hata.append(f"U8 kombo vektörü ölçülemedi: {neden}")

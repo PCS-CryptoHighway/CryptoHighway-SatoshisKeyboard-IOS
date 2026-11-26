@@ -342,11 +342,11 @@ struct LFAButton: View {
                         if (Int(lfaStore.rawCombo) ?? 0) > 0 {
                             Text(verbatim: "\(lfaStore.displayCombo)x")   // KARAR 62 c: kombo sonda küçük x
                                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                                // #517: TR kısa biçimi EN'den uzun («999,9 Bx» · «1,2 Mnx»); tek satır, 56'lık
-                                // tuş dairesine sığmazsa küçülür — kesme/sarma yok. EN'in en uzunu («999.9Kx»)
-                                // daireye sığar, ölçek yalnız taşan TR dizesinde devreye girer.
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.5)
+                                // #517: TR kısa biçimi EN'den uzun («999,9 Bx» · «1,2 Mnx»); tek satır sözleşmesi
+                                // (`skTekSatir`, taban SKMetinSozlesmesi.asgariOlcek 0,76): 56'lık tuş dairesine
+                                // sığmazsa küçülür — kesme/sarma yok. Ölçüldü (SF Mono black, CoreText): en uzun
+                                // TR «999,9 Mnx» 66,8 pt → ölçek 0,839 (≥ 0,76); EN en uzunu «999.9Kx» 51,9 pt, ölçek 1.
+                                .skTekSatir()
                                 .frame(maxWidth: normalize(56))
                                 // Endgame merdiveni tuşta da yaşar (1K+ renklenir).
                                 .foregroundStyle(comboAccent(Int(lfaStore.rawCombo) ?? 0))

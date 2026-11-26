@@ -132,7 +132,9 @@ struct LFAGame: View {
                                     LFAScoreView(
                                         title: AppLocale.t("clash.card.combo"),
                                         rank: "-",
-                                        score: lfaStore.displayCombo
+                                        // #517: HAM sayı — LFAScoreView kendisi biçimler (tek
+                                        // biçimleyici); hazır `displayCombo` ikinci kez biçimlenirdi.
+                                        score: lfaStore.rawCombo
                                     )
                                     Spacer()
                                     mrBox
