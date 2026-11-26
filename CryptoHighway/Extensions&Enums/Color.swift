@@ -591,6 +591,18 @@ extension Color {
         TemaYonetici.ortak.etkinTema == .pro ? .colorTextDark
                                         : Color(hex: TemaYonetici.palet.metin)
     }
+    /// RAY MÜREKKEBİ (seçili hap yazısı + pasif yazının ucu) — #514 (ölçüldü: SK › Train › Dōjō sim kareleri, `X514TemaKontrastKare`): LFA rayında seçili hapın
+    /// (DOKUN) yazısı ve ikonu, hapın kendi seçim göstergesinin (`brandCyan` = palet `vurgu` %30 + cam) ÜSTÜNDEDİR. Rol
+    /// `rdlMetin` iken V'de metin = vurgu = #FFB000: yazı kendi renginin camında, alt yazı 3,02:1 · ad 3,82:1; Default
+    /// (#DBE7EE metin, #2DD4A8 gösterge) alt yazı 4,02:1. M0 `.lfab` seçili hap `color:#fff` (`ch-sk-m0.html`, TAP
+    /// `background:rgba(var(--glow),.35)` + `color:#fff`) — mürekkep temanın metni DEĞİL, beyazdır. Koyu temalarda
+    /// #FFFFFF (V 5,03 · Default 4,88 · model = kare ±0,05); Pro `rdlMetin` (= `colorTextDark` #FFFFFF, bugünkü piksel);
+    /// açık temalar (Simple · Focus) `rdlMetin` — açık camın üstünde beyaz 1:1'di (#457 Y5), koyu metin 4,95:1.
+    /// Aynı rol PASİF hap yazısının karıştığı uçtur (`LFAPlayView.lfaDugmeYazisi`, %45): V pasif ONE 4,41 → 5,97.
+    static var rdlRayMurekkebi: Color {
+        let t = TemaYonetici.ortak.etkinTema
+        return t == .pro || t.acik ? rdlMetin : Color(hex: "FFFFFF")
+    }
     /// Soluk metin (= `brandMuted`).
     static var rdlSoluk: Color { brandMuted }
     /// Vurgu: düğme, aktif çip, LIVE (= `brandCyan`).

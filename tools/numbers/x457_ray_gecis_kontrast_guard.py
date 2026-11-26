@@ -33,6 +33,12 @@ aynı karede, animasyonsuz değişir. Kayma korunur (varış hapında yay ile ka
      cam vekili = tema `zemin` tokenı + hapın kendi pasif dolgusu. Kapı: her temada GEÇİŞİN en düşük kontrastı
      KALICI durumların en düşüğünün altına inmez (− 0,005) — geçiş yeni bir okunmazlık doğurmaz. Mutlak değerler
      raporlanır, kapı değildir: ölçülemedi — material camının tema başına rengi kodda token değil, kare yalnız Pro.
+  Y6 SK KABUĞU, ÖLÇÜLEN CAM (#514) — temalı ray yalnız SK kabuğunda (Classic sabit Pro). `X514TemaKontrastKare` karelerinden
+     hap başına cam (`CAM_SK`) ve seçili DOKUN'un ölçülen zemini (`SECILI_SK`), 5 tema (V · Pro · Simple · Focus · Default) ×
+     L / AX1: kalıcı durumların (DOKUN seçili · ULTI açık · ONE seçili, boss fazı dahil) ad ve alt yazısı ≥ 4,5. Mürekkep koddan:
+     seçili DOKUN ve pasif yazının ucu `Color.rdlRayMurekkebi` (Pro + açık temalar `rdlMetin`, öbür koyular #FFFFFF).
+  Y7 KALİBRASYON (#514) — eski mürekkeple (`rdlMetin`) model kareyi yeniden üretir: V L DOKUN seçili alt yazı 3,02 · V pasif
+     ONE alt yazı (ULTI açık) 4,41, ± 0,1.
   V1 VAKUM — dosyalar okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x457_ray_gecis_kontrast_guard.py · Mutasyon: `x457_ray_gecis_kontrast_mutasyon.py`.
@@ -66,6 +72,35 @@ CAM = {
         2: [(41, 46, 63)],                 # k-ulti-acik x 858–975
     },
 }
+# #514 — SK kabuğu › Train › Dōjō (temalı ray; Classic sabit Pro), hap başına ÖLÇÜLEN cam (gösterge yok, hapın kendi pasif
+# dolgusu dahil), sRGB. Kaynak: `X514TemaKontrastKare` kareleri (klon SK-514, 1206 × 2622), `kontrast.swift` medyan zemin;
+# ULTI · ONE = `k-sakin` (L x 180–400 / 860–970, alt yazı satırı y 2326–2354), DOKUN = `k-ulti-acik` (x 520–690, gösterge
+# ULTI'de). ONE iki değer: sakin · ULTI açıkken (ULTI parıltısı komşuyu açar).
+CAM_SK = {
+    "L": {
+        "v":          {0: [(55, 49, 36)], 1: [(46, 42, 32)], 2: [(55, 49, 50), (58, 51, 50)]},
+        "pro":        {0: [(46, 44, 42)], 1: [(32, 41, 46)], 2: [(41, 41, 60), (41, 45, 62)]},
+        "simple":     {0: [(224, 224, 225)], 1: [(233, 233, 235)], 2: [(220, 220, 221)]},
+        "focus":      {0: [(224, 224, 225)], 1: [(233, 233, 235)], 2: [(220, 220, 221)]},
+        "varsayilan": {0: [(48, 55, 51)], 1: [(36, 49, 51)], 2: [(46, 53, 65), (46, 56, 67)]},
+    },
+    "AX1": {  # AX1 kareleri: alt yazı satırı y 2292–2320 (x 175–405 · 530–675 · 865–965)
+        "v":          {0: [(55, 49, 36)], 1: [(45, 41, 32)], 2: [(55, 49, 50), (58, 51, 50)]},
+        "pro":        {0: [(46, 44, 42)], 1: [(32, 41, 46)], 2: [(41, 41, 60), (41, 45, 63)]},
+        "simple":     {0: [(224, 224, 225)], 1: [(234, 234, 235)], 2: [(220, 220, 221)]},
+        "focus":      {0: [(224, 224, 225)], 1: [(234, 234, 235)], 2: [(220, 220, 221)]},
+        "varsayilan": {0: [(48, 55, 51)], 1: [(36, 49, 51)], 2: [(46, 53, 65), (46, 56, 67)]},
+    },
+}
+# Seçili DOKUN'un ÖLÇÜLEN zemini (cam + gösterge + hapın iç parıltısı; `k-sakin` alt yazı satırı, x 520–690 / 530–675).
+# AX1'de hap büyük, parıltı alt yazıya yakın: model (cam ⊕ gösterge) zeminden 2–4 birim açık → Y6 ikisini de sınar.
+SECILI_SK = {
+    "L":   {"v": (109, 82, 22), "pro": (36, 91, 82), "simple": (164, 164, 165), "focus": (164, 164, 165), "varsayilan": (38, 97, 86)},
+    "AX1": {"v": (112, 84, 21), "pro": (37, 94, 84), "simple": (161, 161, 162), "focus": (161, 161, 162), "varsayilan": (38, 100, 88)},
+}
+# Eski mürekkep (`rdlMetin`) modelinin kareyle buluşması (#514 Y7): V L DOKUN seçili alt yazı · V ONE pasif alt yazı (ULTI açık).
+OLCULEN_SK_V_DOKUN = 3.02
+OLCULEN_SK_V_ONE = 4.41
 OLCULEN_ULTI_ORTULU = (111, 84, 34)   # c-1845ms x 320–380 medyan zemin
 OLCULEN_ULTI_KAYMA = 3.60             # c-1845ms x 320–380 (denetçi 3,63)
 OLCULEN_ONE_PASIF = 4.70              # k-ulti-acik x 860–975 (denetçi 4,69–4,70)
@@ -125,7 +160,7 @@ def kolay(t: float, d=0.25) -> float:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
         tema = TEMA.read_text(encoding="utf-8")
@@ -170,11 +205,15 @@ def main() -> int:
             yasa["V1"].append(f"`raySecimRengi` {ad} opaklığı okunamadı")
         op[yuva] = float(mm.group(1)) if mm else 0.0
     ma = re.search(r"static let rayAltYaziOpakligi: Double = ([0-9.]+)", t)
-    mk = re.search(r"active \? tint\.opacity\(([0-9.]+)\) : tint\.mixCompat\(with: Color\.rdlMetin, by: ([0-9.]+)\)", t)
+    mk = re.search(r"active \? tint\.opacity\(([0-9.]+)\) : tint\.mixCompat\(with: Color\.(rdlMetin|rdlRayMurekkebi), by: ([0-9.]+)\)", t)
     if not ma or not mk:
         yasa["V1"].append("alt yazı opaklığı / `lfaDugmeYazisi` karışımı okunamadı")
         return rapor(yasa, None)
-    alt_op, akt_op, pasif_kar = float(ma.group(1)), float(mk.group(1)), float(mk.group(2))
+    alt_op, akt_op, pasif_kar = float(ma.group(1)), float(mk.group(1)), float(mk.group(3))
+    pasif_uc_murekkep = mk.group(2) == "rdlRayMurekkebi"
+    # #514 RAY MÜREKKEBİ (`Color.rdlRayMurekkebi`): Pro ve açık temalar `rdlMetin`, öbür koyular #FFFFFF (M0 seçili hap `#fff`).
+    rol_murekkep = bool(re.search(r'static var rdlRayMurekkebi: Color \{\s*let t = TemaYonetici\.ortak\.etkinTema\s*'
+                                  r'return t == \.pro \|\| t\.acik \? rdlMetin : Color\(hex: "FFFFFF"\)\s*\}', renk))
 
     mi = re.search(r'static let inkOnGold = Color\(hex: "([0-9A-Fa-f]{6})"\)', renk)
     if not mi:
@@ -191,11 +230,25 @@ def main() -> int:
         return rapor(yasa, None)
 
     dokun_tint_metin = 'actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)' in t
+    dokun_tint_murekkep = ('actionSubLabel("lfa.action.tap.sub", active: isActive, tint: isActive ? Color.rdlRayMurekkebi : Color.rdlMetin)'
+                           in t)
+    dokun_ad_murekkep = ".foregroundStyle(isActive ? Color.rdlRayMurekkebi.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))" in t
     w_orani = 94.0 / 102.0  # hap eni / (en + aralık) — LFAPlayView rayHapGenislik 94 · rayHapAraligi 8
 
-    def model(pal):
+    def tema_acik(pal) -> bool:  # SKTema.acik — zemin parlaklığı (doğrusal olmayan ağırlıklı) > 0,5
+        z = hexrgb(pal["zemin"])
+        return (0.2126 * z[0] + 0.7152 * z[1] + 0.0722 * z[2]) / 255 > 0.5
+
+    def model(pal, ad_tema="?", eski_murekkep=False):
         renk_yuva = {0: hexrgb(pal["amber"]), 1: hexrgb(pal["vurgu"]), 2: hexrgb(pal["menekse"])}
         metin = hexrgb(pal["metin"])
+        if rol_murekkep and not eski_murekkep:
+            murekkep = metin if (ad_tema == "pro" or tema_acik(pal)) else (255.0, 255.0, 255.0)
+        else:
+            murekkep = metin
+        pasif_uc = murekkep if (pasif_uc_murekkep and not eski_murekkep) else metin
+        dokun_akt = murekkep if (dokun_tint_murekkep and not eski_murekkep) else metin
+        dokun_ad = murekkep if (dokun_ad_murekkep and not eski_murekkep) else metin
 
         def acik_hap(h: str):
             # LFAPlayView.acikHap — (dolgu, mürekkep)
@@ -213,14 +266,17 @@ def main() -> int:
 
         def yazi(yuva: int, slot: int, faz: bool):
             """(ad rengi, ad α, alt yazı rengi, alt α, açık hap mı) — LFAPlayView hap gövdeleri."""
-            if yuva == 1:  # DOKUN: ad + alt yazı `rdlMetin` (alt yazı tint'i koddan, `dokun_tint`)
-                beyaz = metin if dokun_tint_metin else (255.0, 255.0, 255.0)
+            if yuva == 1:  # DOKUN: seçiliyken ad + alt yazı `rdlRayMurekkebi` (#514), pasif `rdlMetin` (tint'ler koddan)
+                if dokun_tint_murekkep or dokun_tint_metin:
+                    akt_alt, pas_alt = dokun_akt, metin
+                else:
+                    akt_alt = pas_alt = (255.0, 255.0, 255.0)
                 if slot == 1:
-                    return metin, akt_op, beyaz, akt_op * alt_op, False
-                return metin, 1.0, karis(beyaz, metin, pasif_kar), alt_op, False
+                    return dokun_ad, akt_op, akt_alt, akt_op * alt_op, False
+                return karis(metin, pasif_uc, pasif_kar), 1.0, karis(pas_alt, pasif_uc, pasif_kar), alt_op, False
             if slot == yuva:  # açık hap: opak dolgu + mürekkep
                 return acik[yuva][1], 1.0, acik[yuva][1], alt_op, True
-            pas = karis(renk_yuva[yuva], metin, pasif_kar)
+            pas = karis(renk_yuva[yuva], pasif_uc, pasif_kar)
             if yuva == 2 and faz:
                 return pas, 1.0, metin, akt_op * alt_op, False
             return pas, 1.0, pas, alt_op, False
@@ -306,7 +362,7 @@ def main() -> int:
     def renk_yuva_of(md):
         return md[0]
 
-    pro = model(paletler["pro"])
+    pro = model(paletler["pro"], "pro")
 
     # Y3 kalibrasyon (Pro, ölçülen cam)
     kal_eski = cizelge(pro, CAM, False, False, None, {0: True, 2: True})
@@ -354,7 +410,7 @@ def main() -> int:
     for ad, pal in paletler.items():
         if ad == "pro":
             continue
-        md = model(pal)
+        md = model(pal, ad)
         zemin = hexrgb(pal["zemin"])
         cam_v = {"vekil": {0: [ust(md[0][0], 0.06, zemin)], 1: [zemin], 2: [ust(md[0][2], 0.08, zemin)]}}
         gec = cizelge(md, cam_v, gorunurluk_var, gorunurluk_anlik, kirpik, yazi_anlik)
@@ -365,7 +421,31 @@ def main() -> int:
             yuva, (c, bas, son, faz, ts) = min(((k[1], v) for k, v in gec.items()), key=lambda x: x[1][0])
             yasa["Y5"].append(f"{ad}: geçiş {bas}→{son} t={ts * 1000:.0f} ms {adlar[yuva]} {c:.2f}:1 < kalıcı en düşük "
                               f"{kal_en:.2f} (geçiş yeni okunmazlık doğuruyor)")
-    return rapor(yasa, (sonuc, ulti_eski, one_pasif, bos_en, temalar))
+
+    # Y6 (#514) — SK kabuğunda ÖLÇÜLEN camla her temanın KALICI durumları (DOKUN seçili · ULTI açık · ONE seçili) ≥ 4,5:
+    # ad ve alt yazı, üç hap. Y7 — eski mürekkeple model kareyi yeniden üretir (V DOKUN 3,02 · V ONE pasif 4,41, ± 0,1).
+    sk_en = {}
+    for boy, tablo in CAM_SK.items():
+        for ad, camlar in tablo.items():
+            md = model(paletler[ad], ad)
+            en = kalici_en_dusuk(md, {boy: camlar})
+            z = SECILI_SK[boy][ad]
+            d = md[2](1, 1, False)
+            en = min(en, oran(ust(d[0], d[1], z), z), oran(ust(d[2], d[3], z), z))
+            sk_en[(boy, ad)] = en
+            if en < ESIK:
+                yasa["Y6"].append(f"SK {boy} {ad}: kalıcı durum en düşük {en:.2f}:1 < {ESIK}")
+    v_eski = model(paletler["v"], "v", eski_murekkep=True)
+    cam_v = CAM_SK["L"]["v"]
+    z_dokun = ust(v_eski[0][1], op[1], cam_v[1][0])
+    _, _, d_alt, d_a, _ = v_eski[2](1, 1, False)
+    v_dokun = oran(ust(d_alt, d_a, z_dokun), z_dokun)
+    _, _, o_alt, o_a, _ = v_eski[2](2, 0, False)
+    v_one = oran(ust(o_alt, o_a, cam_v[2][1]), cam_v[2][1])
+    if abs(v_dokun - OLCULEN_SK_V_DOKUN) > 0.1 or abs(v_one - OLCULEN_SK_V_ONE) > 0.1:
+        yasa["Y7"].append(f"eski mürekkep modeli V DOKUN {v_dokun:.2f} (kare {OLCULEN_SK_V_DOKUN}) · V ONE pasif {v_one:.2f} "
+                          f"(kare {OLCULEN_SK_V_ONE}) ± 0,1 tutmuyor")
+    return rapor(yasa, (sonuc, ulti_eski, one_pasif, bos_en, temalar, sk_en, v_dokun, v_one))
 
 
 def rapor(yasa, ek) -> int:
@@ -375,7 +455,7 @@ def rapor(yasa, ek) -> int:
         for h, m in kirmizi:
             print(f"  {h} · {m}")
         return 1
-    sonuc, ulti_eski, one_pasif, bos_en, temalar = ek
+    sonuc, ulti_eski, one_pasif, bos_en, temalar, sk_en, v_dokun, v_one = ek
     en = {}
     for (boy, yuva), (c, *_r) in sonuc.items():
         en[boy] = min(en.get(boy, 99), c)
@@ -383,10 +463,12 @@ def rapor(yasa, ek) -> int:
     yuva_ozet = " · ".join(f"{ad} {min(sonuc[(b, y)][0] for b in ('L', 'AX1')):.2f}"
                            for y, ad in ((0, "ULTI"), (1, "DOKUN"), (2, "ONE")))
     tema_ozet = " · ".join(f"{a} {g:.2f}/{k:.2f}" for a, (g, k) in temalar.items())
-    print(f"✅ x457_ray_gecis_kontrast: 6 yasa · Y1 gösterge yalnız seçili hapta, animasyonsuz · Y2 Pro 6 geçiş + boss, "
+    print(f"✅ x457_ray_gecis_kontrast: 8 yasa · Y1 gösterge yalnız seçili hapta, animasyonsuz · Y2 Pro 6 geçiş + boss, "
           f"0–1,2 sn 120 Hz, en düşük {ozet} ({yuva_ozet}) ≥ 4,5 · Y3 kalibrasyon: eski kural ULTI {ulti_eski:.2f} "
           f"(kare 3,60), ONE pasif {one_pasif:.2f} (kare 4,70) · Y4 boş an en çok {bos_en:.0f} ms ≤ 50 · "
-          f"Y5 geçiş/kalıcı en düşük (cam vekili = tema zemini, mutlak değer ölçülemedi): {tema_ozet}")
+          f"Y5 geçiş/kalıcı en düşük (cam vekili = tema zemini, mutlak değer ölçülemedi): {tema_ozet} · "
+          f"Y6 SK ölçülen camda kalıcı en düşük: {' · '.join(f'{b} {a} {v:.2f}' for (b, a), v in sk_en.items())} ≥ 4,5 · "
+          f"Y7 eski mürekkep V DOKUN {v_dokun:.2f} (kare 3,02) · V ONE {v_one:.2f} (kare 4,41)")
     return 0
 
 

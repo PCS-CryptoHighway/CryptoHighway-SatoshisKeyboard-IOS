@@ -423,8 +423,11 @@ struct LFAPlayView: View {
     /// (koyu temada beyaza, açık temada mürekkebe — sabit `.white` açık temada
     /// kaybolurdu, `kor_beyaz_guard`). Ölçüm 18 Pro: ≥ 6,4:1. Pasiflik ikonun sönüklüğü ve kapsülün
     /// dolgusuzluğuyla söylenir, yazının okunmazlığıyla değil.
+    /// #514 (x514 kare): pasif yazının karıştığı uç `rdlRayMurekkebi` — V'de metin #FFB000 olduğundan pasif ONE menekşesi
+    /// amberle bulanıyordu (#C9A0FF + #FFB000), alt yazı kalıcı 4,41–4,54:1. Uç koyu temalarda beyaz (M0 seçili hap
+    /// mürekkebi), Pro ve açık temalarda `rdlMetin` (bugünkü piksel). V ONE alt yazı 4,42 → 5,97 (model = kare ±0,02).
     private func lfaDugmeYazisi(_ tint: Color, active: Bool) -> Color {
-        active ? tint.opacity(0.95) : tint.mixCompat(with: Color.rdlMetin, by: 0.45)
+        active ? tint.opacity(0.95) : tint.mixCompat(with: Color.rdlRayMurekkebi, by: 0.45)
     }
 
     /// 2026-05-05 — User thesis (quitter gratitude) entegre: gerçek zihin
@@ -1780,15 +1783,16 @@ struct LFAPlayView: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
-                    .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
+                    .foregroundStyle(isActive ? Color.rdlRayMurekkebi : Color.rdlMetin.opacity(0.55))
                 Text(AppLocale.t("etiket.tap"))
-                    .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))
+                    .foregroundStyle(isActive ? Color.rdlRayMurekkebi.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))
                     // X60-548b — ray düğmesi ADI = `eylem` rolü (black; #513 Classic 9 pt = resmi CH, SK 10),
                     // alt yazının (rozet 10 pt bold) altında kalmaz; üçü aynı.
                     .rdlYazi(.eylem, punto: rayBaslikPuntosu)
                 }
                 // #457 (x457 Y5): alt yazı tema metninde — sabit `.white` Simple/Focus açık camında ≈ 1:1 kalıyordu; Pro aynı (FFFFFF).
-                actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)
+                // #514 (x514 kare): SEÇİLİYKEN ikon + ad + alt yazı `rdlRayMurekkebi` (göstergenin üstü; V 3,02 → 5,03). Pasif aynı.
+                actionSubLabel("lfa.action.tap.sub", active: isActive, tint: isActive ? Color.rdlRayMurekkebi : Color.rdlMetin)
             }
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
