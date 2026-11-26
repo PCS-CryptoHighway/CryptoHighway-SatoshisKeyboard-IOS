@@ -3,7 +3,7 @@
 
 Nöbetin okuduğu dört Swift dosyasının GEÇİCİ kopyası bozulur; nöbet `SK_X476_KOK=<kopya>` ile koşar ve beklenen
 yasayla KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı. KONTROL'ler yeşil kalır. M0 düzeltmenin GERİ ALINMIŞ hâlidir
-(dört dosya taban 6bacacb31, `git show` ile). M44–M52 + K4–K9: #527 (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
+(dört dosya taban 6bacacb31, `git show` ile). M44–M57 + K4–K12: #527 (M56–M57 · K11–K12: #526 mod dilimi) (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
 """
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 EFEKT = "CryptoHighway/Utils/EffectsSettings.swift"
 DOSYALAR = [ROUTER, KABUK, DURUM, EFEKT]
 TABAN = "6bacacb31"
+YENI = "CryptoHighway/SK/Dunyalar/SKAjanDunyasi.swift"  # kontrol için kopyada YENİ yazılır
 
 GUARD = "        guard !activePath.isEmpty else { yiginYazildi(activeTab, eski: []); return }\n"
 KOK_DILIM = "    @ObservedObject private var dilim = SKKabukDilimi.kok\n    private var durum: SKKabukDurumu { .ortak }\n"
@@ -93,6 +94,19 @@ MUTANTLAR = [
     ("M52 işleyicideki dize «{» sonraki gövde okumasını gizliyor", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
      "            SKCekmece(acik: $cekmeceAcik)\n            Color.clear.onAppear { print(\"{\") }\n"
      "            Text(durum.pilDegeri(.terminal, proCoin: \"\"))\n", "D5"),
+    # #527 denetci-3 ikinci RET: yorum ve dize tek geçişte ayrıştırılır.
+    ("M53 yorumdaki iki «\"\"\"» arasındaki gövde okuması", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            // örnek \"\"\"\n"
+     "            Text(durum.pilDegeri(.terminal, proCoin: \"\"))\n            // bitti \"\"\"\n", "D5"),
+    ("M54 raw dizeden sonra aynı satırda okuma", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Text(#\"a\"b\"#); Text(durum.pilDegeri(.terminal, proCoin: \"\"))\n", "D5"),
+    ("M55 raw dize aradeğerinde okuma", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Text(##\"a \\##(durum.pilDegeri(.terminal, proCoin: \"\")) b\"##)\n", "D5"),
+    # #526 notu (a): mod dilimi yalnız SKAjanDunyasi.swift'te gözlenir.
+    ("M56 kök mod dilimini gözlüyor", KABUK, KOK_DILIM,
+     KOK_DILIM + "    @ObservedObject private var modDilim = SKKabukDilimi.mod\n", "D8"),
+    ("M57 sekme mod dilimini tür çıkarımıyla gözlüyor", KABUK, SEKME_DILIM,
+     SEKME_DILIM + "    @ObservedObject private var modDilim: SKKabukDilimi = .mod\n", "D8"),
     ("M21 dilim sınıfı silindi", DURUM, "final class SKKabukDilimi: ObservableObject {", "final class SKKabukDilimiX: ObservableObject {", "D4"),
     ("M24 mod kaydı yine didSet'te", DURUM, "        didSet { modKaydiniErtele() }\n",
      "        didSet { yaz(SKDunya.terminal, mod.rawValue) }\n", "D6"),
@@ -144,6 +158,11 @@ KONTROLLER = [
      TRAIN + "        .onAppear { print(\"}\"); _ = durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
     ("K9 onChange perform: kapanışında okuma", KABUK, TRAIN,
      TRAIN + "        .onChange(of: dunya, perform: { _ in _ = durum.pilDegeri(.terminal, proCoin: \"\") })\n"),
+    ("K10 raw dizede «\\(» aradeğer değildir", KABUK, "            SKCekmece(acik: $cekmeceAcik)\n",
+     "            SKCekmece(acik: $cekmeceAcik)\n            Text(#\"a \\(durum.pilDegeri(.terminal, proCoin: \"\")) b\"#)\n"),
+    ("K11 mod dilimi yorumda anılır", KABUK, KOK_DILIM, "    // SKKabukDilimi.mod yalnız ajan dünyasında\n" + KOK_DILIM),
+    ("K12 mod dilimi kendi evinde (SKAjanDunyasi.swift)", YENI, None,
+     "struct SKAjanDunyasi: View {\n    @ObservedObject private var dilim = SKKabukDilimi.mod\n}\n"),
     ("K7 lekeli yöntem yalnız işleyiciden çağrılır", KABUK, TRAIN,
      TRAIN + "        .onChange(of: dunya) { _, _ in _ = pilEtiketi() }\n",
      "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
@@ -166,6 +185,10 @@ def kopya(hedef: Path) -> None:
 
 def bozul(kok: Path, dosya: str, eski: str | None, yeni: str | None) -> bool:
     p = kok / dosya
+    if dosya == YENI:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(yeni or "", encoding="utf-8")
+        return True
     if eski is None:
         p.unlink()
         return True

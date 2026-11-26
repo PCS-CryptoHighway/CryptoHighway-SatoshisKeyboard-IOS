@@ -42,6 +42,9 @@ bellekte tutulur, süreç içi her `UserDefaults` yazımında bayatlar (emsal `U
      AÇIK» kuralıyla (`object(forKey:) == nil ? true : bool(forKey:)`); değer yalnız nesil aynıysa yazılır; gözcü
      `UserDefaults.didChangeNotification` (`object: nil`, `queue: nil` → eşzamanlı) `bayraklariBayatla()` çağırır,
      o da nesli artırıp belleği boşaltır; gözcü ilk okumada kurulur (`_ = bayrakGozcusu`).
+  D8 MOD DİLİMİ TEK YERDE (#526 · #527) — `SKKabukDilimi.mod` (mod dilimi) yalnız `SKAjanDunyasi.swift`te gözlenir;
+     başka bir Swift dosyasında (`CryptoHighway/**`, yorum ve dize dışı) `SKKabukDilimi.mod` ya da
+     `: SKKabukDilimi = .mod` geçerse kırmızı — kök ya da sekme mod dilimini gözlerse her `mod` yazımında yeniden koşar.
   V1 ÖLÇÜLEBİLİRLİK — dört dosya okunur, gövdeler bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X476_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -58,7 +61,8 @@ ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 KABUK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 EFEKT = "CryptoHighway/Utils/EffectsSettings.swift"
-YASALAR = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "V1"]
+YASALAR = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "V1"]
+MOD_DILIMI_EVI = "SKAjanDunyasi.swift"
 
 KOK_IZINLI = {"dunyaIstegi", "dunyaIstegiAlindi", "bekleyenAcilisiKos", "altPil", "pilDegeri", "cipSec", "sec",
               "acikCipiKapat"}
@@ -91,37 +95,69 @@ def blok(t: str, bas: str) -> str:
 ISLEYICI = re.compile(r"\.(?:onChange|onReceive|onAppear|onDisappear|task)\b|\b(?:set|action|perform):\s*(?=\{)|\bButton\s*(?=[({])")
 
 
-def dizesiz(t: str) -> str:
-    """Dize içeriği `x` olur (satır sonları ve `\\( … )` aradeğerleri aynen): dizedeki `{` · `}` · `.task` sayılmaz,
-    aradeğerdeki okuma (`"\\(durum.pilDegeri(…))"`) görünür kalır."""
-    out, i, n = [], 0, len(t)
+def sozcuksuz(t: str) -> str:
+    """Swift metnini TEK geçişte ayrıştırır (#527 denetci-3): `//` ve iç içe `/* */` yorumları silinir (satır sonları
+    kalır); `"…"` · `\"\"\"…\"\"\"` · `#"…"#` · `##"…"##` dizelerinin içeriği `x` olur (# sayısıyla eşleşir). Aradeğer
+    (`\\(…)`, raw dizede `\\#(…)`) içi okunur ve yine ayrıştırılır. Yorumdaki tırnak dize açmaz, dizedeki `//` yorum açmaz."""
+    return _sozcuk(t, 0, False)[0]
+
+
+def _sozcuk(t: str, i: int, aradeger: bool) -> tuple[str, int]:
+    """`aradeger` ise eşsiz ilk `)`de durur (dize/yorum içindeki parantez sayılmaz); (çıktı, `)`in konumu)."""
+    out, n, d = [], len(t), 0
     while i < n:
-        uc = '"""' if t.startswith('"""', i) else ('"' if t[i] == '"' else "")
-        if not uc:
-            out.append(t[i])
+        c = t[i]
+        if t.startswith("//", i):
+            j = t.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if t.startswith("/*", i):
+            k, i = 1, i + 2
+            while i < n and k:
+                if t.startswith("/*", i):
+                    k, i = k + 1, i + 2
+                elif t.startswith("*/", i):
+                    k, i = k - 1, i + 2
+                else:
+                    if t[i] == "\n":
+                        out.append("\n")
+                    i += 1
+            out.append(" ")
+            continue
+        m = re.match(r'(#*)("{3}|")', t[i:i + 64]) if c in '#"' else None  # keşif süzgeci tek üç-tırnağı docstring sayar
+        if not m:
+            if aradeger and c == "(":
+                d += 1
+            elif aradeger and c == ")":
+                if d == 0:
+                    return "".join(out), i
+                d -= 1
+            out.append(c)
             i += 1
             continue
-        out.append(uc)
-        i += len(uc)
-        while i < n and not t.startswith(uc, i):
-            if uc == '"' and t[i] == "\n":
+        h, tirnak = m.group(1), m.group(2)
+        kapa, ara, kacis = tirnak + h, "\\" + h + "(", "\\" + h
+        out.append(m.group(0))
+        i += len(m.group(0))
+        while i < n:
+            if t.startswith(kapa, i):
+                out.append(kapa)
+                i += len(kapa)
                 break
-            if t.startswith("\\(", i):
-                son = kapanis_sonu(t, i + 1, "(", ")")
-                son = son if son > 0 else n - 1
-                out.append("\\" + dizesiz(t[i + 1:son + 1]))
+            if tirnak == '"' and t[i] == "\n":
+                break
+            if t.startswith(ara, i):
+                ic, son = _sozcuk(t, i + len(ara), True)
+                out.append(ara + ic + ")")
                 i = son + 1
                 continue
-            if t[i] == "\\" and i + 1 < n:
-                out.append("xx")
-                i += 2
+            if t.startswith(kacis, i) and i + len(kacis) < n:
+                out.append("x" * (len(kacis) + 1))
+                i += len(kacis) + 1
                 continue
             out.append("\n" if t[i] == "\n" else "x")
             i += 1
-        if t.startswith(uc, i):
-            out.append(uc)
-            i += len(uc)
-    return "".join(out)
+    return "".join(out), n
 
 
 def kapanis_sonu(t: str, j: int, ac: str, kapa: str) -> int:
@@ -141,7 +177,7 @@ def isleyicisiz(t: str) -> str:
     """Olay işleyicisi KAPANIŞLARI boşaltılır; argümanlar (`.onChange(of: …)`, `.task(id: …)`) gövdede kalır — onlar her
     gövdede okunur (argümandaki `perform:` / `action:` / `set:` kapanışı yine işleyicidir). `Button(… action: …) { … }`
     biçiminde arkadaki kapanış ETİKETTİR, gövdede koşar → boşaltılmaz; `Button { eylem } label: { … }` ve
-    `Button("x") { eylem }` biçiminde ilk kapanış eylemdir. Girdi `dizesiz` geçmiş olmalı."""
+    `Button("x") { eylem }` biçiminde ilk kapanış eylemdir. Girdi `sozcuksuz` geçmiş olmalı."""
     out, i = [], 0
     while True:
         m = ISLEYICI.search(t, i)
@@ -178,7 +214,6 @@ def isleyicisiz(t: str) -> str:
 def kok_pil_govde_okumalari(kokk: str) -> list[str]:
     """`SKKokKabuk`ta gövde zamanında (`body` + hesaplanan `var`) okunan `pilDegeri`; yöntemler zincirle izlenir
     (çağrı da parantezsiz başvuru da — `.map(pilF)`)."""
-    kokk = dizesiz(kokk)
     yontem: dict[str, str] = {}
     for m in re.finditer(r"\bfunc\s+(\w+)\s*\(", kokk):
         g = blok(kokk[m.start():], f"func {m.group(1)}(")
@@ -215,7 +250,7 @@ def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     try:
         router = yorumsuz((KOK / ROUTER).read_text(encoding="utf-8"))
-        kabuk = yorumsuz(dizesiz((KOK / KABUK).read_text(encoding="utf-8")))  # dizedeki `{` `}` `//` blok saymayı bozmaz
+        kabuk = sozcuksuz((KOK / KABUK).read_text(encoding="utf-8"))  # yorum + dize tek geçişte (#527)
         durum = yorumsuz((KOK / DURUM).read_text(encoding="utf-8"))
         efekt = yorumsuz((KOK / EFEKT).read_text(encoding="utf-8"))
     except OSError as e:
@@ -352,6 +387,19 @@ def main() -> int:
         yasa["D7"].append("gözcü `UserDefaults.didChangeNotification` (`object: nil`, `queue: nil`) → `bayraklariBayatla()` değil "
                           "(başka örnekten yazım kaçar ya da bayatlama geç gelir)")
 
+    # D8
+    mod_dilimi = re.compile(r"\bSKKabukDilimi\s*\.\s*mod\b|:\s*SKKabukDilimi\s*=\s*\.mod\b")
+    for f in sorted((KOK / "CryptoHighway").rglob("*.swift")):
+        if f.name == MOD_DILIMI_EVI:
+            continue
+        try:
+            t = sozcuksuz(f.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError) as e:
+            yasa["V1"].append(f"okunamadı: {f.relative_to(KOK)} ({e})")
+            continue
+        if mod_dilimi.search(t):
+            yasa["D8"].append(f"`{f.relative_to(KOK)}` `SKKabukDilimi.mod` gözlüyor — mod dilimi yalnız `{MOD_DILIMI_EVI}`te")
+
     return rapor(yasa)
 
 
@@ -367,7 +415,7 @@ def rapor(yasa: dict[str, list[str]]) -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · boş yığına yazım yok · kök ve dünya sekmesi yalnız kendi dilimini gözler · dilim okunan her alanı kapsar · mod kaydı karenin dışında · efekt bayrakları önbellekli, yazımda bayatlar")
+    print("✅ yeşil · boş yığına yazım yok · kök ve dünya sekmesi yalnız kendi dilimini gözler · dilim okunan her alanı kapsar · mod kaydı karenin dışında · efekt bayrakları önbellekli, yazımda bayatlar · mod dilimi yalnız ajan dünyasında")
     return 0
 
 
