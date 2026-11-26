@@ -17,6 +17,11 @@ izleyen `SKKabukDilimi.mod`; gözlem yaprakta (`SKAjanDunyaPaneli`), bütün `SK
   A4 DİLİM DOĞRU — `SKKabukDilimi` içinde `static let mod: SKKabukDilimi = SKKabukDilimi(SKKabukDurumu.ortak.$mod)`
      ve `var mod: SKMod { SKKabukDurumu.ortak.mod }` (tek kaynak; ikinci gerçeklik yok).
   A5 TETİK YERİNDE — `SKAjanDurumu` `.mod` eylemi `SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)` (gözlenen alan bu).
+  A6 YAZIM YERİNDE (#530) — `SKKabukDurumu.sec(_:_:)` `.terminal` dalında `mod = SKMod(rawValue: deger) ?? mod`
+     yazar; `sec` dosyada tek tanımlıdır, gövdede `mod` tek yerde yazılır, guard dışı `return` yoktur. Üç dosya
+     okunurken tek geçişli `maske()` yorumları (iç içe blok dahil) ve dize içeriklerini (düz, çok satırlı, `#` sayılı
+     ham) boşaltır, satırlar korunur. A5 ile zincir uçtan uca çivili: ajan `.mod` → `sec(.terminal, …)`
+     → `mod` → `$mod` dilimi → panel.
   V1 ÖLÇÜLEBİLİRLİK — üç dosya okunur, gövdeler bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X526_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -32,11 +37,99 @@ KOK = Path(os.environ.get("SK_X526_KOK") or Path(__file__).resolve().parents[2])
 DUNYA = "CryptoHighway/SK/Terminal/SKAjanDunyasi.swift"
 DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 AJAN = "CryptoHighway/SK/Terminal/SKAjanDurumu.swift"
-YASALAR = ["A1", "A2", "A3", "A4", "A5", "V1"]
+YASALAR = ["A1", "A2", "A3", "A4", "A5", "A6", "V1"]
+
+
+UC = '"' * 3  # üç tırnak dizgesi kaynakta yazılmaz: kod-suz.awk satırdaki üç tırnak sayısıyla docstring sayar (#527)
+
+
+def maske(t: str) -> str:
+    """Swift kaynağını tek geçişte maskeler (#530): `//` ve iç içe blok yorumlar, düz / çok satırlı / ham
+    (`#` sayılı) dize içerikleri boşluk olur; uzunluk ve satırlar korunur. Dize içi `\\(…)` araya koyma KOD
+    sayılır ve içindeki dizeler de maskelenir (yığınla)."""
+    o = list(t)
+    n = len(t)
+
+    def bosalt(a: int, b: int) -> None:
+        for k in range(a, min(b, n)):
+            if o[k] != "\n":
+                o[k] = " "
+
+    # yığın: ("kod", parantez derinliği) ya da ("dize", hash sayısı, çok satırlı mı)
+    yigin: list[tuple] = [("kod", 0)]
+    i = 0
+    while i < n:
+        ust = yigin[-1]
+        c = t[i]
+        if ust[0] == "kod":
+            if t.startswith("//", i):
+                j = t.find("\n", i)
+                j = n if j < 0 else j
+                bosalt(i, j)
+                i = j
+                continue
+            if t.startswith("/*", i):
+                d, j = 1, i + 2
+                while j < n and d:
+                    if t.startswith("/*", j):
+                        d, j = d + 1, j + 2
+                    elif t.startswith("*/", j):
+                        d, j = d - 1, j + 2
+                    else:
+                        j += 1
+                bosalt(i, j)
+                i = j
+                continue
+            h = 0
+            while i + h < n and t[i + h] == "#":
+                h += 1
+            if i + h < n and t[i + h] == '"':
+                cok = t.startswith(UC, i + h)
+                i += h + (3 if cok else 1)
+                yigin.append(("dize", h, cok))
+                continue
+            if h:
+                i += h
+                continue
+            if c == "(" and len(yigin) > 1:
+                yigin[-1] = ("kod", ust[1] + 1)
+            elif c == ")" and len(yigin) > 1:
+                if ust[1] == 0:
+                    yigin.pop()  # araya koyma bitti, dizeye dönülür
+                    i += 1
+                    continue
+                yigin[-1] = ("kod", ust[1] - 1)
+            i += 1
+            continue
+        _, h, cok = ust
+        kapa = (UC if cok else '"') + "#" * h
+        if t.startswith(kapa, i):
+            yigin.pop()
+            i += len(kapa)
+            continue
+        kac = "\\" + "#" * h
+        if t.startswith(kac, i):
+            j = i + len(kac)
+            if j < n and t[j] == "(":
+                bosalt(i, j + 1)
+                yigin.append(("kod", 0))
+                i = j + 1
+                continue
+            bosalt(i, j + 1)
+            i = j + 1
+            continue
+        if c == "\n" and not cok:
+            yigin.pop()  # kapanmamış tek satırlık dize: satır sonunda biter
+            i += 1
+            continue
+        if c != "\n":
+            o[i] = " "
+        i += 1
+    return "".join(o)
 
 
 def yorumsuz(t: str) -> str:
-    return "\n".join(s.split("//", 1)[0] for s in t.splitlines())
+    return maske(t)
 
 
 def blok(t: str, bas: str) -> str:
@@ -76,8 +169,9 @@ def main() -> int:
     yaprak = blok(dunya, "struct SKAjanDunyaPaneli: View {")
     dilim = blok(durum, "final class SKKabukDilimi: ObservableObject {")
     uygula = blok(ajan, "private func uygula(")
-    if not kok or not dilim or not uygula:
-        yasa["V1"].append("`SKAjanDunyasi` / `SKKabukDilimi` / `SKAjanDurumu.uygula` gövdesi bulunamadı")
+    sec = blok(durum, "func sec(_ dunya: SKDunya, _ deger: String) {")
+    if not kok or not dilim or not uygula or not sec:
+        yasa["V1"].append("`SKAjanDunyasi` / `SKKabukDilimi` / `SKAjanDurumu.uygula` / `SKKabukDurumu.sec` gövdesi bulunamadı")
         return rapor(yasa)
 
     d = sikis(dunya)
@@ -123,6 +217,17 @@ def main() -> int:
     if "case.mod(lethedef):SKKabukDurumu.ortak.sec(.terminal,hedef.rawValue)" not in sikis(uygula):
         yasa["A5"].append("ajanın `.mod` eylemi `SKKabukDurumu.ortak.sec(.terminal, hedef.rawValue)` değil — gözlenen alanla bağ koptu")
 
+    # A6 — sec(.terminal, …) modu yazar (dosya maskeli: yorum ve dize içeriği kod sayılmaz)
+    sg = sikis(sec)
+    if "elseifdunya==.terminal{mod=SKMod(rawValue:deger)??mod}" not in sg:
+        yasa["A6"].append("`SKKabukDurumu.sec(.terminal, …)` modu yazmıyor (`mod = SKMod(rawValue: deger) ?? mod`) — ajan tetiği gözlenen alana ulaşmaz")
+    if len(re.findall(r"\bfunc\s+sec\s*\(\s*_\s+dunya\s*:\s*SKDunya\s*,\s*_\s+deger\s*:\s*String\s*\)", durum)) != 1:
+        yasa["A6"].append("`sec(_:_:)` birden çok tanımlı (`#if` dalları?) — hangisinin derlendiği statik okunmaz")
+    if len(re.findall(r"(?<![\w.])(?:self\.)?mod\s*(?:[-+*/]?=)(?!=)", sec)) != 1:
+        yasa["A6"].append("`sec` gövdesinde `mod` birden çok yerde yazılıyor — terminal dalının yazımı ezilebilir")
+    if len(re.findall(r"\breturn\b", sec)) != 1:
+        yasa["A6"].append("`sec` gövdesinde guard dışı `return` var — terminal dalına ulaşılmayabilir")
+
     return rapor(yasa)
 
 
@@ -138,7 +243,7 @@ def rapor(yasa: dict[str, list[str]]) -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · Signal › SK·AI paneli modu kendi diliminden gözler · bütün kabuk gözlenmez · gözlem yaprakta · ajan tetiği yerinde")
+    print("✅ yeşil · Signal › SK·AI paneli modu kendi diliminden gözler · bütün kabuk gözlenmez · gözlem yaprakta · ajan tetiği yerinde · sec(.terminal) modu yazar")
     return 0
 
 
