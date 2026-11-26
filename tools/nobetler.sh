@@ -18,6 +18,11 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# #489-FILO-ORTAM:BAS — x25 bilinçli silme izni yalnız elle tek nöbet koşusunda; filo (kanca dahil) miras kalan
+# izni siler ve kendini işaretler (nöbet SK_NOBET_FILO altında SK_X25_SILME'yi yok sayar). Kalıcı izin = commit izi.
+unset SK_X25_SILME
+export SK_NOBET_FILO=1
+# #489-FILO-ORTAM:SON
 
 KIRMIZI=0
 KOSAN=0

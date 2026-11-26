@@ -1,3 +1,10 @@
+## 2026-11-26 · iOS #489 · `x25_olcer_aralik` sabit taban (874) → göreli / kanıtlı taban · dal `fix/489-goreli-taban` ← origin/sk 532786270 · **push yok** (iniş alfanın)
+
+- **Neden:** V1 VAKUM sabit sayıydı (900 → 886 → 874); her AX1 taşıma süpürmesi (`skTekSatir` → `skSatirSarar`) tabanı elle indiriyordu — iş + gevşetme fırsatı.
+- **Yeni kural (nöbet başında gerekçe):** K1 ÇAPA (8 dağınık dosya taramada + en az bir `skTekSatir`/`skSatirSarar`) · K2 DOSYA KAPSAMI (taranan ≥ %99 disk, disk ≥ %95 HEAD izlenen) · K3 DENGE (tek + sarar ≥ `merge-base HEAD origin/sk` toplamı − 0; taban git'ten okunamazsa ÖLÇÜLEMEDİ = kırmızı; bilinçli silme yalnız tek koşuluk `SK_X25_SILME="<n> #<issue>"`). Bugün: 874 + 180 = 1054 ≥ taban 1054, 1137 dosya.
+- **Mutasyon:** 14 → **34/34** (M14 yarım ağaç · M15 kör tarama · M16 sessiz silme · M17 taban yok · M18 biçimsiz izin · M19 dalda commit'li silme · M20/M21 K2 eşiğin hemen altı · M22 iniş sonrası (HEAD = origin/sk) commit'li silme · M23 nobetler.sh ortam bloğu · M24 izin > 20 · M25/M26 commit izi biçimsiz / sınır üstü · M27 filo işaretinde env izni kırmızı; Y1 taşıma · Y2 elle izin · Y3/Y4 eşik sınırında · Y5/Y6 commit izli silme yeşil). Nöbetin kendi kodu meta-mutasyonla sınandı (denetci-3 O1–O3 + O4 HEAD~1 dalı yok · O5 filo işareti yok sayılmaz · O6 `unset` yok): 6/6 öldü.
+- **Denetim eki (alfa 11-26):** HEAD = origin/sk ucunda taban HEAD~1 (kendine karşı ölçmez); yerel origin/sk 72 sa'ten eskiyse uyarı. Kalıcı izin commit izi `X25-Silme: <n> #<issue>`; `SK_X25_SILME` yalnız elle tek koşu — `tools/nobetler.sh` başta `unset` + `SK_NOBET_FILO=1`; izin toplamı ≤ 20.
+
 ## 2026-11-24 · TestFlight **2017** yüklendi (alfa 02924714) · aday origin/sk 5f402be50
 
 - **Yol:** tarama 11–15 + #459 vitrin (`TF-2017-kanit/x459-pop-vitrin/`) temiz → Reader 11-21 kuralı (söz verildiği gibi temiz → alfa yükler, #137). `scripts/testflight.sh` CHW_BUILD=2017, SK_API_BASE yerel ağ adresi. Filo 705/705 · ARCHIVE + EXPORT SUCCEEDED · «Upload succeeded» 03:15.
