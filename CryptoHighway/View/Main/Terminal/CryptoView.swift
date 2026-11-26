@@ -7,8 +7,38 @@
 
 import SwiftUI
 
-struct CryptoView: View {
-    @EnvironmentObject var marketVM: MarketViewModel
+/// #449 — Pro kökü. Fiyat ve uPnL modellerini `@EnvironmentObject` ile YALNIZ bu ince kabuk izler; gövdesi iki
+/// başvuruyu `CryptoView`e verir. `CryptoView` modelleri doğrudan izlemez (aynadan okur, `ProOrtuluAyna.swift`) ve
+/// başvurular değişmedikçe eşittir (`.equatable()`): tik bu kabuğu kurar, Pro gövdesini kurmaz.
+struct ProKoku: View {
+    @EnvironmentObject private var piyasaModeli: MarketViewModel
+    @EnvironmentObject private var pnlModeli: RealTimeViewModel
+
+    var body: some View {
+        CryptoView(piyasaModeli: piyasaModeli, pnlModeli: pnlModeli)
+            .equatable()
+    }
+}
+
+struct CryptoView: View, Equatable {
+    /// #449 — `MarketViewModel`in aynası (adlar aynı). Ekran örtülüyken (`onDisappear` → `ort()`) modelin tiki bu
+    /// gövdeyi kurmaz, okunan değer son görülendir; geri gelince (`onAppear` → `ac()`) canlıya döner.
+    @StateObject private var marketVM: ProPiyasaAynasi
+    /// #449 — eşitlik için tutulan başvurular; gövde bunlardan OKUMAZ (izlenmezler — okunan değer bayat kalırdı).
+    private let piyasaModeli: MarketViewModel
+    private let pnlModeli: RealTimeViewModel
+
+    init(piyasaModeli: MarketViewModel, pnlModeli: RealTimeViewModel) {
+        self.piyasaModeli = piyasaModeli
+        self.pnlModeli = pnlModeli
+        _marketVM = StateObject(wrappedValue: ProPiyasaAynasi(piyasaModeli))
+        _realTimeVM = StateObject(wrappedValue: ProPnlAynasi(pnlModeli))
+    }
+
+    nonisolated static func == (a: CryptoView, b: CryptoView) -> Bool {
+        a.piyasaModeli === b.piyasaModeli && a.pnlModeli === b.pnlModeli
+    }
+
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
@@ -23,7 +53,8 @@ struct CryptoView: View {
     static let sayfaTepesi = "pro.sayfaTepesi"
     /// X60-C #3 — tepe işareti (1 pt) + ScrollView örtük yığın aralığı (8 pt). Ölçüldü, tahmin değil.
     static let tepeIsaretiPayi: CGFloat = 9
-    @EnvironmentObject var realTimeVM: RealTimeViewModel
+    /// #449 — `RealTimeViewModel`in aynası (uPnL; equity yayını ≤ 10 Hz). Kural `marketVM` ile aynı.
+    @StateObject private var realTimeVM: ProPnlAynasi
     @EnvironmentObject var authVM: AuthViewModel
     /// Bağlamsal tutorial — ilk Pro girişinde coachmark turu (sim-notice'tan sonra).
     @EnvironmentObject var coachmark: TutorialCoordinator
@@ -770,6 +801,9 @@ struct CryptoView: View {
                     // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
                     // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
                     router.proSelectedCoin = selectedCoin
+                    // #449 — ekran geri geldi: aynalar canlıya döner (örtülüydüyse gövde bir kez canlı değerle kurulur).
+                    marketVM.ac()
+                    realTimeVM.ac()
                     // X256 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
                     if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
 
@@ -785,6 +819,10 @@ struct CryptoView: View {
                 }
                 .onDisappear {
                     marketVM.stop(sahip: "pro")
+                    // #449 — ekran örtüldü (itilen ekran / başka sekme): `stop` akışı yalnız sahibi Pro ise keser; Piyasa
+                    // sahipken tikler sürer. Aynalar son görülen değeri saklar, tik bu gövdeyi artık kurmaz.
+                    marketVM.ort()
+                    realTimeVM.ort()
                 }
                 .onChange(of: selectedCoin) { _, new in
                     // 2026-05-03 — selectedCoin değişimi router'a yazılır;
@@ -1150,7 +1188,7 @@ struct CryptoView: View {
 }
 
 #Preview {
-    CryptoView()
+    ProKoku()
 }
 
 // MARK: - Coin Select Sheet

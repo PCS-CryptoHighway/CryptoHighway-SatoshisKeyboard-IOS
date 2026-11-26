@@ -511,7 +511,7 @@ struct MainTabView: View {
                 // edilince true flip. Tab order: [LFA | Terminal | Pro].
                 if showProTab {
                     NavigationStack(path: $router.proPath) {
-                        CryptoView()
+                        ProKoku()   // #449: ince kabuk; Pro gövdesi `CryptoView` (örtülüyken tikle kurulmaz)
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }

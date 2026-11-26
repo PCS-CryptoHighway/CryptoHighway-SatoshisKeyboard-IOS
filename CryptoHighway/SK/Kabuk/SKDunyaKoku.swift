@@ -67,7 +67,7 @@ struct SKDunyaKoku: View {
                 SKKabukDurumu.ortak.dunyaKokuneGit(.terminal, pil: nil, router: router)
             })
         case (.pro, _):
-            CryptoView()
+            ProKoku()   // #449: ince kabuk; Pro gövdesi `CryptoView` (örtülüyken tikle kurulmaz)
         case (.keyboard, "legend"):
             // M3 (I4-K): Legend'in kökü artık VAR — boş kök, dürüst OFFLINE.
             SKLegendKoku()
