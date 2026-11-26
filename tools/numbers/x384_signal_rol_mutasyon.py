@@ -49,11 +49,11 @@ MUTANTLAR = [
      "    private var ok2: some View { Image(\"signalArrow\") }\n    var body: some View {\n        let b = SKMetinSozlesmesi.seritBasamaklari", "E5"),
     # B1 · ortak oran
     ("M13 Medium kendi boyunda", OL,
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n", "B1"),
+     "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
+     "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n", "B1"),
     ("M14 makro başlık yalnız kendi ölçeğiyle", OL,
-     "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
-     "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n", "B1"),
+     "Text(AppLocale.t(\"Macro\\nEnvironment\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
+     "Text(AppLocale.t(\"Macro\\nEnvironment\"))\n                    .rdlYazi(.kartBasligi)\n", "B1"),
     # B2 · merdiven
     # B3 · davranış
     # B4 · ölçü
@@ -78,6 +78,10 @@ MUTANTLAR = [
      "Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))\n                                .rdlYazi", "E7"),
     ("M60 ara sayı kısaltılır", OL, "Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni).skTekSatir()",
      "Text(verbatim: SKSayi.sayi(0.5, hane: 0, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni).skTekSatir()", "E7"),
+    ("M61 orta 0 çıplak Text(\"0\")'a döner (#475)", OL, "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni).skTekSatir()",
+     "Text(\"0\")\n                                .rdlYazi(.satirMetni).skTekSatir()", "V1"),
+    ("M62 orta 0 ondalıklı yazılır (#475)", OL, "Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))\n                                .rdlYazi",
+     "Text(verbatim: SKSayi.sayi(0.0, hane: 1, dil: AppLocale.paraDili))\n                                .rdlYazi", "E7"),
     ("M50 dizilim bloğu işaretsiz", OL, "    // UFUK-DIZILIM:SON\n", "", "V1"),
     ("M51 uzun ufuk etiketi satır eniyle", OL, "                    .skSozcukIdeali(AppLocale.t(\"signal.trendProbability\"))\n                Rectangle()\n                    .frame(height: 1)\n                    .foregroundStyle(Color.rdlMetin.opacity(0.1))\n                    .padding(.vertical, normalizeHeight(16))\n\n                ZStack(alignment: .center)",
      "                Rectangle()\n                    .frame(height: 1)\n                    .foregroundStyle(Color.rdlMetin.opacity(0.1))\n                    .padding(.vertical, normalizeHeight(16))\n\n                ZStack(alignment: .center)", "B5"),
@@ -107,8 +111,8 @@ MUTANTLAR = [
     ("M35 uç doğal en ölçekli kopyadan", TR, "                .environment(\\.skYaziOlcegi, 1)\n                .fixedSize()",
      "                .environment(\\.skYaziOlcegi, eksenOlcegi)\n                .fixedSize()", "E6"),
     ("M37 Medium kendi boyunu yazar", OL,
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .font(.headline)\n", "B1"),
+     "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
+     "Text(AppLocale.t(\"Medium\"))\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .font(.headline)\n", "B1"),
     ("M39 piksel payı düşer", TR, "ucDogal * $0 / 2 + piksel <= kart / 2", "ucDogal * $0 / 2 <= kart / 2", "E6"),
     ("M38 eksen ölçek bloğu işaretsiz", TR, "    // X384-OLCEK:SON\n", "", "V1"),
     # V1

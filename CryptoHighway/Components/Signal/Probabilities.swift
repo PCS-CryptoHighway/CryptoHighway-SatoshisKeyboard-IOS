@@ -73,7 +73,7 @@ struct Probabilities: View {
     /// Makro Ortam kartı (MTPI çubuğu).
     private func makroKarti(_ baslikOlcegi: CGFloat) -> some View {
             VStack {
-                Text("Macro\nEnvironment")
+                Text(AppLocale.t("Macro\nEnvironment"))
                     .rdlYazi(.kartBasligi)
                     .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
@@ -116,7 +116,7 @@ struct Probabilities: View {
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
-                            Text("0")
+                            Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
@@ -177,7 +177,7 @@ struct Probabilities: View {
     /// Orta ufuk kartı (MTPI halkası).
     private func ortaKarti(_ baslikOlcegi: CGFloat) -> some View {
             VStack {
-                Text("Medium")
+                Text(AppLocale.t("Medium"))
                     .rdlYazi(.kartBasligi)
                     .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
@@ -204,7 +204,7 @@ struct Probabilities: View {
                         leftProgress: mtpiLeft
                     )
                     VStack {
-                        Text("MTPI")
+                        Text(AppLocale.t("MTPI"))   // #475: ders terimi, iki tabloda da «MTPI» (çevrilmez); yine de uygulama dilinden çözülür
                             .rdlYazi(.kartBasligi)
                             .foregroundStyle(Color.rdlMetin)
                         Text(verbatim: Self.endeksMetni(signalVM.signalData?.mtpiValue))
@@ -261,7 +261,7 @@ struct Probabilities: View {
                         leftProgress: ltpiLeft
                     )
                     VStack {
-                        Text("LTPI")
+                        Text(AppLocale.t("LTPI"))   // #475: ders terimi, iki tabloda da «LTPI» (çevrilmez)
                             .rdlYazi(.kartBasligi)
                             .foregroundStyle(Color.rdlMetin)
                         Text(verbatim: Self.endeksMetni(signalVM.signalData?.ltpiValue))
