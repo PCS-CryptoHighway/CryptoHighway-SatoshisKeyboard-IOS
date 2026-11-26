@@ -20,7 +20,7 @@ I = "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift"
 DOSYALAR = None  # bütün CryptoHighway/SK ağacı kopyalanır (S3/S4 taraması)
 
 MUTASYONLAR = [
-    ("M1 Train yeniden çıplak saat kurar", T, "    @MainActor static var saat: SKSaat { SKOyunSaati.ortak.saat }\n", "    static let saat = SKSaat()\n"),
+    ("M1 Train yeniden çıplak saat kurar", T, "    @MainActor static var saat: SKSaat { SKOyunSaati.ortak.trainSaat }\n", "    static let saat = SKSaat()\n"),
     ("M2 simdi cihaz saatini doğrudan döner", T, "        let ms = saat.simdiEpochMs(cihazEpochMs: Int64(cihaz.timeIntervalSince1970 * 1000))\n        return Date(timeIntervalSince1970: TimeInterval(ms) / 1000)", "        return cihaz"),
     ("M3 bir Train dosyası ikinci saat doğurur", K, "    static func pencereKapandi(bitis: Date?, simdi: Date) -> Bool {", "    static let yerelSaat = SKSaat()\n    static func pencereKapandi(bitis: Date?, simdi: Date) -> Bool {"),
     ("M4 hizalama çağrısı kalkar (ilerleme servisi)", I, "Task { await SKOyunSaati.ortak.hizala() }", "Task { }"),
