@@ -352,7 +352,8 @@ def main() -> int:
         yasa["S7c"].append("etikette kesme / küçültme / sabit en olmamalı")
     # S8b
     if "let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)" not in grafik \
-            or "seriesContent(items: cizilen, yMin: yMin, pad: pad, renk: yonRenk)" not in grafik or grafik.count("seriesContent(") != 2:
+            or "let seyrek: [Candle] = Self.seyrekMumlar(cizilen, bas: domainStart, son: domainEnd, en: cizimAlaniEni)" not in grafik \
+            or "seriesContent(items: seyrek, yMin: yMin, pad: pad, renk: yonRenk)" not in grafik or grafik.count("seriesContent(") != 2:  # #440: kırpılan seri seyreltilip çizilir
         yasa["S8b"].append("seri görünen pencereye kırpılmadan çiziliyor (`pencereMumlari(items, bas: domainStart, son: domainEnd)`) — pencere kayınca çizgi sola taşar")
     if not re.search(r"static func pencereMumlari\(_ mumlar: \[Candle\], bas: Date, son: Date\) -> \[Candle\] \{.*?"
                      r"SKGrafikEksenIsaretleri\.pencereyeKirp\(mumlar\.map \{ SKGrafikEksenIsaretleri\.Nokta\(x: \$0\.openTime, y: \$0\.close\) \}, bas: b, son: s\)", grafik, re.S) \

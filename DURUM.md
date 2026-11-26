@@ -1,3 +1,12 @@
+## 2026-11-26 · iOS #440 · Piyasa grafiği: çizilen seri ekran çözünürlüğüne seyreltilir · dal `perf/440-grafik-seyrelt` ← origin/sk 179aed35d · **push yok** (iniş alfanın)
+- **Kök (#439 ölçümü):** canlı tik (~2 sn) animasyonunun her karesinde Swift Charts çizilen her nokta için `LineMark` + `AreaMark` kurar; «Süre» açılışta ≈ 1 200 nokta, çizim alanı ≈ 330 pt.
+- **Onarım:** `SKGrafikEksenIsaretleri.seyrelt` (saf kural) — zaman ekseni 2 pt'lik (çizgi kalınlığı) kovalara bölünür, her kovadan İLK · EN DÜŞÜK · EN YÜKSEK · SON kalır; kalan her nokta gerçek kapanış (ortalama / aradeğer yok), son (canlı) nokta hep kalır; kovalar mutlak zamana oturur (pencere kayınca seçim değişmez). `CandleStickGraph` seriyi `seyrekMumlar(cizilen, …, en: cizimAlaniEni)`den çizer; ölçek, inceleme ve güncel fiyat işareti tam veriden; tik animasyonu (Reader 09-14) aynen. Sınav serisinde 1 200 nokta → 506.
+- **Nöbet:** `x440_seyreltme_guard` (K swiftc 10 vaka, ürün kuralı · B bağ · A animasyon), mutasyon `x440_seyreltme_mutasyon.py` **18/18** + kontrol. `x420_sart_guard` S8b bağı yeni zincire uyarlandı (mutasyon 106/106). `x401_egri_gercek_guard` yeşil. Tam filo **706 nöbet, kırmızı yok** (taban 705 → 706).
+- **Build:** Release önce (179aed35d, ikili `59071cb9c403`) + sonra (`77c14654d488`) `** BUILD SUCCEEDED **`, `~/sk-data/dd-440`; kopyalar `~/sk-data/x440-{once,sonra}.app`.
+- **Perf: ÖLÇÜLEMEDİ — yük.** Eşli önce/sonra koşusu (Release, attach + Time Profiler) dört kilit penceresinde denendi; 1 dk yük ortalaması her ölçüm anında 98–307 (kabul sınırı 60) → iz alınmadı, sayı yok. ÷2 kabulü AÇIK. Gezinme aracı hazır: `CryptoHighwayUITests/Piyasa440Olcum.swift` (çekmece › PİYASA, sonra sorgusuz uyku; Release'te `-uiProbe` derlenmez).
+- **Kare:** aynı sim, 2,5 dk arayla önce ↔ sonra; ortak 06:08–06:14 bölümünde tepe / dipler aynı (yan yana montaj oturum scratchpad'inde, #440 yorumunda yol).
+- **Kilit:** #137 05:18–05:21 · 05:28–05:33 · 05:38–05:43 · 05:54–06:00 · 06:13–06:18 · 06:23–06:31 · 06:37–06:45 (son ikisi 456 sn: 6 dk sınırı 96 sn aşıldı — test uykusu bitmeden bırakılamadı).
+
 ## 2026-11-24 · TestFlight **2017** yüklendi (alfa 02924714) · aday origin/sk 5f402be50
 
 - **Yol:** tarama 11–15 + #459 vitrin (`TF-2017-kanit/x459-pop-vitrin/`) temiz → Reader 11-21 kuralı (söz verildiği gibi temiz → alfa yükler, #137). `scripts/testflight.sh` CHW_BUILD=2017, SK_API_BASE yerel ağ adresi. Filo 705/705 · ARCHIVE + EXPORT SUCCEEDED · «Upload succeeded» 03:15.
