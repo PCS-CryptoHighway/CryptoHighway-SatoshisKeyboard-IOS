@@ -253,6 +253,9 @@ extension EnvironmentValues {
 /// modifier (bir `View` uzantısı ortam okuyamaz). Zincir aynen.
 private struct RDLYaziUygulayici: ViewModifier {
     let rol: RDLYaziRolu
+    /// #513 — rolün tasarım puntosu yerine (yalnız punto; ağırlık · aralık · kasa rolden). `nil` → `rol.punto`.
+    var punto: CGFloat? = nil
+    private var puntoCarpani: CGFloat { punto.map { $0 / rol.punto } ?? 1 }
     @Environment(\.skYaziOlcegi) private var olcek
     /// X412 (TF 2017 son tarama ✗3): metin boyu uygulama açıkken değişince ekran «yarım uyuyordu» — mono / sistem
     /// puntosu (`Font.sinirliOlcek`) gövde çizilirken bir kez hesaplanır; bu modifier ortamı OKUMADIĞI için SwiftUI onu
@@ -272,7 +275,7 @@ private struct RDLYaziUygulayici: ViewModifier {
     func body(content: Content) -> some View {
         content
             .font(.rdlAile(rol.aile,
-                           normalize(rol.punto) * olcek,
+                           normalize(rol.punto) * olcek * puntoCarpani,
                            relativeTo: rol.stil,
                            weight: rol.agirlik))
             .tracking(rol.araliki * olcek * aralikCarpani)
@@ -292,6 +295,12 @@ extension View {
     /// Renk KOYMAZ (bkz. dosya başlığı: aksan bilerek çağıranda bırakıldı).
     func rdlYazi(_ rol: RDLYaziRolu) -> some View {
         modifier(RDLYaziUygulayici(rol: rol))
+    }
+
+    /// #513 — rol + YÜZEYE ÖZEL tasarım puntosu (ör. Classic LFA hap başlığı resmi CH 1.3 ile 9 pt, SK kabuğu `eylem` 10).
+    /// Ağırlık, harf aralığı, kasa ve ölçek rolün kendisinden; yalnız punto değişir.
+    func rdlYazi(_ rol: RDLYaziRolu, punto: CGFloat) -> some View {
+        modifier(RDLYaziUygulayici(rol: rol, punto: punto))
     }
 
     /// ÇERÇEVELİ/DOLU TUŞ ETİKETİNİN İÇ BOŞLUĞU — tek yer (sk-tus-etiket, 09-29).

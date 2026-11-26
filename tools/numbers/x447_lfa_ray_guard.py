@@ -38,6 +38,11 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
      arada temanın metin rengine doğru L ≥ 0,30'a açılır; geçiş `.animation(nil, value: …)` ile ANİMASYONSUZ.
   B1 BASILI HAP SOLMAZ — üç hap `LFAPressStyle(basiliOpaklik: Self.rayBasiliOpaklik)`, `rayBasiliOpaklik` 1.0
      (0,82 soluklaşma alt yazıyı 3,8–4,4:1'e düşürüyordu); `LFAPressStyle` opaklığı parametreden.
+  R1 RESMİ CH HAP BAŞLIĞI (#513, #450 ölçümü) — Classic'in referansı resmi CH 1.3 kabuğu: `LFAPlayView.swift:643,688,765`
+     TAP · ULTI · ONE/OMEG `.font(.system(size: normalize(9), weight: .black, design: .monospaced))`. Bizde üç hap adı
+     `.rdlYazi(.eylem, punto: rayBaslikPuntosu)`; `rayBaslikPuntosuClassic` 9; SK kabuğunda (kök ya da itilen) `eylem`
+     rolünün kendisi (10, SK yüzeyi değişmez); `rdlYazi(_:punto:)` yalnız puntoyu çarpar (`puntoCarpani`). Resmi CH dosyası
+     okunabiliyorsa üç başlığın puntosu ondan okunur ve 9 ile karşılaştırılır (yoksa ⚪ not, kırmızı değil).
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x447_lfa_ray_guard.py · Mutasyon: `x447_lfa_ray_mutasyon.py`.
@@ -50,6 +55,9 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 LFA = KOK / "CryptoHighway/View/Main/Game/LFAPlayView.swift"
+RDL = KOK / "CryptoHighway/Extensions&Enums/RDLYazi.swift"
+RESMI_CH = Path.home() / "Desktop/ch-repos/CryptoHighwayIOS/CryptoHighway/View/Main/Game/LFAPlayView.swift"
+BASLIK = ".rdlYazi(.eylem, punto: rayBaslikPuntosu)"
 CERCEVE = ".frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))"
 
 
@@ -64,7 +72,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "B1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "B1", "R1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -189,9 +197,10 @@ def main() -> int:
             yasa["A1"].append("alt yazı ortalı sarmıyor")
         if "* Self.rayOlcegi, relativeTo: rol.stil" not in ab or not re.search(r"\.tracking\(rol\.araliki[^\n]*\* Self\.rayOlcegi\)", ab):
             yasa["O1"].append("alt yazı tavanlı ölçeği almıyor (punto + aralık)")
-        if "normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi" not in ab \
-                or ".tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)" not in ab:
-            yasa["A2"].append("alt yazı başlıkla aynı boy (M0 `.lfab small` 9/11 oranı punto + aralığa uygulanmıyor)")
+        if "let olcu = rayBaslikPuntosu / rol.punto * Self.rayAltYaziOrani" not in ab \
+                or "normalize(rol.punto) * olcu * Self.rayOlcegi" not in ab \
+                or ".tracking(rol.araliki * olcu * Self.rayOlcegi)" not in ab:
+            yasa["A2"].append("alt yazı başlığın 9/11'i değil (M0 `.lfab small` oranı başlık puntosundan punto + aralığa uygulanmıyor)")
         if ".opacity(Self.rayAltYaziOpakligi)" not in ab:
             yasa["A2"].append("alt yazı ikincil değil (M0 opacity .8)")
         if "let rol = RDLYaziRolu.rozet" not in ab:
@@ -242,6 +251,45 @@ def main() -> int:
     except NameError:
         yasa["V1"].append("LFAPressStyle okunamadı")
 
+    # R1
+    resmi_not = ""
+    n_baslik = ray.count(BASLIK)
+    if n_baslik != 3:
+        yasa["R1"].append(f"üç hap adı yüzeyin başlık puntosunu almıyor ({n_baslik}/3 `{BASLIK}`)")
+    if ".rdlYazi(.eylem)" in ray:
+        yasa["R1"].append("rayda çıplak `.rdlYazi(.eylem)` (Classic'te 10 pt, resmi CH 9)")
+    mc = re.search(r"static let rayBaslikPuntosuClassic: CGFloat = ([0-9.]+)\b", t)
+    if not mc or float(mc.group(1)) != 9:
+        yasa["R1"].append("`rayBaslikPuntosuClassic` 9 değil (resmi CH 1.3 hap başlığı 9 pt)")
+    bb = yorumsuz(blok(ham, "// LFA-RAY-BASLIK:BAS", "// LFA-RAY-BASLIK:SON") or "")
+    if not bb:
+        yasa["V1"].append("LFA-RAY-BASLIK bloğu yok")
+    elif "(skKabukIcinde || skItilenEkran) ? RDLYaziRolu.eylem.punto : Self.rayBaslikPuntosuClassic" not in bb:
+        yasa["R1"].append("başlık puntosu kabuğa göre ayrılmıyor (SK `eylem.punto` · Classic 9)")
+    try:
+        rdl = yorumsuz(RDL.read_text(encoding="utf-8"))
+        if not re.search(r"case \.bolum, \.eylem, \.ad: return 10\b", rdl):
+            yasa["R1"].append("`eylem` rolü 10 değil — SK yüzeyleri ve öbür Classic eylem yerleri değişti")
+        if "normalize(rol.punto) * olcek * puntoCarpani," not in rdl \
+                or "private var puntoCarpani: CGFloat { punto.map { $0 / rol.punto } ?? 1 }" not in rdl:
+            yasa["R1"].append("`RDLYaziUygulayici` yüzey puntosunu uygulamıyor (`puntoCarpani`)")
+        if "modifier(RDLYaziUygulayici(rol: rol, punto: punto))" not in rdl:
+            yasa["R1"].append("`rdlYazi(_:punto:)` puntoyu uygulayıcıya geçirmiyor")
+    except OSError as e:
+        yasa["V1"].append(f"RDLYazi.swift okunamadı: {e}")
+    try:
+        rc = RESMI_CH.read_text(encoding="utf-8")
+        bul = re.findall(r'Text\((?:"TAP"|"ULTI"|lfaStore\.canOmegatsu \? "OMEG" : "ONE")\)\s*'
+                         r'\.font\(\.system\(size: normalize\(([0-9.]+)\), weight: \.black, design: \.monospaced\)\)', rc)
+        if len(bul) != 3:
+            yasa["R1"].append(f"resmi CH dosyasında üç hap başlığı bulunamadı ({len(bul)}/3) — çıpa bayat")
+        elif mc and any(float(x) != float(mc.group(1)) for x in bul):
+            yasa["R1"].append(f"Classic başlık {mc.group(1)} ≠ resmi CH {bul}")
+        else:
+            resmi_not = f" (resmi CH {'/'.join(bul)} okundu)"
+    except OSError:
+        resmi_not = " (⚪ resmi CH dosyası bu makinede yok — yalnız sabit denetlendi)"
+
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
         print("🔴 x447_lfa_ray")
@@ -249,7 +297,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 açık hap: opak dolgu + mürekkep · B1 basılı hap solmaz")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 açık hap: opak dolgu + mürekkep · B1 basılı hap solmaz · R1 Classic hap başlığı 9 = resmi CH{resmi_not}, SK eylem 10")
     return 0
 
 

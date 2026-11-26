@@ -229,12 +229,14 @@ struct LFAPlayView: View {
     /// onu "3.7S" yapardı. Renk `lfaDugmeYazisi` (pasif hâl de okunur).
     private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
         let rol = RDLYaziRolu.rozet
+        // #513: alt yazı başlığın 9/11'i — başlık Classic'te 9 (resmi CH), SK'de 10; rozet puntosundan başlığa göre ölçeklenir.
+        let olcu = rayBaslikPuntosu / rol.punto * Self.rayAltYaziOrani
         return Text(verbatim: metin)
             // #447: ray ölçeği (`rayOlcegi`) — rayın yazısı metin boyuyla `rayTavani`na kadar büyür, hap M0 kapsülü kalır.
             // #456: M0 `.lfab small` — alt yazı başlıktan KÜÇÜK (11 → 9 px, aralık 2 → 1,5) ve ikincil (opacity .8).
-            // Ad `eylem` 10 pt; alt yazı aynı oranla `rozet` × 9/11 (L ≈ 8,2 pt). AX1'de ray ölçeği ikisini birlikte büyütür.
-            .font(.rdlAile(rol.aile, normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
-            .tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)
+            // Ad `eylem` (Classic 9 · SK 10, #513); alt yazı adın 9/11'i (Classic L ≈ 7,4 · SK ≈ 8,2 pt). AX1'de ray ölçeği ikisini birlikte büyütür.
+            .font(.rdlAile(rol.aile, normalize(rol.punto) * olcu * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
+            .tracking(rol.araliki * olcu * Self.rayOlcegi)
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
             .opacity(Self.rayAltYaziOpakligi)
             // #443/#447: alt yazı kesilmez; sığmazsa sözcük arasından EN ÇOK iki satıra iner (ortalı), küçülmez.
@@ -258,6 +260,15 @@ struct LFAPlayView: View {
     static let rayAltYaziIcBosluk: CGFloat = 8
     /// #456 — M0 hap anatomisi: alt yazı / ad = 9 / 11 (`.lfab` 11 px, `.lfab small` 9 px), ikincil opaklık .8.
     static let rayAltYaziOrani: CGFloat = 9.0 / 11.0
+    // LFA-RAY-BASLIK:BAS
+    /// #513 — Classic hap başlığı (TAP · ULTI · ONE/OMEG) punto = resmi CH 1.3 (`LFAPlayView.swift:643,688,765`
+    /// `.font(.system(size: normalize(9), weight: .black, design: .monospaced))`, tracking 1,5). SK kabuğu `eylem` 10'da kalır.
+    static let rayBaslikPuntosuClassic: CGFloat = 9
+    /// Bu yüzeyin hap başlığı puntosu: Classic 9 · SK kabuğu (kök ya da itilen) `eylem` rolünün kendisi.
+    private var rayBaslikPuntosu: CGFloat {
+        (skKabukIcinde || skItilenEkran) ? RDLYaziRolu.eylem.punto : Self.rayBaslikPuntosuClassic
+    }
+    // LFA-RAY-BASLIK:SON
     static let rayAltYaziOpakligi: Double = 0.8
     /// #456 denetim: basılı hap SOLMAZ (yalnız küçülür) — `LFAPressStyle`ın 0,82 soluklaşması alt yazıyı 3,8–4,4:1'e
     /// düşürüyordu (DOKUN / ONE basılı). Basış hissi ölçek + animasyonla kalır.
@@ -1772,9 +1783,9 @@ struct LFAPlayView: View {
                     .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
                 Text(AppLocale.t("etiket.tap"))
                     .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))
-                    // X60-548b — ray düğmesi ADI = `eylem` rolü (10 pt black),
+                    // X60-548b — ray düğmesi ADI = `eylem` rolü (black; #513 Classic 9 pt = resmi CH, SK 10),
                     // alt yazının (rozet 10 pt bold) altında kalmaz; üçü aynı.
-                    .rdlYazi(.eylem)
+                    .rdlYazi(.eylem, punto: rayBaslikPuntosu)
                 }
                 // #457 (x457 Y5): alt yazı tema metninde — sabit `.white` Simple/Focus açık camında ≈ 1:1 kalıyordu; Pro aynı (FFFFFF).
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)
@@ -1826,7 +1837,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(
                         lfaStore.canUltimate ? Self.ultiAcik.murekkep : lfaDugmeYazisi(Color.brandAmber, active: false)
                     )
-                    .rdlYazi(.eylem)
+                    .rdlYazi(.eylem, punto: rayBaslikPuntosu)
                 }
                 actionSubLabel("lfa.action.ulti.sub",
                                active: lfaStore.canUltimate,
@@ -1915,7 +1926,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(
                         lfaStore.canOmegatsu ? Self.oneAcik.murekkep : lfaDugmeYazisi(Color.brandPurple, active: false)
                     )
-                    .rdlYazi(.eylem)
+                    .rdlYazi(.eylem, punto: rayBaslikPuntosu)
                     .contentTransition(.identity)
                 // İki hâl, iki GERÇEK: kapalıyken BEDELİ, açıkken PENCEREYİ söyler.
                 // V15 (2026-08-17): eski yorum "sayılar sunucu config'inden" diyordu
