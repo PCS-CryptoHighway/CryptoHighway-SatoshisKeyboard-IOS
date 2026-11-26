@@ -210,9 +210,47 @@ enum EffectsSettings {
     static let kMotion       = "fx.motion"
 
     /// Set edilmemişse default TRUE (mevcut davranış = hepsi açık).
+    ///
+    /// BELLEKTE ÖNBELLEK (#476, 2026-11-26; emsal `UygulamaDili.kod` #478): bayraklar gövdelerde okunur
+    /// (`AmbientNabiz.nabizAcik`, `RDLMotion.honest` …) ve her okuma bir `UserDefaults` sorgusuydu. SK Terminal
+    /// FUN ↔ RANKED geçişinin ağır karesinde (Release izi) TEK `AmbientNabiz` gövdesindeki `ambientOn` okuması
+    /// geçiş başına 2–4 ms tuttu — o karedeki uygulama işinin en büyük tek kalemi. Değer bellekte tutulur ve süreç
+    /// içi HER `UserDefaults` yazımında bayatlar (`@AppStorage` anahtarlı ayar ekranı, `removeObject`, başka örnek):
+    /// `UserDefaults.didChangeNotification` yazanın iş parçacığında EŞZAMANLI gelir — yazma döndüğünde önbellek
+    /// zaten bayattır, ayar düğmesi aynı karede geçerlidir. Okuma ile bayatlama yarışı nesil sayacıyla kapanır.
+    /// (Anahtarlar noktalı — `fx.ambient` — olduğu için KVO ile gözlenemez; bu anahtarları süreç dışından yazan yok.)
     private static func flag(_ key: String) -> Bool {
+        _ = bayrakGozcusu
+        bayrakKilidi.lock()
+        if let b = bayrakBellegi[key] {
+            bayrakKilidi.unlock()
+            return b
+        }
+        let okunan = bayrakNesli
+        bayrakKilidi.unlock()
+        // Kilit dışında okunur (yazım bildirimi kilidi beklerken UserDefaults kendi kilidini tutuyor olabilir).
         let d = UserDefaults.standard
-        return d.object(forKey: key) == nil ? true : d.bool(forKey: key)
+        let b = d.object(forKey: key) == nil ? true : d.bool(forKey: key)
+        bayrakKilidi.lock()
+        if bayrakNesli == okunan { bayrakBellegi[key] = b }
+        bayrakKilidi.unlock()
+        return b
+    }
+
+    private static let bayrakKilidi = NSLock()
+    nonisolated(unsafe) private static var bayrakBellegi: [String: Bool] = [:]
+    nonisolated(unsafe) private static var bayrakNesli: UInt64 = 0
+    /// Gözcü ilk okumada BİR KEZ kurulur (önbellek gözcüsüz dolmaz).
+    private static let bayrakGozcusu: NSObjectProtocol = NotificationCenter.default.addObserver(
+        forName: UserDefaults.didChangeNotification, object: nil, queue: nil
+    ) { _ in bayraklariBayatla() }
+
+    /// Bayrak önbelleğini düşürür; sıradaki okuma `UserDefaults`tan tazeler.
+    static func bayraklariBayatla() {
+        bayrakKilidi.lock()
+        bayrakNesli &+= 1
+        bayrakBellegi.removeAll(keepingCapacity: true)
+        bayrakKilidi.unlock()
     }
 
     static var quality: EffectQuality {

@@ -8,6 +8,12 @@
 //      UYUR. Ölçüm (xctrace attach + Time Profiler) bu uykuda yapılır: pencerede erişilebilirlik sorgusu yoktur
 //      (sorgu = uygulamada a11y anlık görüntüsü = yığına sızan iş).
 //  Adım satırları:  bas <etiket>  ·  nokta <dx> <dy>  ·  cek <dy1> <dy2>  ·  bekle <sn>  ·  kare <ad>  ·  agac <ad>  ·  yukari | asagi
+//  #476 (geçiş ölçümü): ölçüm penceresinde DOKUNUŞ gerekir ama uygulamanın ağacı sorgulanamaz. Üç adım eklenir:
+//    basvarsa <etiket>    — öğe varsa dokunur, yoksa geçer (açılış töreni)
+//    konum <ad> <etiket>  — etiketin merkezini (sorguyla, pencereden ÖNCE) adla saklar
+//    hazir                — «hazir» damgasını burada yazar; sonrası sorgusuz pencere (yalnız `bekle` + `sbnokta`)
+//    sbnokta <ad>         — saklı noktaya SpringBoard üstünden dokunur (koordinat SpringBoard'da çözülür; uygulamaya
+//                           a11y sorgusu gitmez, olay sentezi uygulamanın boşalmasını beklemez) + `damga.txt`ye epoch yazar
 //  `SK_KARE_DIZIN` kare / ağaç / damga klasörü · `SK_DIL` tr|en (varsayılan tr). Sahte veri YOK: yerel dev API, canlı besleme.
 //  Bulunamayan öğe «ölçülemedi» satırı basar ve testi düşürür (yanlış ekranda ölçüm alınmasın).
 //
@@ -54,6 +60,10 @@ final class Piyasa440Olcum: XCTestCase {
         }
         let dil = ortam["SK_DIL"] ?? "tr"
         let app = XCUIApplication()
+        let tahta = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        var konumlar: [String: CGPoint] = [:]
+        var damgalar = ""
+        var hazirYazildi = false
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil,
                                "-AppleLanguages", "(\(dil))", "-AppleLocale", dil == "tr" ? "tr_TR" : "en_US"]
         app.launch()
@@ -80,6 +90,34 @@ final class Piyasa440Olcum: XCTestCase {
                 guard s.count == 2 else { XCTFail("cek <dy1> <dy2>"); return }
                 app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: s[0]))
                     .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: s[1])))
+            case "basvarsa":
+                // Açılışta çıkabilen tören (başarım kartı) varsa kapatır; yoksa sessizce geçer. Tek anlık görüntü, kaydırma yok.
+                func ara(_ s: XCUIElementSnapshot) -> CGRect? {
+                    if s.label == deger, !s.frame.isEmpty { return s.frame }
+                    for c in s.children { if let f = ara(c) { return f } }
+                    return nil
+                }
+                if let kok = try? app.snapshot(), let e = ara(kok) {
+                    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: e.midX, dy: e.midY)).tap()
+                }
+            case "konum":
+                let s = deger.split(separator: " ", maxSplits: 1).map(String.init)
+                guard s.count == 2, let e = bul(app, s[1]) else {
+                    yaz("hata.txt", "konum öğesi yok: \(deger)\n\(app.debugDescription)")
+                    XCTFail("konum öğesi yok: \(deger)")
+                    return
+                }
+                konumlar[s[0]] = CGPoint(x: e.midX, y: e.midY)
+            case "hazir":
+                yaz("hazir.txt", "hazir \(Date().timeIntervalSince1970)\n")
+                hazirYazildi = true
+            case "sbnokta":
+                guard let n = konumlar[deger] else { XCTFail("saklı konum yok: \(deger)"); return }
+                let hedef = tahta.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: n.x, dy: n.y))
+                let t0 = Date().timeIntervalSince1970
+                hedef.tap()
+                damgalar += "\(deger) \(t0) \(Date().timeIntervalSince1970)\n"
+                yaz("damga.txt", damgalar)
             case "bekle":
                 Thread.sleep(forTimeInterval: Double(deger) ?? 1)
             case "kare":
@@ -95,7 +133,7 @@ final class Piyasa440Olcum: XCTestCase {
                 return
             }
         }
-        yaz("hazir.txt", "hazir \(Date().timeIntervalSince1970)\n")
+        if !hazirYazildi { yaz("hazir.txt", "hazir \(Date().timeIntervalSince1970)\n") }
         print("=== P440 hazir ===")
         // ÖLÇÜM PENCERESİ SORGUSUZDUR (543-b emsali): test yalnız uyur, uygulamanın ağacını sorgulamaz; Time Profiler bu
         // pencerede çalışan sürece attach ile bağlıdır. Test bitince koşucu uygulamayı kapatır.

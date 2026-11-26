@@ -46,7 +46,13 @@ struct SKKokKabuk: View {
     ///   `mod` ya da herhangi bir `altPil` değişimi kökü yeniden değerlendirir.
     ///   Kabul gerekçesi: ikisi de oyuncunun bilerek yaptığı düşük frekanslı
     ///   dokunuşla değişir (pil/mod seçimi), sıcak yolda yayın yok.
-    @ObservedObject private var durum = SKKabukDurumu.ortak
+    /// #476 (ölçüldü, Release): o kabul FUN ↔ RANKED geçişinde tutmadı — kök her `mod` yazımında yeniden koşup ortam
+    ///   kapanışlarını yeniden kuruyor, bütün ağaçta o anahtarları okuyan görünümler (geçiş başına 22 `SKBilgiDugmesi`)
+    ///   yeniden değerlendiriliyordu. Kök artık yalnız okuduğu DİLİMİ gözler (`SKKabukDilimi.kok`: dünya isteği +
+    ///   Train pili); `durum` gözlemsiz erişimdir, değerler aynı tek kaynaktan okunur. Train pili dilimin KENDİ
+    ///   alanından okunur (`dilim.trainPili`): gözlenen bağın kökte okunan bir property'si vardır (`kok_gozlem_guard`).
+    @ObservedObject private var dilim = SKKabukDilimi.kok
+    private var durum: SKKabukDurumu { .ortak }
 
     @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi
     @State private var cekmeceAcik = false
@@ -191,7 +197,7 @@ struct SKKokKabuk: View {
         // satırdır (`kok_gozlem_guard`; `.tabItem` etiketi sk-gezinme'de
         // gittiğinden `durum.mod` artık burada okunmaz — sol tuşun adını
         // `SKAltNavigator` kendi okur).
-        .onChange(of: durum.altPil[.train]) { _, _ in dunyaYanEtkileri() }
+        .onChange(of: dilim.trainPili) { _, _ in dunyaYanEtkileri() }
         .onDisappear {
             // Kök sökülürken (kabuk değişimi) Pro sürücüsü açık kalmasın.
             PriceTickService.shared.setProTabVisible(false)
@@ -678,7 +684,17 @@ private struct SKDunyaSekmesi: View {
     let tepe: Int
 
     @EnvironmentObject private var router: MainFlowRouter
-    @ObservedObject private var durum = SKKabukDurumu.ortak
+    /// #476: sekme yalnız KENDİ dünyasının dilimini gözler (pil değeri · açık çip · çip açılışı). Nesnenin tamamı
+    /// gözlenirken `mod` yazımı beş dünyanın `NavigationStack` gövdesini birden koşturuyordu (ölçüldü: geçiş başına 5).
+    @ObservedObject private var dilim: SKKabukDilimi
+    private var durum: SKKabukDurumu { .ortak }
+
+    init(dunya: SKDunya, tekrar: Int, tepe: Int) {
+        self.dunya = dunya
+        self.tekrar = tekrar
+        self.tepe = tepe
+        _dilim = ObservedObject(wrappedValue: SKKabukDilimi.dunya(dunya))
+    }
 
     private var pilDegeri: String {
         durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)

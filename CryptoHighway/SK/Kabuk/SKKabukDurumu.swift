@@ -21,6 +21,7 @@
 
 import Foundation
 import Combine
+import UIKit
 
 // MARK: - Kabuk modu
 
@@ -96,7 +97,34 @@ final class SKKabukDurumu: ObservableObject {
 
     /// `terminal` dünyasının modu — sol tuşun adı budur.
     @Published var mod: SKMod {
-        didSet { yaz(SKDunya.terminal, mod.rawValue) }
+        didSet { modKaydiniErtele() }
+    }
+
+    /// #476 · MOD KAYDI GEÇİŞ KARESİNİN DIŞINDA. `UserDefaults` yazımı ucuzdur ama ardından gelen İLK okuma cfprefsd
+    /// ile eşitlenir ve bellekteki dil önbelleğini (`UygulamaDili`, her yazımda bayatlar) düşürür. Kayıt `didSet`te
+    /// yazılırken FUN ↔ RANKED geçişinin ağır karesinde gövdelerdeki ayar okumaları bu bedeli ödüyordu (Release izi,
+    /// geçiş başına: `EffectsSettings.flag` 3,4 ms + `UygulamaDili.kod` 1,4 ms + `AppStorage` 0,9 ms — patlamanın ~%14'ü).
+    /// Kayıt kısa bir süre sonra yazılır; hızlı dizide yalnız SON değer yazılır; uygulama öne çıkmayı bırakırken
+    /// bekleyen kayıt hemen yazılır (kayıp yok). Değerin kendisi (`mod`) anında değişir — ekran beklemez.
+    static let modKayitErtelemesi: Duration = .milliseconds(300)
+    private var bekleyenModKaydi: Task<Void, Never>?
+    private var arkaPlanGozcusu: NSObjectProtocol?
+
+    private func modKaydiniErtele() {
+        bekleyenModKaydi?.cancel()
+        bekleyenModKaydi = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.modKayitErtelemesi)
+            guard !Task.isCancelled else { return }
+            self?.modKaydiniYaz()
+        }
+    }
+
+    /// Bekleyen mod kaydını HEMEN yazar (bekleyen yoksa hiçbir şey yapmaz).
+    func modKaydiniYaz() {
+        guard bekleyenModKaydi != nil else { return }
+        bekleyenModKaydi?.cancel()
+        bekleyenModKaydi = nil
+        yaz(SKDunya.terminal, mod.rawValue)
     }
 
     /// Öteki dünyaların pil değerleri (anahtar = `SKPilSecenegi.anahtar`).
@@ -177,6 +205,12 @@ final class SKKabukDurumu: ObservableObject {
                 proCoin = coin
                 proPiyasa = String(parca[1])
             }
+        }
+        // #476: ertelenen mod kaydı uygulama öne çıkmayı bırakırken beklemez (kayıp yok).
+        arkaPlanGozcusu = NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.modKaydiniYaz() }
         }
     }
 
@@ -349,5 +383,62 @@ extension MainFlowRouter {
         case .activity: if !activityPath.isEmpty { activityPath.removeAll() }
         case .pro:      if !proPath.isEmpty { proPath.removeAll() }
         }
+    }
+}
+
+// MARK: - Dar gözlem (#476)
+
+/// `SKKabukDurumu`nun bir DİLİMİNİ gözleyen ince yayıncı.
+///
+/// ═══ NİYE ═════════════════════════════════════════════════════════════════
+/// `@ObservedObject` nesnenin TAMAMINI gözler (DENETIM-M1B #53): `mod` yazılınca kabuğun kökü (`SKKokKabuk`) ve BEŞ
+/// dünyanın sekmesi (`SKDunyaSekmesi`) aynı karede yeniden değerlendiriliyordu. Kökün gövdesi her koşuda ortam
+/// kapanışlarını (`skSekmeSec` · `skCekmeceAc` · `skBilgiAc`) YENİDEN kurar; kapanış karşılaştırılamaz ⇒ ortam bütün
+/// ağaçta «değişti» sayılır ve o anahtarları okuyan her görünüm yeniden koşar. #476 ölçümü (Release, gövde sayacı,
+/// FUN ↔ RANKED geçişi başına): `SKBilgiDugmesi` 22 · `SKDunyaSekmesi` 5 · `SKKokKabuk` 1 · `SKSinyalSeridi` 1 —
+/// hiçbirinin girdisi modla değişmiyordu.
+///
+/// Dilim yalnız KENDİ değerleri değişince yayınlar. `@Published` yeni değeri `willSet`te yollar; dilim onu
+/// öncekiyle karşılaştırır ve değiştiyse `objectWillChange` gönderir — yani `ObservableObject`in kendi zamanlaması
+/// (yazımdan hemen önce), yalnız dar. Değerler yine `SKKabukDurumu.ortak`tan okunur: ikinci bir gerçeklik YOK.
+@MainActor
+final class SKKabukDilimi: ObservableObject {
+
+    /// Kökün dilimi: dünya isteği + Train pili (`SKKokKabuk` gövdesinin okuduğu iki alan).
+    static let kok: SKKabukDilimi = {
+        let d = SKKabukDurumu.ortak
+        return SKKabukDilimi(Publishers.CombineLatest(d.$dunyaIstegi, d.$altPil.map { $0[.train] })
+            .map { Kok(istek: $0, trainPili: $1) })
+    }()
+
+    /// Bir dünyanın dilimi: o dünyanın pil değeri + açık ray çipi + çip açılış sayacı (`SKDunyaSekmesi`).
+    static func dunya(_ dunya: SKDunya) -> SKKabukDilimi {
+        if let var_ = dunyalar[dunya] { return var_ }
+        let d = SKKabukDurumu.ortak
+        let pil: AnyPublisher<String?, Never>
+        switch dunya {
+        case .terminal: pil = d.$mod.map { Optional($0.rawValue) }.eraseToAnyPublisher()
+        case .pro:      pil = d.$proPiyasa.map { Optional($0) }.eraseToAnyPublisher()
+        default:        pil = d.$altPil.map { $0[dunya] }.eraseToAnyPublisher()
+        }
+        let yeni = SKKabukDilimi(Publishers.CombineLatest3(pil, d.$rayCipi.map { $0[dunya] }, d.$cipAcilisi.map { $0[dunya] })
+            .map { Dunya(pil: $0, cip: $1, acilis: $2) })
+        dunyalar[dunya] = yeni
+        return yeni
+    }
+
+    private static var dunyalar: [SKDunya: SKKabukDilimi] = [:]
+
+    /// Train pili — kök diliminin izlediği alan, aynı tek kaynaktan (`SKKabukDurumu.altPil`). Kök `onChange`i bunu okur.
+    var trainPili: String? { SKKabukDurumu.ortak.altPil[.train] }
+
+    private struct Kok: Equatable { let istek: SKDunya?; let trainPili: String? }
+    private struct Dunya: Equatable { let pil: String?; let cip: String?; let acilis: Int? }
+
+    private var abone: AnyCancellable?
+
+    private init<Y: Publisher>(_ yayin: Y) where Y.Output: Equatable, Y.Failure == Never {
+        // İlk değer aboneliğin kendisidir (değişim değil) → `dropFirst`.
+        abone = yayin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.objectWillChange.send() }
     }
 }
