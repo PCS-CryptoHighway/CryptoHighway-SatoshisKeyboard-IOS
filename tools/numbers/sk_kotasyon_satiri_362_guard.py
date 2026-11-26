@@ -19,7 +19,11 @@ satırını çizer: harf değişimi tek yerde değil bütün satırlarda olur (r
       init birebir aktarır (`self.etiket = etiket` · `self.deger = deger`), `EmptyView` init'i aynen geçirir;
       gölgeleme (`let etiket = …`, `{ etiket in`, `{ (etiket: String) in`) ve yeniden atama yok; `etiket ham:` gibi ayrı iç
       ad yok. `EmptyView` uzantısı (çağrıların çoğu bu yoldan, denetci-3 #362): tek init, gövdesi TEK `self.init(...)` ifadesi,
-      etiket/deger dönüşümsüz geçer.
+      etiket/deger dönüşümsüz geçer. Aşırı yükleme kapısı (ikinci RET, swiftc kanıtlı: ikinci init çağıranları dokunulmadan
+      kendine çeker): struct'ta tam 1 init · dosyada tam 1 `extension SKKotasyonSatiri` · CryptoHighway/** başka dosyada
+      `extension SKKotasyonSatiri|SKKotasyonCiftleri` ya da aynı adlı `func` 0 · `SKKotasyonCiftleri`/`Hucre` elle init 0 ·
+      dosyadaki her `self.init(` / `.init(` / `SKKotasyonSatiri(` / `Hucre(` çağrısında `etiket:` / `deger:` çıplak
+      (`etiket`/`deger`; çiftte `h.etiket`/`h.deger`).
   R · Y7 şerit rozeti: `SKTurDurumu.rozetRengi` gövdesi tam iki ifade (açık olmayan sefer kendi rengi · açık
       sefer `SKDefterSunum.durumRolu(…).renk` tablosu); erken dönüş / ölü kod / tabloyu atlayan dal yok. Rozet
       çağıranı `SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)`: `rozetRengi`ni atlayıp
@@ -81,6 +85,28 @@ def parantez(mk: str, j: int) -> int:
     return -1
 
 
+INIT = re.compile(r"(?<![.\w])init\s*[?!]?\s*[(<]")
+CAGRI_DESENI = re.compile(r"(?:\bself\.init|(?<![\w)\]])\.init|\bSKKotasyonSatiri(?:<[^<>()]*>)?|\bHucre)\s*\(")
+CIPLAK = {"etiket": {"etiket", "h.etiket"}, "deger": {"deger", "h.deger"}}
+YABANCI = re.compile(r"\bextension\s+(?:SKKotasyonSatiri|SKKotasyonCiftleri)\b|\bfunc\s+SKKotasyon(?:Satiri|Ciftleri)\b")
+
+
+def argumanlar(ic: str) -> list[tuple[str, str]]:
+    """Maskeli argüman metni → [(etiket, değer)] üst düzey virgülden bölünmüş (iç parantez/köşeli/süslü sayılır)."""
+    out, d, bas = [], 0, 0
+    for i, ch in enumerate(ic + ","):
+        if ch in "([{":
+            d += 1
+        elif ch in ")]}":
+            d -= 1
+        elif ch == "," and d == 0:
+            parca = ic[bas:i]
+            bas = i + 1
+            m = re.match(r"\s*(\w+)\s*:(.*)$", parca, re.S)
+            out.append((m.group(1), m.group(2)) if m else ("", parca))
+    return out
+
+
 def bitisik(x: str) -> str:
     return "".join(x.split())
 
@@ -105,7 +131,7 @@ def text_kanon(blok: str, kanon: dict[str, int], ad: str, hata: list[str]) -> in
 
 def main() -> int:
     hata: list[str] = []
-    olcu = {"satir": 0, "text": 0, "rozet": 0}
+    olcu = {"satir": 0, "text": 0, "rozet": 0, "init": 0, "tarama": 0}
 
     def yasa(harf: str, kosul: bool, ileti: str) -> None:
         if not kosul:
@@ -160,6 +186,39 @@ def main() -> int:
                 yasa("B", govde == EXT_INIT, f"EmptyView init gövdesi tek `self.init(...)` aktarımı değil: {govde[:120]}")
             else:
                 yasa("V", False, "EmptyView uzantısında `init(` bloğu bulunamadı")
+    # ── B · aşırı yükleme kapısı (denetci-3 #362 ikinci RET: ikinci init çağıranları dokunulmadan kendine çeker) ──
+    if s:
+        ms = d534.maske(s)
+        olcu["init"] = len(INIT.findall(d534.maske(yapi))) if yapi else 0
+        yasa("B", olcu["init"] == 1, f"struct SKKotasyonSatiri içinde {olcu['init']} init (tam 1; ikinci init aşırı yükleme yolu açar)")
+        ext = re.findall(r"(?m)^[ \t]*(?:\w+[ \t]+)*extension\s+SKKotasyonSatiri\b", ms)
+        yasa("B", len(ext) == 1, f"SKKotasyonSatiri.swift içinde {len(ext)} `extension SKKotasyonSatiri` (tam 1)")
+        yasa("B", not re.search(r"\bextension\s+SKKotasyonCiftleri\b", ms), "`extension SKKotasyonCiftleri` (hücre/çift için ikinci yol)")
+        cb = d534.blok(s, "struct SKKotasyonCiftleri: View")
+        if cb:
+            n = len(INIT.findall(d534.maske(cb)))
+            yasa("B", n == 0, f"SKKotasyonCiftleri / Hucre içinde {n} elle init (memberwise kalmalı)")
+        for m in CAGRI_DESENI.finditer(ms):
+            j = m.end() - 1
+            k = parantez(ms, j)
+            if k < 0:
+                continue
+            for ad, deger in argumanlar(ms[j + 1:k]):
+                if ad in CIPLAK and bitisik(deger) not in CIPLAK[ad]:
+                    hata.append(f"B SKKotasyonSatiri.swift:{satir_no(s, m.start())} `{ad}:` argümanı çıplak değil: `{' '.join(s[j + 1:k].split())[:90]}`")
+        yabanci = []
+        for f in sorted(CH.rglob("*.swift")):
+            if f == SATIR:
+                continue
+            try:
+                ham = f.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            if "SKKotasyon" in ham and YABANCI.search(d534.maske(ham)):
+                yabanci.append(str(f.relative_to(CH)))
+            olcu["tarama"] += 1
+        yasa("B", not yabanci, f"başka dosyada SKKotasyonSatiri/Ciftleri uzantısı ya da aynı adlı func: {yabanci}")
+        yasa("V", olcu["tarama"] > 100, f"CryptoHighway/** Swift taraması {olcu['tarama']} dosya (vakum)")
     # ── A · SKKotasyonCiftleri hücreleri (aynı dosya, aynı rol) ────────────
     if s:
         cift = d534.blok(s, "struct SKKotasyonCiftleri: View")
@@ -187,7 +246,7 @@ def main() -> int:
         print("\n".join(hata))
         print(f"🔴 sk_kotasyon_satiri_362: {len(hata)} ihlal")
         return 1
-    print(f"✅ sk_kotasyon_satiri_362: H {olcu['satir']} satırda harf dönüşümü 0 · A {olcu['text']} Text KANON (3+3 · çift 1+1) · B bağlama 2+2 + uzantı tek aktarım · "
+    print(f"✅ sk_kotasyon_satiri_362: H {olcu['satir']} satırda harf dönüşümü 0 · A {olcu['text']} Text KANON (3+3 · çift 1+1) · B bağlama 2+2 + uzantı tek aktarım · init {olcu['init']}+1 · {olcu['tarama']} Swift dosyasında yabancı uzantı 0 · "
           f"R rozetRengi {olcu['rozet']} ifade tablo + tek çağıran · V")
     return 0
 

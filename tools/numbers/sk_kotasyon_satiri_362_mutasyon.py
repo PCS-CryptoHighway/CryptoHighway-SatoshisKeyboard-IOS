@@ -27,6 +27,9 @@ TABLO = "return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefte
 ACIK = "        if sefer.durum != .acik { return sefer.durum.renk }\n"
 CAGRI = "SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)"
 EXT = "    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false) {\n        self.init("
+YENI = "CryptoHighway/SK/Bilesen/SKKotasyonKisa.swift"
+SON_INIT = "        self.ek = ek\n    }\n"
+YARDIMCI = "SKOkumaBirimi.bir(etiket), deger: deger, bilgi: nil, degerRengi: .rdlMetin, etiketSarar: false"
 EXT_HAM = "    init(etiket ham: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false) {\n"
 
 # (ad, dosya, eski, yeni, beklenen yasa | None = kontrol, 549 de koşsun mu)
@@ -67,6 +70,18 @@ MUTANTLAR = [
     ("Y7g ikinci renk kaynağı aynı dosyada", TUR, "    private var rozetRengi: Color {", "    var rozetYedek: Color { sefer.durum.renk }\n    private var rozetRengi: Color {", "R", True),
     ("Y7h rozetRengi #if DEBUG kopya", TUR, "    private var rozetRengi: Color {\n", "    private var rozetRengi: Color {\n        #if DEBUG\n        return sefer.durum.renk\n        #endif\n", "R", True),
     ("Y7i çağıran boşluklu durum .renk", TUR, CAGRI, "SKRozet(metin: rozetMetni, renk: (tur?.durum)?.renk ?? sefer.durum .renk, bicim: .cerceve)", "R", True),
+    ("Y8ε struct içi bağlamsal-where ikinci init (aşırı yükleme)", SATIR, SON_INIT,
+     SON_INIT + "\n    init(etiket: String, deger: String) where Ek == EmptyView {\n        self.init(etiket: " + YARDIMCI + ") { EmptyView() }\n    }\n", "B", False),
+    ("Y8ζ struct içi ikinci init (ek'li)", SATIR, SON_INIT,
+     SON_INIT + "\n    init(etiket: String, deger: String, @ViewBuilder ek: @escaping () -> Ek) {\n        self.init(etiket: " + YARDIMCI + ", ek: ek)\n    }\n", "B", False),
+    ("Y8η statik fabrika .init(etiket: yardımcı)", SATIR, SON_INIT,
+     SON_INIT + "\n    static func kisa(_ e: String, _ d: String) -> Self where Ek == EmptyView { .init(etiket: SKOkumaBirimi.bir(e), deger: d) }\n", "B", False),
+    ("Y8θ where'siz ikinci extension + init", SATIR, "// SK-KOTASYON-CIFTLERI:BAS",
+     "extension SKKotasyonSatiri {\n    init(etiket: String, deger: String, @ViewBuilder ek: @escaping () -> Ek) {\n        self.init(etiket: " + YARDIMCI + ", ek: ek)\n    }\n}\n\n// SK-KOTASYON-CIFTLERI:BAS", "B", False),
+    ("Y8ι başka dosyada extension init (lowercased)", YENI, None,
+     "import SwiftUI\n\nextension SKKotasyonSatiri where Ek == EmptyView {\n    init(etiket: String, deger: String) {\n        self.init(etiket: etiket.lowercased(), deger: deger, bilgi: nil, degerRengi: .rdlMetin, etiketSarar: false) { EmptyView() }\n    }\n}\n", "B", False),
+    ("Y8κ Hucre elle init dönüşümle", SATIR, "        var renk: Color = .rdlMetin\n    }",
+     "        var renk: Color = .rdlMetin\n        init(etiket: String, deger: String, bilgi: String? = nil, renk: Color = .rdlMetin) { self.etiket = SKOkumaBirimi.bir(etiket); self.deger = deger; self.bilgi = bilgi; self.renk = renk }\n    }", "B", False),
     ("VAKUM body adı değişti", SATIR, "    var body: some View {\n        if etiketSarar", "    var govde: some View {\n        if etiketSarar", "V", False),
     ("VAKUM bileşen adı değişti", SATIR, "struct SKKotasyonSatiri<Ek: View>: View {", "struct SKKotasyonSatiri2<Ek: View>: View {", "V", False),
     ("VAKUM rozetRengi adı değişti", TUR, "    private var rozetRengi: Color {", "    private var rozetRenk: Color {", "V", True),
@@ -104,11 +119,18 @@ def main() -> int:
             return 1
         for ad, dosya, eski, yeni, beklenen, y549 in MUTANTLAR:
             p = kopya / dosya
-            t = p.read_text(encoding="utf-8")
-            if eski not in t:
-                print(f"🔴 {ad}: çapa yok ({dosya})")
-                continue
-            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            if eski is None:
+                if p.exists():
+                    print(f"🔴 {ad}: yeni dosya zaten var ({dosya})")
+                    continue
+                t = None
+                p.write_text(yeni, encoding="utf-8")
+            else:
+                t = p.read_text(encoding="utf-8")
+                if eski not in t:
+                    print(f"🔴 {ad}: çapa yok ({dosya})")
+                    continue
+                p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
             try:
                 k, c = kos(NOBET, "SK_K362_KOK", kopya)
                 ek = ""
@@ -117,7 +139,10 @@ def main() -> int:
                     l5 = next((l for l in c5.splitlines() if "(l)" in l), c5.splitlines()[-1] if c5 else "")
                     ek = f"  │ 549: {'KIRMIZI' if k5 else ('yeşil' if beklenen is None else 'yeşil (KAÇIRDI)')} {l5.strip()[:90]}"
             finally:
-                p.write_text(t, encoding="utf-8")
+                if t is None:
+                    p.unlink()
+                else:
+                    p.write_text(t, encoding="utf-8")
             if beklenen is None:
                 ok = k == 0
             else:
