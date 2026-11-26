@@ -2,14 +2,14 @@ import Charts
 import SwiftUI
 
 /// #440 ikinci aşama — serinin GÖVDESİ: canlı tikin değiştirmediği noktalar ve ızgara çizgileri, ayrı bir `Chart`ta,
-/// canlı grafiğin (`PriceLineChart`) tam altında. Tik animasyonu (`.animation(veriHareketi, value: son kapanış)`) bu
-/// katmana UZANMAZ: tikte gövde bir kez kurulur, 0,22 sn boyunca her karede yeniden kurulmaz. Gövdeyi GERÇEKTEN değiştiren
-/// olaylar (yeni mum, ölçek, yön rengi, dolgunun başı) burada da aynı hareketle akar; pencere değişimi animasyonsuz.
-/// Eksenler canlı grafiğin İKİZİ (aynı işaretler, aynı sözler — burada görünmez): iki `Chart`ın çizim alanı üst üste oturur.
-struct GrafikGovdeKatmani: View {
+/// canlı grafiğin (`PriceLineChart`) çizim alanının tam altında. Tik animasyonu (`.animation(veriHareketi, value: son
+/// kapanış)`) bu katmana UZANMAZ ve katman son kapanışı hiç OKUMAZ: tikte girdileri aynı kalır (`Equatable`), gövde yeniden
+/// kurulmaz. Gövdeyi GERÇEKTEN değiştiren olaylar (yeni mum, ölçek, yön rengi, dolgunun başı) burada da aynı hareketle
+/// akar; pencere değişimi animasyonsuz. Eksen sözü / çentiği taşımaz (onlar canlı grafikte): çizim alanı çerçevesinin
+/// tamamıdır, çerçeve canlı grafiğin ölçülen çizim alanıdır; ızgara aynı işaretlerden (`ticks`, fiyatta `.automatic`).
+struct GrafikGovdeKatmani: View, Equatable {
     let govde: [Candle]
     let mumSayisi: Int
-    let sonKapanis: Double?
     let domain: ClosedRange<Date>
     let yDomain: ClosedRange<Double>
     let yMin: Double
@@ -20,15 +20,6 @@ struct GrafikGovdeKatmani: View {
     let govdeSonu: Date
     let veriHareketi: Animation?
     let ticks: [Date]
-    let sozlu: Set<Date>
-    let xLabelFormat: Date.FormatStyle
-    let bantEni: CGFloat
-    let dil: SKParaDili
-    let eksenHane: Int
-    let cizimAlaniBoyu: CGFloat
-    let eksenSozMurekkebi: CGFloat
-    let eksenSozBoyu: CGFloat
-    let sozsuzCentik: CGFloat
     let en: CGFloat
     let boy: CGFloat
 
@@ -45,36 +36,13 @@ struct GrafikGovdeKatmani: View {
         .animation(veriHareketi, value: renk)
         .animation(veriHareketi, value: dolguUstu)
         .chartXAxis {
-            AxisMarks(values: ticks) { v in
+            AxisMarks(values: ticks) { _ in
                 AxisGridLine()
-                if let d: Date = v.as(Date.self), sozlu.contains(d) {
-                    AxisTick().foregroundStyle(Color.clear)
-                    AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize().hidden().frame(width: 0) }
-                } else {
-                    AxisTick(length: sozsuzCentik).foregroundStyle(Color.clear)
-                }
             }
         }
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic) { v in
+            AxisMarks(position: .trailing, values: .automatic) { _ in
                 AxisGridLine()
-                AxisTick().foregroundStyle(Color.clear)
-                if let val: Double = v.as(Double.self) {
-                    let ortulu: Bool = SKGrafikEksenIsaretleri.fiyatEtiketiOrter(deger: val, fiyat: sonKapanis, aralik: yDomain.upperBound - yDomain.lowerBound,
-                                                                                 cizimBoyu: Double(cizimAlaniBoyu), sozBoyu: Double(eksenSozMurekkebi),
-                                                                                 etiketBoyu: Double(eksenSozBoyu + 2 * PriceLineChart.fiyatEtiketiDikeyPayi))
-                    AxisValueLabel {
-                        ZStack(alignment: .leading) {
-                            Color.clear
-                                .frame(width: bantEni, height: 0)
-                            if !ortulu {
-                                Text(SKSayi.eksen(val, dil: dil, hane: eksenHane)).hidden()
-                            }
-                        }
-                        .accessibilityHidden(true)
-                    }
-                        .font(.caption2)
-                }
             }
         }
         .frame(width: en, height: boy)

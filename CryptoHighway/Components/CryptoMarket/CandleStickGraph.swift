@@ -58,6 +58,9 @@ struct PriceLineChart: View {
     /// (`cizimAlaniEni` ≥ 1 pt kapılıdır; dikiş için yetmez) ve ekranın piksel ölçeği.
     @State private var cizimAlaniSolu: CGFloat = 0
     @State private var cizimAlaniTamEni: CGFloat = 0
+    /// Gövde katmanı (`GrafikGovdeKatmani`) eksen sözü taşımaz; çizim alanının grafiğin içindeki yerine, tam boyutunda oturur.
+    @State private var cizimAlani: CGRect = .zero
+    private static let grafikZemini: String = "sk.grafik.cizim"
     @Environment(\.displayScale) private var ekranOlcegi
 
     var body: some View {
@@ -245,6 +248,10 @@ struct PriceLineChart: View {
                         if abs(c.minX - cizimAlaniSolu) >= 0.01 { cizimAlaniSolu = c.minX }
                         if abs(c.width - cizimAlaniTamEni) >= 0.01 { cizimAlaniTamEni = c.width }
                     }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.grafikZemini)) } action: { c in
+                        if abs(c.minX - cizimAlani.minX) >= 0.01 || abs(c.minY - cizimAlani.minY) >= 0.01
+                            || abs(c.width - cizimAlani.width) >= 0.01 || abs(c.height - cizimAlani.height) >= 0.01 { cizimAlani = c }
+                    }
                 }
                 .chartBackground { proxy in
                     eksenSozleri(proxy: proxy, sozluler: sozluSirali, xLabelFormat: xLabelFormat)
@@ -292,16 +299,20 @@ struct PriceLineChart: View {
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxX } action: { x in
                     if abs(x - grafikSagi) >= 0.5 { grafikSagi = x }
                 }
-                // #440 ikinci aşama: serinin gövdesi + ızgara çizgileri, bu grafiğin tam altında (aynı çerçeve, ikiz eksenler).
-                .background {
-                    GrafikGovdeKatmani(
-                        govde: govde, mumSayisi: items.count, sonKapanis: items.last?.close,
-                        domain: domain, yDomain: yDomain, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu,
-                        maskeSolu: maskeSolu, govdeSonu: govdeSonu, veriHareketi: veriHareketi,
-                        ticks: ticks, sozlu: sozlu, xLabelFormat: xLabelFormat, bantEni: bantEni, dil: dil, eksenHane: eksenHane,
-                        cizimAlaniBoyu: cizimAlaniBoyu, eksenSozMurekkebi: eksenSozMurekkebi, eksenSozBoyu: eksenSozBoyu, sozsuzCentik: Self.sozsuzCentik,
-                        en: normalizeWidth(360), boy: cizimBoyu
-                    )
+                // #440 ikinci aşama: serinin gövdesi + ızgara çizgileri, bu grafiğin çizim alanının tam altında. `.equatable()`:
+                // tikte girdileri aynı kalır → gövde hiç yeniden kurulmaz.
+                .coordinateSpace(.named(Self.grafikZemini))
+                .background(alignment: .topLeading) {
+                    if cizimAlani.width >= 1, cizimAlani.height >= 1 {
+                        GrafikGovdeKatmani(
+                            govde: govde, mumSayisi: items.count,
+                            domain: domain, yDomain: yDomain, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu,
+                            maskeSolu: maskeSolu, govdeSonu: govdeSonu, veriHareketi: veriHareketi, ticks: ticks,
+                            en: cizimAlani.width, boy: cizimAlani.height
+                        )
+                        .equatable()
+                        .offset(x: cizimAlani.minX, y: cizimAlani.minY)
+                    }
                 }
                 .background {
                     GrafikFiyatEtiketi(symbol: symbol, olcu: true)

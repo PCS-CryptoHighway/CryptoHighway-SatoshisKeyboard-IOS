@@ -321,8 +321,7 @@ def main() -> int:
     # S7b
     if not re.search(r"AxisValueLabel \{\s*ZStack\(alignment: \.leading\) \{\s*Color\.clear\s*\.frame\(width: bantEni, height: 0\)\s*\.accessibilityHidden\(true\)\s*if !ortulu \{", grafik):
         yasa["S7b"].append("Y ekseni sözü bandın yer tutucusunu taşımıyor (en kuraldan · boyu 0) — bant etiketten dar kalır, AX1'de etiket sağdan taşar")
-    # #440 ikinci aşama: `bantEni` gövde katmanına da aynen geçer (`bantEni: bantEni`, ikiz eksen) → 2 + 2.
-    if grafik.count("ortulu") != 2 or grafik.count("AxisValueLabel {") != 2 or grafik.count("bantEni") != 4 or grafik.count("bantEni: bantEni") != 1:
+    if grafik.count("ortulu") != 2 or grafik.count("AxisValueLabel {") != 2 or grafik.count("bantEni") != 2:
         yasa["S7b"].append("yer tutucu örtme kuralına bağlanmış (örtülen sözde bant daralır) ya da Y ekseninde ikinci bir söz / bant var")
     if not re.search(r"let bantEni: CGFloat = CGFloat\(SKGrafikEksenIsaretleri\.etiketBantEni\(etiket: Double\(etiketEni\), soz: Double\(sozEni\), grafikSagi: Double\(grafikSagi\),\s*"
                      r"pencere: Double\(Normalize\.kullanilabilirGenislik\)\)\)", grafik):

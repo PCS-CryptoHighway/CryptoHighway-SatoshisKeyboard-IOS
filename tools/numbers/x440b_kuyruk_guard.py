@@ -20,10 +20,12 @@ Kesim: seri gövde (`GrafikGovdeKatmani`, tik animasyonu uzanmaz) + kuyruk (canl
      K7 bölünemeyen girdi → `nil` (kısa seri, ölçü yok, NaN, ters pencere, dikiş pencerenin solunda).
      K8 `dolguUstu`: en yüksek kapanışın çizim alanındaki oranı (üst kenar 0 · taban 1), kırpılır, okunamayan → 0.
   P  PİKSEL (macOS `ImageRenderer`, Swift Charts): aynı seri tek `Chart`ta (bölünmeden önceki çizim: dolgu serinin kendi
-     kutusunda) ve gövde + kuyruk iki `Chart`ta (ürün kuralıyla bölünür) çizilir; 6 seri × 3 ölçek, en büyük kanal farkı ≤ 3 / 255.
+     kutusunda) ve gövde + kuyruk iki `Chart`ta (ürün kuralıyla bölünür) çizilir; 6 seri × 3 ölçek, en büyük kanal farkı ≤ 3 / 255;
+     gövde (söz / çentik taşımayan `Chart`) çerçevesinin tamamını çizim alanı yapar, ızgarası canlı grafiğin işaretlerinde.
   B  BAĞ (`CandleStickGraph.swift` + `GrafikGovdeKatmani.swift`, yorumsuz): canlı `Chart` kuyruğu maskeyle çizer, ızgara
-     çizgisi taşımaz; gövde katmanı gövdeyi + ızgarayı çizer, ikiz eksen taşır, tik animasyonuna bağlı değildir, canlı
-     grafiğin tik animasyonunun DIŞINDA (`.background`) durur; dolgu çizim alanına hizalı, `dolguUstu`ndan başlar.
+     çizgisi taşımaz; gövde katmanı gövdeyi + ızgarayı çizer, `Equatable`dır ve son kapanışı okumaz (tikte yeniden
+     kurulmaz), canlı grafiğin tik animasyonunun DIŞINDA (`.background`), ölçülen çizim alanında durur; dolgu çizim alanına
+     hizalı, `dolguUstu`ndan başlar.
   A  ANİMASYON KALIR: `.animation(veriHareketi, value: items.last?.close)` ve `items.count` canlı grafikte yerinde.
   V  VAKUM — dosyalar okunur, swiftc koşar, kareler çizilir; okunamayan / koşmayan = 🔴.
 
@@ -156,6 +158,7 @@ func kural() {
 struct M { let t: Double; let c: Double; var gun: Date { Date(timeIntervalSince1970: t) } }
 enum Kat { case tek, govde, kuyruk }
 nonisolated(unsafe) var olculen = CGRect.zero
+nonisolated(unsafe) var govdeAlani = CGRect.zero
 
 @ChartContentBuilder func seri(_ m: [M], taban: Double, renk: Color, ustu: Double?) -> some ChartContent {
     ForEach(m, id: \.t) { n in
@@ -201,19 +204,23 @@ struct Grafik: View {
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 5)) { _ in
                 if kat != .kuyruk { AxisGridLine() }
-                AxisTick().foregroundStyle(kat == .govde ? Color.clear : Color.white)
-                AxisValueLabel { Text("12:34").opacity(kat == .govde ? 0 : 1) }
+                if kat != .govde {
+                    AxisTick().foregroundStyle(Color.white)
+                    AxisValueLabel { Text("12:34") }
+                }
             }
         }
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic) { v in
                 if kat != .kuyruk { AxisGridLine() }
-                AxisTick().foregroundStyle(kat == .govde ? Color.clear : Color.white)
-                if let d = v.as(Double.self) { AxisValueLabel { Text(String(format: "%.2f", d)).opacity(kat == .govde ? 0 : 1) }.font(.caption2) }
+                if kat != .govde {
+                    AxisTick().foregroundStyle(Color.white)
+                    if let d = v.as(Double.self) { AxisValueLabel { Text(String(format: "%.2f", d)) }.font(.caption2) }
+                }
             }
         }
-        .chartOverlay { p in GeometryReader { g in let r = g[p.plotFrame!]; let _ = (olculen = r); Color.clear } }
-        .frame(width: 360, height: 250)
+        .chartOverlay { p in GeometryReader { g in let r = g[p.plotFrame!]; let _ = (kat == .govde ? (govdeAlani = r) : (olculen = r)); Color.clear } }
+        .frame(width: kat == .govde ? alan.width : 360, height: kat == .govde ? alan.height : 250)
     }
 }
 
@@ -228,7 +235,7 @@ struct Grafik: View {
 }
 
 @MainActor func piksel() {
-    var enBuyuk = 0, cizilen = 0, bolunen = 0
+    var enBuyuk = 0, cizilen = 0, bolunen = 0, tamAlan = true
     var r = LCG(s: 4401)
     for (n, olcek, sik) in [(37, 3.0, false), (120, 3.0, false), (211, 2.0, false), (300, 3.0, true), (506, 3.0, true), (800, 2.0, true)] {
         var y = 62800.0
@@ -238,13 +245,14 @@ struct Grafik: View {
         let sure: Double? = sik ? kovaSuresi(m.first!.t, m.last!.t, alan.width) : nil
         if E.kuyrukBol(m.map(\.t), bas: m.first!.t, son: m.last!.t, alanSolu: alan.minX, alanEni: alan.width, olcek: olcek, kovaSuresi: sure) != nil { bolunen += 1 }
         guard let a = ciz(Grafik(m: m, kat: .tek, sure: sure, alan: alan, olcek: olcek), olcek),
-              let b = ciz(Grafik(m: m, kat: .kuyruk, sure: sure, alan: alan, olcek: olcek).background { Grafik(m: m, kat: .govde, sure: sure, alan: alan, olcek: olcek) }, olcek),
+              let b = ciz(Grafik(m: m, kat: .kuyruk, sure: sure, alan: alan, olcek: olcek).background(alignment: .topLeading) { Grafik(m: m, kat: .govde, sure: sure, alan: alan, olcek: olcek).offset(x: alan.minX, y: alan.minY) }, olcek),
               a.count == b.count, a.contains(where: { $0 > 150 }) else { continue }
         cizilen += 1
+        if govdeAlani != CGRect(x: 0, y: 0, width: alan.width, height: alan.height) { tamAlan = false }
         for i in 0..<a.count { enBuyuk = max(enBuyuk, abs(Int(a[i]) - Int(b[i]))) }
     }
-    yaz("P", cizilen == 6 && bolunen == 6 && enBuyuk <= 3)
-    print("pozet|\(cizilen) seri çizildi, \(bolunen) bölündü, en büyük kanal farkı \(enBuyuk) / 255")
+    yaz("P", cizilen == 6 && bolunen == 6 && enBuyuk <= 3 && tamAlan)
+    print("pozet|\(cizilen) seri çizildi, \(bolunen) bölündü, en büyük kanal farkı \(enBuyuk) / 255, gövdenin çizim alanı \(tamAlan ? "çerçevesinin tamamı" : "çerçevesinden FARKLI")")
 }
 
 @main struct Sinav { @MainActor static func main() { kural(); piksel() } }
@@ -317,21 +325,28 @@ def main() -> int:
                      r"if abs\(c\.width - cizimAlaniTamEni\) >= 0\.01 \{ cizimAlaniTamEni = c\.width \}", grafik) \
             or "@Environment(\\.displayScale) private var ekranOlcegi" not in grafik:
         hata.append("B çizim alanının ekrandaki sol kenarı / tam eni / piksel ölçeği ölçülmüyor (dikiş piksele oturamaz)")
-    ia, ib = grafik.find(".animation(veriHareketi, value: items.last?.close)"), grafik.find(".background {\n                    GrafikGovdeKatmani(")
-    if grafik.count("GrafikGovdeKatmani(") != 1 or ia < 0 or ib < ia or grafik.find(".frame(width: normalizeWidth(360), height: cizimBoyu)") > ib:
-        hata.append("B gövde katmanı canlı grafiğin altında değil (çerçeveden ve tik animasyonundan SONRA `.background { GrafikGovdeKatmani(…) }`)")
-    if not re.search(r"GrafikGovdeKatmani\(\s*govde: govde, mumSayisi: items\.count, sonKapanis: items\.last\?\.close,\s*"
+    ia, ib = grafik.find(".animation(veriHareketi, value: items.last?.close)"), grafik.find(".background(alignment: .topLeading) {\n                    if cizimAlani.width >= 1, cizimAlani.height >= 1 {\n                        GrafikGovdeKatmani(")
+    ic = grafik.find(".coordinateSpace(.named(Self.grafikZemini))")
+    if grafik.count("GrafikGovdeKatmani(") != 1 or ia < 0 or ib < ia or ic < 0 or ic > ib or grafik.find(".frame(width: normalizeWidth(360), height: cizimBoyu)") > ic:
+        hata.append("B gövde katmanı canlı grafiğin altında değil (çerçeveden ve tik animasyonundan SONRA `.background(alignment: .topLeading) { GrafikGovdeKatmani(…) }`)")
+    if not re.search(r"GrafikGovdeKatmani\(\s*govde: govde, mumSayisi: items\.count,\s*"
                      r"domain: domain, yDomain: yDomain, yMin: yMin, pad: pad, renk: yonRenk, dolguUstu: dolguUstu,\s*"
-                     r"maskeSolu: maskeSolu, govdeSonu: govdeSonu, veriHareketi: veriHareketi,\s*"
-                     r"ticks: ticks, sozlu: sozlu, xLabelFormat: xLabelFormat, bantEni: bantEni, dil: dil, eksenHane: eksenHane,\s*"
-                     r"cizimAlaniBoyu: cizimAlaniBoyu, eksenSozMurekkebi: eksenSozMurekkebi, eksenSozBoyu: eksenSozBoyu, sozsuzCentik: Self\.sozsuzCentik,\s*"
-                     r"en: normalizeWidth\(360\), boy: cizimBoyu\s*\)", grafik):
-        hata.append("B gövde katmanı canlı grafiğin ölçeğini / eksen girdilerini / çerçevesini aynen almıyor (ikiz olmaz)")
+                     r"maskeSolu: maskeSolu, govdeSonu: govdeSonu, veriHareketi: veriHareketi, ticks: ticks,\s*"
+                     r"en: cizimAlani\.width, boy: cizimAlani\.height\s*\)\s*\.equatable\(\)\s*\.offset\(x: cizimAlani\.minX, y: cizimAlani\.minY\)", grafik):
+        hata.append("B gövde katmanı canlı grafiğin ölçeğini / ızgara işaretlerini almıyor, çizim alanına oturmuyor ya da `.equatable()` değil (tikte yeniden kurulur)")
+    if not re.search(r"\.onGeometryChange\(for: CGRect\.self\) \{ \$0\.frame\(in: \.named\(Self\.grafikZemini\)\) \} action: \{ c in\s*"
+                     r"if abs\(c\.minX - cizimAlani\.minX\) >= 0\.01 \|\| abs\(c\.minY - cizimAlani\.minY\) >= 0\.01\s*"
+                     r"\|\| abs\(c\.width - cizimAlani\.width\) >= 0\.01 \|\| abs\(c\.height - cizimAlani\.height\) >= 0\.01 \{ cizimAlani = c \}", grafik):
+        hata.append("B çizim alanının grafik içindeki yeri / boyutu ölçülmüyor (gövde katmanı oturamaz)")
     if not re.search(r"LinearGradient\(\s*stops: \[\s*\.init\(color: renk\.opacity\(0\.22\), location: dolguUstu\),\s*\.init\(color: renk\.opacity\(0\), location: 1\),\s*\],\s*"
                      r"startPoint: \.top,\s*endPoint: \.bottom\s*\)\s*\)\s*\.alignsMarkStylesWithPlotArea\(\)", grafik):
         hata.append("B dolgu çizim alanına hizalı değil / `dolguUstu`ndan başlamıyor (iki katmanın dolgusu ayrışır)")
 
     # B — gövde katmanı
+    if not re.search(r"struct GrafikGovdeKatmani: View, Equatable \{", govde) or "static func ==" in govde:
+        hata.append("B gövde katmanı `Equatable` değil (ya da eşitliği elle yazılmış: bir girdi atlanabilir)")
+    if re.search(r"sonKapanis|\.last\b|\.close\b|@State|@Environment|@Observed|@Binding|\(\) ->", govde):
+        hata.append("B gövde katmanı son kapanışı / canlı veriyi okuyor ya da kendi durumu var (tikte yeniden kurulur)")
     if not re.search(r"Chart \{\s*seriesContent\(items: govde, yMin: yMin, pad: pad, renk: renk, dolguUstu: dolguUstu\)\s*"
                      r"\.mask \{ RectangleMark\(xStart: \.value\(\"Time\", maskeSolu\), xEnd: \.value\(\"Time\", govdeSonu\)\) \}\s*\}\s*"
                      r"\.chartXScale\(domain: domain\)\s*\.chartYScale\(domain: yDomain\)", govde) or govde.count("Mark(") != 1:
@@ -340,22 +355,12 @@ def main() -> int:
     if anim != ["nil, value: domain", "veriHareketi, value: mumSayisi", "veriHareketi, value: yDomain", "veriHareketi, value: renk", "veriHareketi, value: dolguUstu"] \
             or "withAnimation" in govde or ".transaction" in govde:
         hata.append("B gövde katmanının hareketi: pencere animasyonsuz; yalnız yeni mum · ölçek · yön rengi · dolgu başı akar (tike / son kapanışa BAĞLANMAZ)")
-    if not re.search(r"\.chartXAxis \{\s*AxisMarks\(values: ticks\) \{ v in\s*AxisGridLine\(\)\s*"
-                     r"if let d: Date = v\.as\(Date\.self\), sozlu\.contains\(d\) \{\s*AxisTick\(\)\.foregroundStyle\(Color\.clear\)\s*"
-                     r"AxisValueLabel \{ Text\(verbatim: xLabelFormat\.format\(d\)\)\.fixedSize\(\)\.hidden\(\)\.frame\(width: 0\) \}\s*"
-                     r"\} else \{\s*AxisTick\(length: sozsuzCentik\)\.foregroundStyle\(Color\.clear\)\s*\}\s*\}\s*\}", govde):
-        hata.append("B gövde katmanının saat ekseni ikiz değil (ızgara her işarette; çentik + söz yer tutucusu canlı grafikle aynı, görünmez)")
-    if not re.search(r"\.chartYAxis \{\s*AxisMarks\(position: \.trailing, values: \.automatic\) \{ v in\s*AxisGridLine\(\)\s*AxisTick\(\)\.foregroundStyle\(Color\.clear\)\s*"
-                     r"if let val: Double = v\.as\(Double\.self\) \{\s*"
-                     r"let ortulu: Bool = SKGrafikEksenIsaretleri\.fiyatEtiketiOrter\(deger: val, fiyat: sonKapanis, aralik: yDomain\.upperBound - yDomain\.lowerBound,\s*"
-                     r"cizimBoyu: Double\(cizimAlaniBoyu\), sozBoyu: Double\(eksenSozMurekkebi\),\s*"
-                     r"etiketBoyu: Double\(eksenSozBoyu \+ 2 \* PriceLineChart\.fiyatEtiketiDikeyPayi\)\)\s*"
-                     r"AxisValueLabel \{\s*ZStack\(alignment: \.leading\) \{\s*Color\.clear\s*\.frame\(width: bantEni, height: 0\)\s*"
-                     r"if !ortulu \{\s*Text\(SKSayi\.eksen\(val, dil: dil, hane: eksenHane\)\)\.hidden\(\)\s*\}\s*\}\s*\.accessibilityHidden\(true\)\s*\}\s*\.font\(\.caption2\)", govde) \
-            or govde.count("AxisGridLine()") != 2:
-        hata.append("B gövde katmanının fiyat ekseni ikiz değil (ızgara her işarette; söz yer tutucusu canlı grafikle aynı kural + punto, görünmez)")
+    if not re.search(r"\.chartXAxis \{\s*AxisMarks\(values: ticks\) \{ _ in\s*AxisGridLine\(\)\s*\}\s*\}\s*"
+                     r"\.chartYAxis \{\s*AxisMarks\(position: \.trailing, values: \.automatic\) \{ _ in\s*AxisGridLine\(\)\s*\}\s*\}", govde) \
+            or govde.count("AxisGridLine()") != 2 or "AxisTick" in govde or "AxisValueLabel" in govde:
+        hata.append("B gövde katmanının eksenleri: yalnız ızgara, canlı grafiğin işaretlerinde (`ticks` · fiyatta `.automatic`, sağda); söz / çentik taşımaz (çizim alanı çerçevesinin tamamı kalsın)")
     if not re.search(r"\.frame\(width: en, height: boy\)\s*\.allowsHitTesting\(false\)\s*\.accessibilityHidden\(true\)", govde):
-        hata.append("B gövde katmanı canlı grafiğin çerçevesinde değil / dokunuş ya da seslendirme alıyor")
+        hata.append("B gövde katmanı verilen çerçevede değil / dokunuş ya da seslendirme alıyor")
 
     # A — tik animasyonu kalır
     if "let veriHareketi: Animation? = RDLMotion.honest(RDLMotion.reveal)" not in grafik:
