@@ -350,6 +350,13 @@ struct LFAPlayView: View {
                 .frame(width: w, height: h)
                 .offset(x: (raySecimSirasi - CGFloat(yuva)) * (w + g))
                 .animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)
+                // LFA-RAY-GECIS (#457, denetci-3 ara kare d3b-…-c-1845ms): ULTI kapanınca hapın yazısı pasif renge ANINDA
+                // geçer (`.animation(nil, value: canUltimate)`), ama giden göstergesi 0,42 sn yazının altında kalıyordu →
+                // pasif amber alt yazı yarı saydam amberin üstünde 3,6:1 (ONE/OMEG penceresi kapanırken aynı kök).
+                // Gösterge yalnız SEÇİLİ yuvanın hapında görünür; görünürlük yazı rengiyle AYNI karede, animasyonsuz değişir
+                // (aynı transaction). Kayma korunur: gösterge varış hapına yay ile kayarak girer. Son durumlar aynı.
+                .opacity(raySecimSirasi == CGFloat(yuva) ? 1 : 0)
+                .animation(nil, value: activeActionSlot)
         }
         .frame(width: w, height: h)
         .clipShape(Capsule())
