@@ -42,9 +42,9 @@ bellekte tutulur, süreç içi her `UserDefaults` yazımında bayatlar (emsal `U
      AÇIK» kuralıyla (`object(forKey:) == nil ? true : bool(forKey:)`); değer yalnız nesil aynıysa yazılır; gözcü
      `UserDefaults.didChangeNotification` (`object: nil`, `queue: nil` → eşzamanlı) `bayraklariBayatla()` çağırır,
      o da nesli artırıp belleği boşaltır; gözcü ilk okumada kurulur (`_ = bayrakGozcusu`).
-  D8 MOD DİLİMİ TEK YERDE (#526 · #527) — `SKKabukDilimi.mod` (mod dilimi) yalnız `SKAjanDunyasi.swift`te gözlenir;
+  D8 MOD DİLİMİ TEK YERDE (#526 · #527) — `SKKabukDilimi.mod` (mod dilimi) yalnız `CryptoHighway/SK/Terminal/SKAjanDunyasi.swift`te gözlenir;
      başka bir Swift dosyasında (`CryptoHighway/**`, yorum ve dize dışı) `SKKabukDilimi.mod` ya da
-     `: SKKabukDilimi = .mod` geçerse kırmızı — kök ya da sekme mod dilimini gözlerse her `mod` yazımında yeniden koşar.
+     tür adı yazılmamış `.mod` (`ObservedObject(wrappedValue: .mod)`, `dilim: .mod`) geçerse kırmızı — kök ya da sekme mod dilimini gözlerse her `mod` yazımında yeniden koşar.
   V1 ÖLÇÜLEBİLİRLİK — dört dosya okunur, gövdeler bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X476_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -62,7 +62,7 @@ KABUK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 EFEKT = "CryptoHighway/Utils/EffectsSettings.swift"
 YASALAR = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "V1"]
-MOD_DILIMI_EVI = "SKAjanDunyasi.swift"
+MOD_DILIMI_EVI = "CryptoHighway/SK/Terminal/SKAjanDunyasi.swift"  # yol (aynı adlı başka dosya ev değildir)
 
 KOK_IZINLI = {"dunyaIstegi", "dunyaIstegiAlindi", "bekleyenAcilisiKos", "altPil", "pilDegeri", "cipSec", "sec",
               "acikCipiKapat"}
@@ -123,6 +123,14 @@ def _sozcuk(t: str, i: int, aradeger: bool) -> tuple[str, int]:
                         out.append("\n")
                     i += 1
             out.append(" ")
+            continue
+        rx = re.match(r"(#+)/", t[i:i + 64]) if c == "#" else None
+        if rx:  # regex literali `#/…/#` (# sayısıyla): içerik `x`, satır sonları kalır
+            kapa_rx = "/" + rx.group(1)
+            j = t.find(kapa_rx, i + len(rx.group(0)))
+            j = n if j < 0 else j
+            out.append(rx.group(0) + "".join("\n" if ch == "\n" else "x" for ch in t[i + len(rx.group(0)):j]) + kapa_rx)
+            i = j + len(kapa_rx)
             continue
         m = re.match(r'(#*)("{3}|")', t[i:i + 64]) if c in '#"' else None  # keşif süzgeci tek üç-tırnağı docstring sayar
         if not m:
@@ -387,18 +395,25 @@ def main() -> int:
         yasa["D7"].append("gözcü `UserDefaults.didChangeNotification` (`object: nil`, `queue: nil`) → `bayraklariBayatla()` değil "
                           "(başka örnekten yazım kaçar ya da bayatlama geç gelir)")
 
-    # D8
-    mod_dilimi = re.compile(r"\bSKKabukDilimi\s*\.\s*mod\b|:\s*SKKabukDilimi\s*=\s*\.mod\b")
+    # D8 — açık ad (`SKKabukDilimi.mod`, `: SKKabukDilimi = .mod`) VE tür adı yazılmamış üye (`ObservedObject(wrappedValue:
+    # .mod)`, `SKDunyaSekmesi(dilim: .mod)`). Yalın `.mod`: önünde tanımlayıcı / `)` / `]` / `?` / `!` / `"` yok (üye erişimi
+    # değil), ardından harf-rakam ya da `(` yok (`SKAjanEylem.mod(hedef)` ilişkili değerli başka bir case). Depoda bugün
+    # yalın `.mod` yalnız o case'tir (`SKAjan.swift:409`, `SKAjanDurumu.swift:101`). Satır başı zincir (`\n    .mod`) de
+    # sayılır: `mod` adlı bir değiştirici/özellik yok. Yasa `SKKabukDilimi` `static let mod` taşıdıkça açıktır.
+    statik = set(re.findall(r"\bstatic\s+(?:let|var|func)\s+(\w+)", dilim)) if dilim else set()
+    acik_ad = re.compile(r"\bSKKabukDilimi\s*\.\s*mod\b")
+    yalin = re.compile(r"(?<![A-Za-z0-9_)\]?!\"])\.mod(?![A-Za-z0-9_])(?!\s*\()")
     for f in sorted((KOK / "CryptoHighway").rglob("*.swift")):
-        if f.name == MOD_DILIMI_EVI:
+        yol = str(f.relative_to(KOK))
+        if yol == MOD_DILIMI_EVI:
             continue
         try:
             t = sozcuksuz(f.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError) as e:
-            yasa["V1"].append(f"okunamadı: {f.relative_to(KOK)} ({e})")
+            yasa["V1"].append(f"okunamadı: {yol} ({e})")
             continue
-        if mod_dilimi.search(t):
-            yasa["D8"].append(f"`{f.relative_to(KOK)}` `SKKabukDilimi.mod` gözlüyor — mod dilimi yalnız `{MOD_DILIMI_EVI}`te")
+        if acik_ad.search(t) or ("mod" in statik and yalin.search(t)):
+            yasa["D8"].append(f"`{yol}` `SKKabukDilimi.mod` gözlüyor — mod dilimi yalnız `{MOD_DILIMI_EVI}`te")
 
     return rapor(yasa)
 

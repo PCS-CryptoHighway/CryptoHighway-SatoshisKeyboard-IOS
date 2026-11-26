@@ -3,7 +3,7 @@
 
 Nöbetin okuduğu dört Swift dosyasının GEÇİCİ kopyası bozulur; nöbet `SK_X476_KOK=<kopya>` ile koşar ve beklenen
 yasayla KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı. KONTROL'ler yeşil kalır. M0 düzeltmenin GERİ ALINMIŞ hâlidir
-(dört dosya taban 6bacacb31, `git show` ile). M44–M57 + K4–K12: #527 (M56–M57 · K11–K12: #526 mod dilimi) (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
+(dört dosya taban 6bacacb31, `git show` ile). M44–M57 + K4–K12: #527 (M56–M59 · K11–K14: #526 mod dilimi) (kök `pilDegeri` yalnız olay işleyicisinde). Depoya YAZILMAZ. Bu dosya nöbet değildir.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ DURUM = "CryptoHighway/SK/Kabuk/SKKabukDurumu.swift"
 EFEKT = "CryptoHighway/Utils/EffectsSettings.swift"
 DOSYALAR = [ROUTER, KABUK, DURUM, EFEKT]
 TABAN = "6bacacb31"
-YENI = "CryptoHighway/SK/Dunyalar/SKAjanDunyasi.swift"  # kontrol için kopyada YENİ yazılır
+YENI = "CryptoHighway/SK/Terminal/SKAjanDunyasi.swift"  # kontrol için kopyada YENİ yazılır
 
 GUARD = "        guard !activePath.isEmpty else { yiginYazildi(activeTab, eski: []); return }\n"
 KOK_DILIM = "    @ObservedObject private var dilim = SKKabukDilimi.kok\n    private var durum: SKKabukDurumu { .ortak }\n"
@@ -107,6 +107,10 @@ MUTANTLAR = [
      KOK_DILIM + "    @ObservedObject private var modDilim = SKKabukDilimi.mod\n", "D8"),
     ("M57 sekme mod dilimini tür çıkarımıyla gözlüyor", KABUK, SEKME_DILIM,
      SEKME_DILIM + "    @ObservedObject private var modDilim: SKKabukDilimi = .mod\n", "D8"),
+    ("M58 sekme init'te tür adsız .mod gözlüyor", KABUK, SEKME_KUR,
+     "        _dilim = ObservedObject(wrappedValue: .mod)\n", "D8"),
+    ("M59 çağrı yerinde dilim: .mod", KABUK, "                    SKDunyaSekmesi(dunya: d,\n",
+     "                    SKDunyaSekmesi(dilim: .mod, dunya: d,\n", "D8"),
     ("M21 dilim sınıfı silindi", DURUM, "final class SKKabukDilimi: ObservableObject {", "final class SKKabukDilimiX: ObservableObject {", "D4"),
     ("M24 mod kaydı yine didSet'te", DURUM, "        didSet { modKaydiniErtele() }\n",
      "        didSet { yaz(SKDunya.terminal, mod.rawValue) }\n", "D6"),
@@ -163,6 +167,9 @@ KONTROLLER = [
     ("K11 mod dilimi yorumda anılır", KABUK, KOK_DILIM, "    // SKKabukDilimi.mod yalnız ajan dünyasında\n" + KOK_DILIM),
     ("K12 mod dilimi kendi evinde (SKAjanDunyasi.swift)", YENI, None,
      "struct SKAjanDunyasi: View {\n    @ObservedObject private var dilim = SKKabukDilimi.mod\n}\n"),
+    ("K13 başka türün ilişkili değerli .mod(…) case'i", KABUK, TRAIN,
+     TRAIN + "        .onChange(of: dunya) { _, _ in _ = SKAjanEylem.mod(.ranked); if case .mod(let m) = eylem { _ = m } }\n"),
+    ("K14 optional zincirde .mod üyesi", KABUK, TRAIN, TRAIN + "        .onChange(of: dunya) { _, _ in _ = taban?.mod.rawValue }\n"),
     ("K7 lekeli yöntem yalnız işleyiciden çağrılır", KABUK, TRAIN,
      TRAIN + "        .onChange(of: dunya) { _, _ in _ = pilEtiketi() }\n",
      "    private func pilEtiketi() -> String { durum.pilDegeri(.terminal, proCoin: \"\") }\n"),
