@@ -32,7 +32,7 @@ MUT = [
     ("M14 ikon yine üstte (büyüyünce)", "? AnyLayout(HStackLayout(spacing: normalizeWidth(4)))", "? AnyLayout(VStackLayout(spacing: normalizeHeight(2)))", "D1"),
     ("M15 bir hap uyarlanmaz", "                Self.rayUstDuzen {\n", "                Group {\n", "D1"),
     ("M16 hap boyu üç satır+ikon", "let boy = max(rayIkonKutusu, satir) + 2 + satir * 2 + 6", "let boy = rayIkonKutusu + 4 + satir * 3 + 4", "D1"),
-    ("M17 gösterge kaymaz (yer sabit)", ".offset(x: (raySecimSirasi - CGFloat(yuva)) * (w + g))", ".offset(x: 0)", "I1"),
+    ("M17 gösterge kaymaz (yer sabit)", ".offset(x: min(max(raySecimSirasi - CGFloat(yuva), -1), 1) * (w + g))", ".offset(x: 0)", "I1"),
     ("M18 gösterge hap boyunu aşar", "Capsule().fill(raySecimRengi(yuva))\n                .frame(width: w, height: h)", "Capsule().fill(raySecimRengi(yuva))\n                .frame(width: w * 1.4, height: h)", "I1"),
     ("M19 bir hap zeminsiz", "            .background { rayHapZemini(0) }\n", "", "I1"),
     ("M20 kayma animasyonu yok", ".animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)\n    }", ".transaction { $0.animation = nil }\n    }", "K1"),

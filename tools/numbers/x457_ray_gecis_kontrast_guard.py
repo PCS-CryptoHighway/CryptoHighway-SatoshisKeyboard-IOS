@@ -23,11 +23,17 @@ aynı karede, animasyonsuz değişir. Kayma korunur (varış hapında yay ile ka
   Y3 KALİBRASYON — model ölçülen kareyi yeniden üretir: (a) eski kural (gösterge her hapta görünür) ULTI kapanışında
      3,60 ± 0,15 verir (denetçinin karesi 3,60–3,63) — model hatayı GÖRÜR; (b) kalıcı ONE pasif alt yazı 4,70 ± 0,1
      (kare 4,69–4,71); (c) kapalı ULTI örtülü zemin rengi kareyle ±2 aynı (111, 84, 34).
+  Y4 BOŞ AN ≤ 50 ms (#457 denetim, denetci-3 + alfa) — görünürlük animasyonsuz olduğundan giden gösterge 1 karede
+     söner; varış göstergesi kırpılı alanın dışından kayarak gelir. ULTI ↔ ONE/OMEG (iki yuva) sıçramasında yol
+     2 × (w + g) → ≈ 111 ms hiçbir hapta gösterge yoktu. Uzaklık bir yuvaya sınırlı
+     (`min(max(raySecimSirasi - CGFloat(yuva), -1), 1) * (w + g)`) → her geçişte «hiçbir hapta gösterge
+     hap eninin ≥ %5'ini kaplamıyor» süresi ≤ 50 ms (aynı yay modeli, 1 ms adım).
+  Y5 ÖBÜR TEMALAR — aynı model `SKTema.palet`in bütün temalarında (Default, Simple, Focus, V, Highway, Phosphor,
+     Dojo, Ledger) palet koddan okunarak koşar. Cam rengi (`.ultraThinMaterial` + sahne) tema tokenında YOK →
+     cam vekili = tema `zemin` tokenı + hapın kendi pasif dolgusu. Kapı: her temada GEÇİŞİN en düşük kontrastı
+     KALICI durumların en düşüğünün altına inmez (− 0,005) — geçiş yeni bir okunmazlık doğurmaz. Mutlak değerler
+     raporlanır, kapı değildir: ölçülemedi — material camının tema başına rengi kodda token değil, kare yalnız Pro.
   V1 VAKUM — dosyalar okunur, çıpalar bulunur.
-
-Ölçülemedi (kapsam dışı değil, kanıt yolu yok): Simple / Focus / V / Default temalarının cam pikselleri (kareler
-yalnız Pro); Y2 bu temalarda koşmaz. Onarımın yapısal güvencesi her temada aynı: giden hapın yazısı, kendi
-göstergesi olmadan, kalıcı pasif hâlindeki zeminle aynı zemindedir.
 
 Koşum: python3 tools/numbers/x457_ray_gecis_kontrast_guard.py · Mutasyon: `x457_ray_gecis_kontrast_mutasyon.py`.
 """
@@ -119,7 +125,7 @@ def kolay(t: float, d=0.25) -> float:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
         tema = TEMA.read_text(encoding="utf-8")
@@ -134,7 +140,9 @@ def main() -> int:
     if zb is None:
         yasa["V1"].append("`rayHapZemini` yok")
         zb = ""
-    m = re.search(r"\.offset\(x: \(raySecimSirasi - CGFloat\(yuva\)\) \* \(w \+ g\)\)\s*"
+    mkirp = re.search(r"min\(max\(raySecimSirasi - CGFloat\(yuva\), -([0-9.]+)\), ([0-9.]+)\)", zb)
+    kirpik = float(mkirp.group(2)) if mkirp and mkirp.group(1) == mkirp.group(2) else None  # None = sınırsız
+    m = re.search(r"\.offset\(x: (?:\(raySecimSirasi - CGFloat\(yuva\)\)|min\(max\(raySecimSirasi - CGFloat\(yuva\), -[0-9.]+\), [0-9.]+\)) \* \(w \+ g\)\)\s*"
                   r"\.animation\(" + re.escape(YAY) + r", value: activeActionSlot\)(?P<sonra>(?:\s*\.[a-zA-Z]+\([^\n]*\))*)", zb)
     if not m:
         yasa["V1"].append("göstergenin yaylı `offset` zinciri bulunamadı")
@@ -168,59 +176,75 @@ def main() -> int:
         return rapor(yasa, None)
     alt_op, akt_op, pasif_kar = float(ma.group(1)), float(mk.group(1)), float(mk.group(2))
 
-    pm = re.search(r"case \.pro:\s*return SKPalet\((?P<g>[^)]*)\)", tema)
     mi = re.search(r'static let inkOnGold = Color\(hex: "([0-9A-Fa-f]{6})"\)', renk)
-    if not pm or not mi:
-        yasa["V1"].append("Pro paleti / `inkOnGold` okunamadı")
+    if not mi:
+        yasa["V1"].append("`inkOnGold` okunamadı")
         return rapor(yasa, None)
-    pal = dict(re.findall(r'(\w+): "([0-9A-Fa-f]{6})"', pm.group("g")))
-    try:
-        amber, mor, cyan, metin = (hexrgb(pal[k]) for k in ("amber", "menekse", "vurgu", "metin"))
-        metin_hex, mor_hex, amber_hex = pal["metin"], pal["menekse"], pal["amber"]
-    except KeyError as e:
-        yasa["V1"].append(f"Pro paletinde {e} yok")
+    murekkep_altin = hexrgb(mi.group(1))
+    paletler = {}
+    for ad, govde in re.findall(r"case \.(\w+):\s*return SKPalet\(([^)]*)\)", tema):
+        paletler[ad] = dict(re.findall(r'(\w+): "([0-9A-Fa-f]{6})"', govde))
+    gerekli = ("amber", "menekse", "vurgu", "metin", "zemin", "vurguUstu")
+    eksik = [a for a, p in paletler.items() if any(k not in p for k in gerekli)]
+    if "pro" not in paletler or len(paletler) < 9 or eksik:
+        yasa["V1"].append(f"`SKTema.palet` okunamadı ({len(paletler)} tema, eksik alan: {eksik})")
         return rapor(yasa, None)
-    murekkep = hexrgb(mi.group(1))
 
-    def acik_dolgu(h: str):
-        # LFAPlayView.acikHap (Pro: L ≥ 0,30 olduğu gibi · arada metne doğru 0,05 adımla açılır)
-        l = lum(hexrgb(h))
-        if l >= 0.30 or l <= 0.12:
-            return hexrgb(h)
-        o = 0.0
-        while o < 1 and lum(tuple(round(c) for c in karis(hexrgb(h), hexrgb(metin_hex), o))) < 0.30:
-            o += 0.05
-        return tuple(round(c) for c in karis(hexrgb(h), hexrgb(metin_hex), min(o, 1)))
+    dokun_tint_metin = 'actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)' in t
+    w_orani = 94.0 / 102.0  # hap eni / (en + aralık) — LFAPlayView rayHapGenislik 94 · rayHapAraligi 8
 
-    dolgu = {0: acik_dolgu(amber_hex), 2: acik_dolgu(mor_hex)}
-    renk_yuva = {0: amber, 1: cyan, 2: mor}
-    beyaz = metin
+    def model(pal):
+        renk_yuva = {0: hexrgb(pal["amber"]), 1: hexrgb(pal["vurgu"]), 2: hexrgb(pal["menekse"])}
+        metin = hexrgb(pal["metin"])
 
-    def yazi(yuva: int, slot: int, faz: bool):
-        """(ad rengi, ad α, alt yazı rengi, alt α, açık hap mı) — LFAPlayView hap gövdeleri."""
-        if yuva == 1:
-            if slot == 1:
-                return beyaz, akt_op, beyaz, akt_op * alt_op, False
-            return beyaz, 1.0, karis(beyaz, metin, pasif_kar), alt_op, False
-        if slot == yuva:  # açık hap: opak dolgu + koyu mürekkep
-            return murekkep, 1.0, murekkep, alt_op, True
-        pas = karis(renk_yuva[yuva], metin, pasif_kar)
-        if yuva == 2 and faz:
-            return pas, 1.0, beyaz, akt_op * alt_op, False
-        return pas, 1.0, pas, alt_op, False
+        def acik_hap(h: str):
+            # LFAPlayView.acikHap — (dolgu, mürekkep)
+            l = lum(hexrgb(h))
+            if l >= 0.30:
+                return hexrgb(h), murekkep_altin
+            if l <= 0.12 or lum(metin) <= l:
+                return hexrgb(h), hexrgb(pal["vurguUstu"])
+            o = 0.0
+            while o < 1 and lum(tuple(round(c) for c in karis(hexrgb(h), metin, o))) < 0.30:
+                o += 0.05
+            return tuple(round(c) for c in karis(hexrgb(h), metin, min(o, 1))), murekkep_altin
 
-    def kare_en_dusuk(cam, yuva, bas, son, faz, t_s, gorunur_var, gorunur_anlik, yazi_anlik_y):
-        sira = bas + (son - bas) * yay(t_s)
-        o = abs(sira - yuva)
-        w_orani = 94.0 / 102.0  # hap eni / (en + aralık) — LFAPlayView rayHapGenislik 94 · rayHapAraligi 8
+        acik = {0: acik_hap(pal["amber"]), 2: acik_hap(pal["menekse"])}
+
+        def yazi(yuva: int, slot: int, faz: bool):
+            """(ad rengi, ad α, alt yazı rengi, alt α, açık hap mı) — LFAPlayView hap gövdeleri."""
+            if yuva == 1:  # DOKUN: ad + alt yazı `rdlMetin` (alt yazı tint'i koddan, `dokun_tint`)
+                beyaz = metin if dokun_tint_metin else (255.0, 255.0, 255.0)
+                if slot == 1:
+                    return metin, akt_op, beyaz, akt_op * alt_op, False
+                return metin, 1.0, karis(beyaz, metin, pasif_kar), alt_op, False
+            if slot == yuva:  # açık hap: opak dolgu + mürekkep
+                return acik[yuva][1], 1.0, acik[yuva][1], alt_op, True
+            pas = karis(renk_yuva[yuva], metin, pasif_kar)
+            if yuva == 2 and faz:
+                return pas, 1.0, metin, akt_op * alt_op, False
+            return pas, 1.0, pas, alt_op, False
+        return renk_yuva, acik, yazi
+
+    def uzaklik(bas, son, yuva, ts, kirp):
+        a, b = bas - yuva, son - yuva
+        if kirp is not None:
+            a, b = max(-kirp, min(kirp, a)), max(-kirp, min(kirp, b))
+        return a + (b - a) * yay(ts)  # offset modifier'ının DEĞERİ yaylanır
+
+    def gosterge_a(yuva, bas, son, ts, gorunur_var, gorunur_anlik):
         if not gorunur_var:
-            a_ind = op[yuva]
-        elif gorunur_anlik:
-            a_ind = op[yuva] if son == yuva else 0.0
-        else:  # görünürlük dış yayla söner
-            hedef = 1.0 if son == yuva else 0.0
-            onceki = 1.0 if bas == yuva else 0.0
-            a_ind = op[yuva] * (onceki + (hedef - onceki) * min(max(yay(t_s), 0), 1))
+            return op[yuva]
+        if gorunur_anlik:
+            return op[yuva] if son == yuva else 0.0
+        hedef = 1.0 if son == yuva else 0.0
+        onceki = 1.0 if bas == yuva else 0.0
+        return op[yuva] * (onceki + (hedef - onceki) * min(max(yay(ts), 0), 1))
+
+    def kare_en_dusuk(md, cam, yuva, bas, son, faz, ts, gorunur_var, gorunur_anlik, kirp, yazi_anlik_y):
+        renk_yuva, acik, yazi = md
+        o = abs(uzaklik(bas, son, yuva, ts, kirp))
+        a_ind = gosterge_a(yuva, bas, son, ts, gorunur_var, gorunur_anlik)
         zeminler = []
         if o > 1e-6 or a_ind == 0:
             zeminler.append(cam)
@@ -230,58 +254,118 @@ def main() -> int:
             zeminler.append(cam)
         yeni = yazi(yuva, son, faz)
         eski = yazi(yuva, bas, False)
-        f = 1.0 if yazi_anlik_y else kolay(t_s)
+        f = 1.0 if yazi_anlik_y else kolay(ts)
         en_dusuk = 99.0
         for z in zeminler:
-            # açık hap dolgusu (opak) — yazı geçişi animasyonluysa dolgu da sönerek gider/gelir
             a_d = (1.0 if yeni[4] else 0.0) * f + (1.0 if eski[4] else 0.0) * (1 - f)
-            zz = ust(dolgu[yuva], a_d, z) if yuva in dolgu and a_d > 0 else z
+            zz = ust(acik[yuva][0], a_d, z) if yuva in acik and a_d > 0 else z
             for i_renk, i_a in ((0, 1), (2, 3)):
                 renk_t = karis(eski[i_renk], yeni[i_renk], f)
                 a_t = eski[i_a] + (yeni[i_a] - eski[i_a]) * f
                 en_dusuk = min(en_dusuk, oran(ust(renk_t, a_t, zz), zz))
         return en_dusuk
 
-    def cizelge(gorunur_var, gorunur_anlik, yanlik):
+    def gecisler():
+        for bas in (0, 1, 2):
+            for son in (0, 1, 2):
+                if bas != son:
+                    for faz in ((False, True) if son == 1 and bas == 2 else (False,)):
+                        yield bas, son, faz
+
+    def cizelge(md, cam_tablosu, gorunur_var, gorunur_anlik, kirp, yanlik):
         sonuc = {}
-        for boy, tablo in CAM.items():
+        for boy, tablo in cam_tablosu.items():
             for yuva in (0, 1, 2):
                 for cam in tablo[yuva]:
-                    for bas in (0, 1, 2):
-                        for son in (0, 1, 2):
-                            if bas == son:
-                                continue
-                            for faz in ((False, True) if son == 1 and bas == 2 else (False,)):
-                                for n in range(0, 145):
-                                    ts = n / 120.0
-                                    c = kare_en_dusuk(cam, yuva, bas, son, faz, ts, gorunur_var, gorunur_anlik,
-                                                      yanlik.get(yuva, True))
-                                    k = (boy, yuva)
-                                    if k not in sonuc or c < sonuc[k][0]:
-                                        sonuc[k] = (c, bas, son, faz, ts)
+                    for bas, son, faz in gecisler():
+                        for n in range(0, 145):
+                            ts = n / 120.0
+                            c = kare_en_dusuk(md, cam, yuva, bas, son, faz, ts, gorunur_var, gorunur_anlik, kirp,
+                                              yanlik.get(yuva, True))
+                            k = (boy, yuva)
+                            if k not in sonuc or c < sonuc[k][0]:
+                                sonuc[k] = (c, bas, son, faz, ts)
         return sonuc
 
-    # Y3 kalibrasyon
-    kal_eski = cizelge(False, False, {0: True, 2: True})
+    def kalici_en_dusuk(md, cam_tablosu):
+        _, acik, yazi = md
+        en = 99.0
+        for tablo in cam_tablosu.values():
+            for yuva in (0, 1, 2):
+                for cam in tablo[yuva]:
+                    for slot in (0, 1, 2):
+                        for faz in ((False, True) if yuva == 2 and slot == 1 else (False,)):
+                            y = yazi(yuva, slot, faz)
+                            z = ust(renk_yuva_of(md)[yuva], op[yuva], cam) if slot == yuva else cam
+                            if y[4]:
+                                z = acik[yuva][0]
+                            for i_renk, i_a in ((0, 1), (2, 3)):
+                                en = min(en, oran(ust(y[i_renk], y[i_a], z), z))
+        return en
+
+    def renk_yuva_of(md):
+        return md[0]
+
+    pro = model(paletler["pro"])
+
+    # Y3 kalibrasyon (Pro, ölçülen cam)
+    kal_eski = cizelge(pro, CAM, False, False, None, {0: True, 2: True})
     ulti_eski = min(kal_eski[(b, 0)][0] for b in CAM)
     if abs(ulti_eski - OLCULEN_ULTI_KAYMA) > 0.15:
         yasa["Y3"].append(f"model eski kuralda ULTI kapanışını {ulti_eski:.2f} veriyor, kare {OLCULEN_ULTI_KAYMA} (± 0,15)")
-    ortulu = tuple(round(c) for c in ust(amber, op[0], CAM["L"][0][0]))
+    ortulu = tuple(round(c) for c in ust(pro[0][0], op[0], CAM["L"][0][0]))
     if max(abs(a - b) for a, b in zip(ortulu, OLCULEN_ULTI_ORTULU)) > 2:
         yasa["Y3"].append(f"örtülü ULTI zemini model {ortulu} · kare {OLCULEN_ULTI_ORTULU}")
-    _, _, one_alt, one_a, _ = yazi(2, 1, False)
+    _, _, one_alt, one_a, _ = pro[2](2, 1, False)
     one_pasif = oran(ust(one_alt, one_a, CAM["L"][2][0]), CAM["L"][2][0])
     if abs(one_pasif - OLCULEN_ONE_PASIF) > 0.1:
         yasa["Y3"].append(f"ONE pasif alt yazı model {one_pasif:.2f} · kare {OLCULEN_ONE_PASIF}")
 
-    # Y2 çizelge — kodun bugünkü hâli
-    sonuc = cizelge(gorunurluk_var, gorunurluk_anlik, yazi_anlik)
+    # Y2 çizelge — kodun bugünkü hâli (Pro, ölçülen cam)
+    sonuc = cizelge(pro, CAM, gorunurluk_var, gorunurluk_anlik, kirpik, yazi_anlik)
     adlar = {0: "ULTI", 1: "DOKUN", 2: "ONE/OMEG"}
     for (boy, yuva), (c, bas, son, faz, ts) in sorted(sonuc.items()):
         if c < ESIK:
             yasa["Y2"].append(f"{boy} {adlar[yuva]}: geçiş {bas}→{son}{' (boss)' if faz else ''} t={ts * 1000:.0f} ms "
                               f"kontrast {c:.2f}:1 < {ESIK}")
-    return rapor(yasa, (sonuc, ulti_eski, one_pasif))
+
+    # Y4 boş an — hiçbir hapta gösterge hap eninin ≥ %5'ini kaplamıyor
+    bos_en = 0.0
+    bos_gecis = None
+    for bas, son, _faz in gecisler():
+        bos = 0
+        for n in range(0, 1201):
+            ts = n / 1000.0
+            gorunen = 0.0
+            for yuva in (0, 1, 2):
+                if gosterge_a(yuva, bas, son, ts, gorunurluk_var, gorunurluk_anlik) <= 0:
+                    continue
+                o = abs(uzaklik(bas, son, yuva, ts, kirpik))
+                gorunen = max(gorunen, max(0.0, 1 - o / w_orani))  # kaplanan en / hap eni
+            if gorunen < 0.05:
+                bos += 1
+        if bos > bos_en:
+            bos_en, bos_gecis = bos, (bas, son)
+    if bos_en > 50:
+        yasa["Y4"].append(f"geçiş {bos_gecis[0]}→{bos_gecis[1]}: {bos_en:.0f} ms hiçbir hapta gösterge yok (> 50 ms)")
+
+    # Y5 öbür temalar — cam vekili = tema zemini + hapın pasif dolgusu (ULTI amber .06 · ONE menekşe .08)
+    temalar = {}
+    for ad, pal in paletler.items():
+        if ad == "pro":
+            continue
+        md = model(pal)
+        zemin = hexrgb(pal["zemin"])
+        cam_v = {"vekil": {0: [ust(md[0][0], 0.06, zemin)], 1: [zemin], 2: [ust(md[0][2], 0.08, zemin)]}}
+        gec = cizelge(md, cam_v, gorunurluk_var, gorunurluk_anlik, kirpik, yazi_anlik)
+        gec_en = min(v[0] for v in gec.values())
+        kal_en = kalici_en_dusuk(md, cam_v)
+        temalar[ad] = (gec_en, kal_en)
+        if gec_en < kal_en - 0.005:
+            yuva, (c, bas, son, faz, ts) = min(((k[1], v) for k, v in gec.items()), key=lambda x: x[1][0])
+            yasa["Y5"].append(f"{ad}: geçiş {bas}→{son} t={ts * 1000:.0f} ms {adlar[yuva]} {c:.2f}:1 < kalıcı en düşük "
+                              f"{kal_en:.2f} (geçiş yeni okunmazlık doğuruyor)")
+    return rapor(yasa, (sonuc, ulti_eski, one_pasif, bos_en, temalar))
 
 
 def rapor(yasa, ek) -> int:
@@ -291,16 +375,18 @@ def rapor(yasa, ek) -> int:
         for h, m in kirmizi:
             print(f"  {h} · {m}")
         return 1
-    sonuc, ulti_eski, one_pasif = ek
+    sonuc, ulti_eski, one_pasif, bos_en, temalar = ek
     en = {}
     for (boy, yuva), (c, *_r) in sonuc.items():
         en[boy] = min(en.get(boy, 99), c)
     ozet = " · ".join(f"{b}-EN/TR {en[b]:.2f}" for b in sorted(en))
     yuva_ozet = " · ".join(f"{ad} {min(sonuc[(b, y)][0] for b in ('L', 'AX1')):.2f}"
                            for y, ad in ((0, "ULTI"), (1, "DOKUN"), (2, "ONE")))
-    print(f"✅ x457_ray_gecis_kontrast: 4 yasa · Y1 gösterge yalnız seçili hapta, animasyonsuz · Y2 6 geçiş + boss, "
+    tema_ozet = " · ".join(f"{a} {g:.2f}/{k:.2f}" for a, (g, k) in temalar.items())
+    print(f"✅ x457_ray_gecis_kontrast: 6 yasa · Y1 gösterge yalnız seçili hapta, animasyonsuz · Y2 Pro 6 geçiş + boss, "
           f"0–1,2 sn 120 Hz, en düşük {ozet} ({yuva_ozet}) ≥ 4,5 · Y3 kalibrasyon: eski kural ULTI {ulti_eski:.2f} "
-          f"(kare 3,60), ONE pasif {one_pasif:.2f} (kare 4,70)")
+          f"(kare 3,60), ONE pasif {one_pasif:.2f} (kare 4,70) · Y4 boş an en çok {bos_en:.0f} ms ≤ 50 · "
+          f"Y5 geçiş/kalıcı en düşük (cam vekili = tema zemini, mutlak değer ölçülemedi): {tema_ozet}")
     return 0
 
 

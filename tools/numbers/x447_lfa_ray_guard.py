@@ -129,7 +129,7 @@ def main() -> int:
         yasa["I1"].append("`rayHapZemini(yuva)` yok (hap kendi zeminini çizmiyor)")
     else:
         if not re.search(r"Capsule\(\)\.fill\(raySecimRengi\(yuva\)\)\s*\.frame\(width: w, height: h\)\s*"
-                         r"\.offset\(x: \(raySecimSirasi - CGFloat\(yuva\)\) \* \(w \+ g\)\)", zb):
+                         r"\.offset\(x: (?:\(raySecimSirasi - CGFloat\(yuva\)\)|min\(max\(raySecimSirasi - CGFloat\(yuva\), -1\), 1\)) \* \(w \+ g\)\)", zb):
             yasa["I1"].append("`rayHapZemini`: gösterge hap boyunda değil ya da yeri `(sıra − yuva) × (w + g)` değil")
         if "Capsule().fill(.ultraThinMaterial)" not in zb:
             yasa["I1"].append("`rayHapZemini`: cam zemin yok")

@@ -348,7 +348,9 @@ struct LFAPlayView: View {
             Capsule().fill(.ultraThinMaterial)
             Capsule().fill(raySecimRengi(yuva))
                 .frame(width: w, height: h)
-                .offset(x: (raySecimSirasi - CGFloat(yuva)) * (w + g))
+                // #457 denetim (alfa): uzaklık bir yuvaya sınırlı — ULTI ↔ ONE/OMEG (iki yuva) sıçramasında varış göstergesi
+                // komşu yuva kadar yakından (w + g) kayarak girer; «hiç gösterge yok» anı ≈ 111 ms → komşu geçişi kadar.
+                .offset(x: min(max(raySecimSirasi - CGFloat(yuva), -1), 1) * (w + g))
                 .animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)
                 // LFA-RAY-GECIS (#457, denetci-3 ara kare d3b-…-c-1845ms): ULTI kapanınca hapın yazısı pasif renge ANINDA
                 // geçer (`.animation(nil, value: canUltimate)`), ama giden göstergesi 0,42 sn yazının altında kalıyordu →
@@ -1774,7 +1776,8 @@ struct LFAPlayView: View {
                     // alt yazının (rozet 10 pt bold) altında kalmaz; üçü aynı.
                     .rdlYazi(.eylem)
                 }
-                actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
+                // #457 (x457 Y5): alt yazı tema metninde — sabit `.white` Simple/Focus açık camında ≈ 1:1 kalıyordu; Pro aynı (FFFFFF).
+                actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)
             }
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(

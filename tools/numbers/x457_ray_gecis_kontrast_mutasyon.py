@@ -26,6 +26,11 @@ MUT = [
     ("M6 ONE/OMEG yazı geçişi animasyonlu", "            .animation(nil, value: lfaStore.canOmegatsu)\n", "", "Y2"),
     ("M7 alt yazı daha saydam (0,6)", "static let rayAltYaziOpakligi: Double = 0.8", "static let rayAltYaziOpakligi: Double = 0.6", "Y2"),
     ("M8 DOKUN göstergesi koyu (0,30 → 0,55)", "case 1: return Color.brandCyan.opacity(0.30)", "case 1: return Color.brandCyan.opacity(0.55)", "Y2"),
+    # #457 denetim (alfa): boş an + öbür temalar
+    ("M9 uzaklık sınırsız (ULTI ↔ ONE ≈ 111 ms göstergesiz)", "min(max(raySecimSirasi - CGFloat(yuva), -1), 1) * (w + g)", "(raySecimSirasi - CGFloat(yuva)) * (w + g)", "Y4"),
+    ("M10 sınır iki yuva", "min(max(raySecimSirasi - CGFloat(yuva), -1), 1) * (w + g)", "min(max(raySecimSirasi - CGFloat(yuva), -2), 2) * (w + g)", "Y4"),
+    ("M11 DOKUN alt yazısı yine sabit beyaz (Simple/Focus)", 'actionSubLabel("lfa.action.tap.sub", active: isActive, tint: Color.rdlMetin)',
+     'actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)', "Y5"),
 ]
 
 
