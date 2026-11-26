@@ -217,6 +217,15 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str) -> None:
         yasa["K"].append("409 WINDOW_CLOSED tuşların yerinde söylenmiyor")
     if "Double($0.sonKararMs) / 1000" not in e or "SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in" not in e:
         yasa["K"].append("geri sayım sunucunun sonKararMs'inden değil")
+    # #452 (M33) · #434/#500 (#436 yol 1): geri sayımın İKİ ucu da Train duvar saatinde — bitiş sunucunun `sonKararMs`i
+    # (çağrı kartının kendi `bitis`i), «şimdi» `SKTrainZaman.simdi(…)`. Çıplak `Date()` / `an.date` = cihaz saati (kırmızı).
+    cg = islev(e, "private func cagriGovdesi")
+    if "let bitis = g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) }" not in cg \
+            or "timeIntervalSince1970 +" in e:
+        yasa["K"].append("çağrı kartının geri sayım bitişi sunucunun sonKararMs'inden değil (cihaz saatinden)")
+    if (e.count("Date()") != e.count("SKTrainZaman.simdi(Date())") or cg.count("an.date") < 2
+            or cg.count("an.date") != cg.count("SKTrainZaman.simdi(an.date)")):
+        yasa["K"].append("P16 geri sayımı ortak Train saatinden (SKTrainZaman.simdi) değil — cihaz Date()'i")
     if "SKTrainRolSunum.geriSayimRengi(kalan: kalan)" not in e:
         yasa["K"].append("geri sayım 535-a rengi değil")
     for yasak in ("RANGE_K", "VOL_K", "BODY_MIN", "wilder", "Atr(", "atr("):
