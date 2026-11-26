@@ -18,6 +18,9 @@ KATMAN = "CryptoHighway/SK/Bilgi/SKIkiKatman.swift"
 GECMIS = "CryptoHighway/View/Main/History/HistoryView.swift"
 ESIK = "CryptoHighway/SK/Esik/SKEsik.swift"
 PNL = "CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift"
+# M12 kabı: Text → aralık → kapsül zemin + çerçeve (çok satırlı parantez kümeleri) → skTekSatir. Eski çapa HistoryView
+# «SIMULATED» mührüydü; X390 (4319ef241) onu `.rdlYazi(.rozet)`e taşıdı → çapa öldü (#491). Aynı biçimin bugünkü karşılığı:
+HOLO = "CryptoHighway/NewComponents/Common/HoloFrame.swift"
 
 
 def metin(yol: str, eski: str, yeni: str):
@@ -53,7 +56,9 @@ MUTANTLAR = [
     ("M10 zincire kerning", metin(ESIK, ".skHarfAraligi(3)", ".kerning(3)")),
     ("M11 yorumlu satırdaki aralık (PnL nefes)", metin(PNL, ".skHarfAraligi(2 + CGFloat(heatTier) * 0.6)",
                                                      ".tracking(2 + CGFloat(heatTier) * 0.6)")),
-    ("M12 kabın içindeki yazıda tracking", metin(GECMIS, ".skHarfAraligi(2)", ".tracking(2)")),
+    ("M12 kabın içindeki yazıda tracking (HoloFrame künye kapsülü)",
+     metin(HOLO, ".foregroundStyle(accent.color)\n                    .skHarfAraligi(2)",
+           ".foregroundStyle(accent.color)\n                    .tracking(2)")),
     ("M13 vakum: ağaç boş", bosalt),
 ]
 
