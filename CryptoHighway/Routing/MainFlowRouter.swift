@@ -1180,6 +1180,13 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func popToRoot() {
+        // #476 · BOŞ YIĞINA YAZMA YAYINDIR: `activePath.removeAll()` yığın zaten boşken de `@Published` alana yazar →
+        // `objectWillChange` → router'ı gözleyen HER görünüm (beş dünyanın kökü, üst çubuk, sinyal şeridi, tören
+        // sahneleri) aynı karede yeniden değerlendirilir. SK'de FUN ↔ RANKED hapı her basışta buraya düşer (ray kökü
+        // çipi, `SKRaySatiri.cipGit` `.kok`) ve yığın hep boştur: Release izinde geçiş patlamasında `SKSinyalSeridi` ve
+        // `DailyReturnSceneHost` gövdeleri koşuyordu (ikisi de yalnız router'ı gözler). Boşsa alana YAZILMAZ; yazımın
+        // yan etkisi (`yiginYazildi`: tur başı görüntüsü + tur sonu → bekleyen dokunuş sesi) AYNEN çağrılır.
+        guard !activePath.isEmpty else { yiginYazildi(activeTab, eski: []); return }
         activePath.removeAll()
     }
 
