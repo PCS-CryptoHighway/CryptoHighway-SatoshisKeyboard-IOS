@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""SK KOTASYON SATIRI 362 — ortak bileşen davranış nöbeti (sk-orkestra #362 · 534-d8 KUYRUK Y7/Y8)
+
+534-d8 denetçisinin 23 mutantından ikisi canlı kalmıştı: Y8 (`SKKotasyonSatiri` ortak bileşeni etiketi ya
+da değeri küçük harfe çevirir) ve Y7 (`SKTurDurumu` şerit rozeti tek rol tablosunu atlar). Bu bileşen
+SKEmirPaneli · SKPozisyonPaneli · SKLfkDemirciBlogu · SKLsaEkrani · Train Kalıp dosyalarının HER kotasyon
+satırını çizer: harf değişimi tek yerde değil bütün satırlarda olur (rol kuralı).
+
+  H · Harf: `SKKotasyonSatiri.swift` (bütün dosya, yorum dışı; dize ve `\\(…)` araya sokma dahil) harfi
+      değiştiren hiçbir dönüşüm taşımaz — `lowercased` · `uppercased` · `capitalized` · `localized*case` ·
+      `localizedCapitalized` · `textCase` · `smallCaps` ailesi.
+  A · Argüman KANON'u: `struct SKKotasyonSatiri` içinde her `Text(` çağrısı tam `Text(verbatim: etiket)` ya da
+      `Text(verbatim: deger)`; üç diziliş (üst üste · yan yana · tek satır) → her biri tam 3 kez. Ara değişken,
+      araya sokma (`"\\(etiket)"`), yardımcı fonksiyon ya da uzantı özelliği kırmızı.
+  B · Bağlama: `etiket` / `deger` yalnız iki saklı özellikte (`let etiket: String` · `let deger: String`) bağlanır,
+      init birebir aktarır (`self.etiket = etiket` · `self.deger = deger`), `EmptyView` init'i aynen geçirir;
+      gölgeleme (`let etiket = …`, `{ etiket in`) ve yeniden atama yok.
+  R · Y7 şerit rozeti: `SKTurDurumu.rozetRengi` gövdesi tam iki ifade (açık olmayan sefer kendi rengi · açık
+      sefer `SKDefterSunum.durumRolu(…).renk` tablosu); erken dönüş / ölü kod / tabloyu atlayan dal yok. Rozet
+      çağıranı `SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)`: `rozetRengi`ni atlayıp
+      `…durum.renk` veren çağıran yok. (549 `rol_kapisi` tablo satırını dosyada arar; nerede durduğuna bakmaz.)
+  V · Vakum: dosyalar, `struct SKKotasyonSatiri`, `var body: some View {` ve `rozetRengi` bloğu bulunur.
+
+Swift sözcük çözümleyicisi tek yerde: `sk_defter_sunum_534_guard` (`swift_parcala` · `maske` · `blok`).
+`SK_K362_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+BURASI = Path(__file__).resolve().parent
+sys.path.insert(0, str(BURASI))
+import sk_defter_sunum_534_guard as d534  # noqa: E402
+
+KOK = Path(os.environ.get("SK_K362_KOK") or BURASI.parents[1])
+CH = KOK / "CryptoHighway"
+SATIR = CH / "SK/Bilesen/SKKotasyonSatiri.swift"
+TUR = CH / "SK/Train/SKTurDurumu.swift"
+
+DONUSUM = re.compile(r"\b(lowercased|uppercased|capitalized|localizedLowercase|localizedUppercase|localizedCapitalized"
+                     r"|textCase|smallCaps|lowercaseSmallCaps|uppercaseSmallCaps)\b")
+KANON_TEXT = {"verbatim: etiket": 3, "verbatim: deger": 3}
+ROZET_GOVDE = [
+    "if sefer.durum != .acik { return sefer.durum.renk }",
+    "return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk } ?? sefer.durum.renk",
+]
+ROZET_CAGRI = "SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)"
+
+
+def yorum_bos(t: str) -> str:
+    """Aynı boy: yalnız yorumlar boşluk; dize ve araya sokma KOD gibi okunur (`"\\(x.lowercased())"` yakalanır)."""
+    return "".join(re.sub(r"[^\n]", " ", m) if tur == "yorum" else m for tur, m in d534.swift_parcala(t))
+
+
+def satir_no(t: str, i: int) -> int:
+    return t.count("\n", 0, i) + 1
+
+
+def parantez(mk: str, j: int) -> int:
+    """`mk[j] == "("` → eşleşen `)`ın indeksi (maskeli metinde; dize içi parantez sayılmaz)."""
+    d = 0
+    for k in range(j, len(mk)):
+        if mk[k] == "(":
+            d += 1
+        elif mk[k] == ")":
+            d -= 1
+            if d == 0:
+                return k
+    return -1
+
+
+def main() -> int:
+    hata: list[str] = []
+    olcu = {"satir": 0, "text": 0, "rozet": 0}
+
+    def yasa(harf: str, kosul: bool, ileti: str) -> None:
+        if not kosul:
+            hata.append(f"{harf} {ileti}")
+
+    s = SATIR.read_text(encoding="utf-8") if SATIR.is_file() else ""
+    t = TUR.read_text(encoding="utf-8") if TUR.is_file() else ""
+    yasa("V", bool(s), f"dosya okunamadı: {SATIR}")
+    yasa("V", bool(t), f"dosya okunamadı: {TUR}")
+    yapi = d534.blok(s, "struct SKKotasyonSatiri<Ek: View>: View") if s else None
+    yasa("V", bool(yapi) and d534.bulunus(s, "struct SKKotasyonSatiri<Ek: View>: View") == 1,
+         "`struct SKKotasyonSatiri<Ek: View>: View` dosyada tam bir kez bulunamadı")
+    rozet = d534.blok(t, "    private var rozetRengi: Color") if t else None
+    yasa("V", bool(rozet), "`private var rozetRengi: Color` bloğu bulunamadı (SKTurDurumu)")
+    if yapi:
+        yasa("V", d534.bulunus(yapi, "    var body: some View {") == 1, "SKKotasyonSatiri: `var body: some View {` tam bir kez yok")
+
+    # ── H · harf dönüşümü (bütün dosya, yorum dışı) ─────────────────────────
+    if s:
+        yb = yorum_bos(s)
+        olcu["satir"] = s.count("\n")
+        for m in DONUSUM.finditer(yb):
+            hata.append(f"H SKKotasyonSatiri.swift:{satir_no(s, m.start())} harf dönüşümü `{m.group(1)}` (Y8: kotasyon satırı metni harf harf aynen)")
+
+    # ── A · Text argüman KANON'u · B · bağlama ─────────────────────────────
+    if yapi:
+        mk = d534.maske(yapi)
+        sayi = dict.fromkeys(KANON_TEXT, 0)
+        for m in re.finditer(r"\bText\s*\(", mk):
+            j = m.end() - 1
+            k = parantez(mk, j)
+            arg = " ".join(mk[j + 1:k].split()) if k > 0 else "?"
+            if arg in sayi:
+                sayi[arg] += 1
+            else:
+                hata.append(f"A SKKotasyonSatiri:{satir_no(yapi, m.start())} `Text({' '.join(yapi[j + 1:k].split())[:80]})` — yalnız `Text(verbatim: etiket)` / `Text(verbatim: deger)`")
+        olcu["text"] = sum(sayi.values())
+        for arg, n in KANON_TEXT.items():
+            yasa("A", sayi[arg] == n, f"`Text({arg})` {sayi[arg]} kez (KANON {n}: üst üste · yan yana · tek satır)")
+        baglar = re.findall(r"\b(?:let|var)\s+(?:etiket|deger)\b[^\n]*", mk)
+        yasa("B", sorted(" ".join(b.split()) for b in baglar) == ["let deger: String", "let etiket: String"],
+             f"etiket/deger bağlaması yalnız iki saklı özellik olmalı, bulunan: {baglar}")
+        atamalar = [" ".join(a.split()) for a in re.findall(r"[\w.]*\b(?:etiket|deger)\s*=(?!=)[^\n]*", mk)]
+        yasa("B", sorted(atamalar) == ["self.deger = deger", "self.etiket = etiket"],
+             f"etiket/deger ataması yalnız init'in birebir aktarımı olmalı, bulunan: {atamalar}")
+        yasa("B", not re.search(r"\b(?:etiket|deger)\s+in\b", mk), "kapanış parametresi etiket/deger'i gölgeliyor")
+        bos = d534.blok(s, "extension SKKotasyonSatiri where Ek == EmptyView") or ""
+        yasa("B", "self.init(etiket: etiket, deger: deger, bilgi: bilgi, degerRengi: degerRengi, etiketSarar: etiketSarar) { EmptyView() }"
+             in " ".join(d534.maske(bos).split()), "EmptyView init etiket/deger'i aynen geçirmiyor")
+
+    # ── R · Y7 şerit rozeti tablodan ───────────────────────────────────────
+    if rozet:
+        ic = d534.yorumsuz(rozet)
+        ic = ic[ic.index("{") + 1:ic.rindex("}")]
+        ifadeler = [" ".join(l.split()) for l in ic.splitlines() if l.strip()]
+        olcu["rozet"] = len(ifadeler)
+        yasa("R", ifadeler == ROZET_GOVDE, f"rozetRengi gövdesi tablo KANON'u değil (Y7): {ifadeler}")
+    if t:
+        kod = " ".join(d534.yorumsuz(t).split())
+        yasa("R", kod.count(ROZET_CAGRI) == 1, f"şerit rozeti `{ROZET_CAGRI}` tam bir kez yok (çağıran tabloyu atlıyor)")
+        yasa("R", len(re.findall(r"\bSKRozet\s*\(", d534.maske(t))) == 1, "SKTurDurumu'nda ikinci `SKRozet(` (rozet tabloyu atlayarak çiziliyor)")
+        yasa("R", len(re.findall(r"\brozetRengi\b", d534.maske(t))) == 2, "`rozetRengi` bildirim + tek kullanım dışında anılıyor/anılmıyor")
+        disari = d534.maske(t).replace(d534.maske(rozet), "") if rozet else d534.maske(t)
+        yasa("R", not re.search(r"\.durum\.renk\b", disari), "rozetRengi bloğu dışında `…durum.renk` (tabloyu atlayan renk)")
+
+    if hata:
+        print("\n".join(hata))
+        print(f"🔴 sk_kotasyon_satiri_362: {len(hata)} ihlal")
+        return 1
+    print(f"✅ sk_kotasyon_satiri_362: H {olcu['satir']} satırda harf dönüşümü 0 · A {olcu['text']} Text KANON (3+3) · B bağlama 2+2 · "
+          f"R rozetRengi {olcu['rozet']} ifade tablo + tek çağıran · V")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
