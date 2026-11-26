@@ -21,7 +21,12 @@ PR = f"{SIG}/Probabilities.swift"
 TP = f"{SIG}/TruePositionCard.swift"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
-DOSYALAR = (LB, PR, TP, EN, TR)
+SB = f"{SIG}/SignalStreakBar.swift"
+RB = f"{SIG}/SignalReactionsBar.swift"
+LF = f"{SIG}/LFAButton.swift"
+# U6 bütün Signal klasörünü tarar: kopya da bütün klasörü alır (#515)
+DOSYALAR = tuple(sorted(f"{SIG}/{p.name}" for p in (KOK / SIG).glob("*.swift"))) + (EN, TR)
+F = "SKSayi.sayi(Double({}), hane: 0, dil: AppLocale.paraDili)"
 
 MUTASYONLAR = [
     ("M1 Rank çıplak Text'e döner", LB, 'Text(AppLocale.t("Rank"))', 'Text("Rank")'),
@@ -36,6 +41,23 @@ MUTASYONLAR = [
     ("M14 komşu eksen etiketi çıplak literal (U1)", PR, 'Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))', 'Text("0,5")'),
     ("M15 eksen 0 biçimleyicisiz verbatim (U5)", PR, 'Text(verbatim: SKSayi.sayi(0.0, hane: 0, dil: AppLocale.paraDili))', 'Text(verbatim: "0")'),
     ("M16 yeni harfli çıplak sabit eklenir (U1 genel)", LB, 'Text(AppLocale.t("User"))', 'Text("Player")'),
+    ("M17 #515 executeCount LocalizedStringKey'e döner (U6 · U7)", TP,
+     "Text(verbatim: " + F.format("executeCount") + ")", 'Text("\\(executeCount)")'),
+    ("M18 #515 sıra numarası LocalizedStringKey'e döner (U6)", LB,
+     "Text(verbatim: " + F.format("entry.rank") + ")", 'Text("\\(entry.rank)")'),
+    ("M19 #515 skor biçimleyicisiz String'e döner (U7)", LB, F.format("entry.value"), '"\\(entry.value)"'),
+    ("M20 #515 tepki sayısı LocalizedStringKey'e döner (U6)", RB,
+     "Text(verbatim: " + F.format("count") + ")", 'Text("\\(count)")'),
+    ("M21 #515 seri biçimleyicisiz (U7)", SB, F.format("s"), '"\\(s)"'),
+    ("M22 #515 XP biçimleyicisiz (U7)", SB, "\\(" + F.format("progress.signalXp") + ") XP", "\\(progress.signalXp) XP"),
+    ("M23 #515 üç dosya dışında araya sokmalı LocalizedStringKey (U6 klasör geneli)", LF,
+     'Text(verbatim: "\\(lfaStore.displayCombo)x")', 'Text("\\(lfaStore.displayCombo)x")'),
+    ("M24 #515 Lv. istisnası ikilenir (U6)", SB, 'Text("Lv.\\(progress.signalLevel)")',
+     'Text("Lv.\\(progress.signalLevel)")\n            Text("Lv.\\(progress.signalLevel)")'),
+    ("M25 #515 Lv. satırı erir, istisna bayat (U6)", SB, 'Text("Lv.\\(progress.signalLevel)")',
+     'Text(verbatim: "Lv.\\(progress.signalLevel)")'),
+    ("M26 #515 sayı yeri uygulama dili yerine sabit dil (U7)", TP, F.format("executeCount"),
+     "SKSayi.sayi(Double(executeCount), hane: 0, dil: .en)"),
     ("M10 TR bayt sessizce değişir", TR, '"Rank" = "Sıralama";', '"Rank" = "Sıra";'),
     ("M11 MTPI TR'de çevrilir (U4)", TR, '"MTPI" = "MTPI";', '"MTPI" = "OTPI";'),
     ("M12 EN anahtar silinir", EN, '"You" = "You";\n', ''),
@@ -44,7 +66,10 @@ MUTASYONLAR = [
 KONTROLLER = [
     ("K1 yalnız yorumda çıplak Text", LB, 'Text(AppLocale.t("Rank"))',
      '// Text("Rank")\n            Text(AppLocale.t("Rank"))'),
-    ("K2 sayı araya sokması", TP, 'Text("\\(executeCount)")', 'Text("\\(executeCount)")'),
+    ("K2 yalnız yorumda araya sokmalı Text (#515)", RB, "Text(verbatim: " + F.format("count") + ")",
+     '// Text("\\(count)")\n                Text(verbatim: ' + F.format("count") + ')'),
+    ("K4 verbatim araya sokması serbest (#515)", LB, "Text(verbatim: " + F.format("entry.rank") + ")",
+     'Text(verbatim: "#\\(' + F.format("entry.rank") + ')")'),
     ("K3 verbatim serbest", LB, 'Text(AppLocale.t("signal.leaderboard.title"))', 'Text(verbatim: "Leaderboard")'),
 ]
 

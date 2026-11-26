@@ -14,6 +14,14 @@ yeni TR baytı yok (`ONAY-PAKETI-2026-11-26.md` #475 tablosu).
   U4  MTPI / LTPI ders terimi: TR baytı EN ile aynı (çevrilmez; Crypto Investing kampüsü, paket notu).
   U5  Makro kartının dikey ekseni beş etiketin beşi de `Text(verbatim: SKSayi.sayi(…, dil: AppLocale.paraDili))`
       (1 · 0,5 · 0 · −0,5 · −1; aynı rol, aynı biçimleyici).
+  U6  (#515) Signal klasörünün TÜM dosyalarında `Text("…\\(…)…")` 0 — `LocalizedStringKey` araya sokması sayıyı
+      CİHAZ yereliyle biçimler (TR uygulama + EN cihaz → «1,234»). Sayı `Text(verbatim: SKSayi.sayi(…, dil:
+      AppLocale.paraDili))` ile verilir (KARAR 52: dil = uygulamanın seçili dili). Tek istisna `ISTISNA` tablosu:
+      SignalStreakBar «Lv.» — katalogda bayt karşılığı yok, Reader metin paketinde (#515); istisna tam bir kez
+      bulunmazsa (eridi/ikilendi) de kırmızı.
+  U7  (#515) Altı sayı yeri `SKSayi.sayi(Double(<değer>), hane: 0, dil: AppLocale.paraDili)` ile, beklenen
+      dosyada tam bir kez (TruePositionCard executeCount · Leaderboard rank + value · Reactions count ·
+      StreakBar seri + XP).
 
 Mutasyon: `tools/i18n/x475_uygulama_dili_mutasyon.py`.
 """
@@ -44,6 +52,12 @@ CAPA = [
     (TP, "Execute", "Execute", "Uygula"),
 ]
 TERIM = ("MTPI", "LTPI")
+SB = f"{SIG}/SignalStreakBar.swift"
+RB = f"{SIG}/SignalReactionsBar.swift"
+# (dosya, araya sokmalı Text içeriği) — #515: «Lv.» katalog karşılığı yok, Reader metin paketi
+ISTISNA = [(SB, r"Lv.\(progress.signalLevel)")]
+SAYI_YERI = [(TP, "executeCount"), (LB, "entry.rank"), (LB, "entry.value"), (RB, "count"),
+             (SB, "s"), (SB, "progress.signalXp")]
 
 CIPLAK = re.compile(r'\bText\(\s*"((?:[^"\\]|\\.)*)"')
 
@@ -117,6 +131,30 @@ def main() -> int:
         cagri = f'Text(AppLocale.t("{anahtar}"))'
         if kaynak[rel].count(cagri) != 1:
             hata.append(f"U2 {rel}: {cagri} {kaynak[rel].count(cagri)} kez (beklenen 1)")
+    istisna_say = {i: 0 for i in ISTISNA}
+    sig_kaynak = {}
+    for p in sorted((KOK / SIG).glob("*.swift")):
+        rel = f"{SIG}/{p.name}"
+        sig_kaynak[rel] = kaynak.get(rel) or yorumsuz(p.read_text(encoding="utf-8"))
+        for no, s in enumerate(sig_kaynak[rel].split("\n"), 1):
+            for m in CIPLAK.finditer(s):
+                if "\\(" not in m.group(1):
+                    continue
+                if (rel, m.group(1)) in istisna_say:
+                    istisna_say[(rel, m.group(1))] += 1
+                    continue
+                hata.append(f'U6 {rel}:{no} Text("{m.group(1)}") — LocalizedStringKey araya sokması sayıyı cihaz '
+                            f'yereliyle biçimler; Text(verbatim: SKSayi.sayi(…, dil: AppLocale.paraDili)) olmalı')
+    if not sig_kaynak:
+        hata.append(f"U6 {SIG} okunamadı")
+    for (rel, icerik), n in istisna_say.items():
+        if n != 1:
+            hata.append(f'U6 istisna {rel} Text("{icerik}") {n} kez (beklenen 1) — eridiyse tablodan sil')
+    for rel, deger in SAYI_YERI:
+        c = f"SKSayi.sayi(Double({deger}), hane: 0, dil: AppLocale.paraDili)"
+        n = sig_kaynak.get(rel, "").count(c)
+        if n != 1:
+            hata.append(f"U7 {rel}: {c} {n} kez (beklenen 1)")
     en, tr = tablo(EN), tablo(TR)
     for _, anahtar, eb, tb in CAPA:
         for ad, t, b in (("EN", en, eb), ("TR", tr, tb)):
@@ -138,7 +176,9 @@ def main() -> int:
             print("   " + h)
         return 1
     print(f"✅ x475_uygulama_dili_guard — U1 3 dosyada çıplak Text 0 · U2 {len(CAPA)} yer AppLocale.t · "
-          f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR · U5 eksen 5/5 verbatim SKSayi")
+          f"U3 {len(CAPA)} anahtar EN+TR bayt · U4 MTPI/LTPI terim EN = TR · U5 eksen 5/5 verbatim SKSayi · "
+          f"U6 Signal {len(sig_kaynak)} dosyada araya sokmalı LocalizedStringKey 0 (+{len(ISTISNA)} istisna Lv.) · "
+          f"U7 {len(SAYI_YERI)} sayı yeri SKSayi uygulama dili")
     return 0
 
 

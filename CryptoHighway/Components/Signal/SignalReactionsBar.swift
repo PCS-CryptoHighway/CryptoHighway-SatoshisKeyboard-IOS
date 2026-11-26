@@ -93,7 +93,7 @@ private struct ReactionButton: View {
                 Image(systemName: symbol)
                     .font(.system(size: normalize(16)))
                     .foregroundStyle(Color.rdlMetin)
-                Text("\(count)")
+                Text(verbatim: SKSayi.sayi(Double(count), hane: 0, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni).bold()
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())

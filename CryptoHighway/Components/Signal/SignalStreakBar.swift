@@ -97,7 +97,7 @@ struct SignalStreakBar: View {
         let s = DurustSeri.gosterilecek(sayac: progress.currentStreak,
                                         sonAktifISO: progress.lastActiveDate)
         return HStack(spacing: normalizeWidth(4)) {
-            Text(s > 0 ? "\(s)" : ZeroLaw.dayOneParcalari.ust)
+            Text(s > 0 ? SKSayi.sayi(Double(s), hane: 0, dil: AppLocale.paraDili) : ZeroLaw.dayOneParcalari.ust)
                 .rdlYazi(.satirMetni).bold()
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
@@ -142,7 +142,7 @@ struct SignalStreakBar: View {
                 .foregroundStyle(Color.brandAmber.opacity(0.9))
             // ZERO LAW — birikim sayacı "0 XP" basmaz. Sıfırda EN "NOT YET XP",
             // TR "XP · HENÜZ DEĞİL" (Onay 293 kalem 3b; sıra tabloda, `signal.xp.none`).
-            Text(progress.signalXp > 0 ? "\(progress.signalXp) XP" : AppLocale.t("signal.xp.none", ZeroLaw.notYet))
+            Text(progress.signalXp > 0 ? "\(SKSayi.sayi(Double(progress.signalXp), hane: 0, dil: AppLocale.paraDili)) XP" : AppLocale.t("signal.xp.none", ZeroLaw.notYet))
                 .rdlYazi(.satirMetni).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

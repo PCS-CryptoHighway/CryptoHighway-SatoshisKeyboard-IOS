@@ -172,7 +172,7 @@ struct SignalLeaderboardSheet: View {
                     .resizable()
                     .frame(width: normalizeWidth(28), height: normalizeWidth(28))
                 if entry.rank > 3 {
-                    Text("\(entry.rank)")
+                    Text(verbatim: SKSayi.sayi(Double(entry.rank), hane: 0, dil: AppLocale.paraDili))
                         .rdlYazi(.satirMetni).bold()
                         .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 }
@@ -194,7 +194,7 @@ struct SignalLeaderboardSheet: View {
             // Value
             // ZERO LAW (Doktrin 2. Kural) — Days/Count sütunu bir EFOR
             // sayacıdır; sıfır satır "0" değil kelime basar.
-            Text(entry.value > 0 ? "\(entry.value)" : ZeroLaw.notYet)
+            Text(entry.value > 0 ? SKSayi.sayi(Double(entry.value), hane: 0, dil: AppLocale.paraDili) : ZeroLaw.notYet)
                 .rdlYazi(.satirMetni).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
