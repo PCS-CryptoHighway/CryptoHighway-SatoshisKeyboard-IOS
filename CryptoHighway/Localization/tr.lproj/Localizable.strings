@@ -6209,3 +6209,5 @@
 "tpsl.hint.below" = "%@ altı";
 "tpsl.hint.above" = "%@ üstü";
 "tpsl.fillNote" = "Piyasa seviyeni geçtiğinde pozisyon, seviyeyi geçen tick fiyatından kapanır — bu fiyat seviyeni aşmış olabilir, lehine ya da aleyhine.";
+"sk.train.nasil.a11y.acik" = "Açık";
+"sk.train.nasil.a11y.kapali" = "Kapalı";
