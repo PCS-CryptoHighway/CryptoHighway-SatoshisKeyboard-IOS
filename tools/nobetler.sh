@@ -846,7 +846,8 @@ fi
 # 2026-11-27 · iOS fix/547-defter-perf (sk-orkestra #547 + #539 · #365 sürüşü): P05 defteri 139 turu ilk açılışta kuruyordu (1 385 a11y düğümü; tek ağaç okuması ana thread'i 0,86–1,13 sn tuttu, Time Profiler %54 `Color.Resolved.accessibilityName` önbelleksiz dil tablosu) + defter tur etiketi turun kayıt aralığını («1DK» / «1S») şerit ise grafik aralığını («5DK» / «15DK») yazıyordu: 717 + x547_defter_sayfa_guard (S `SKDefterSunum.sayfaBoyu = 10` + `gorunenTurSayisi` 10 vaka · D defter yalnız açık sayfaları kurar, «MORE ›» tek `acikSayfa += 1` · E tuş Activity «MORE ›» rolü (söz · görünüm · haptik · panel hareketi), en yeni üstte · A şerit + defter tek aralık ifadesi `SKTrainGrafikSunum.seritAraligi`; mutasyon `x547_defter_sayfa_mutasyon.py` 28/28, M0 = düzeltme geri alındı; 534 KANON + 538 K0/K1 çapaları `ForEach(gorunen)`e uyarlandı) = 718.
 # 2026-11-27 · iOS fix/537-eksen-tasma (sk-orkestra #537 · #365 sürüş 1): 718 (#547) + x537_eksen_tasma_guard (S1 yığılmış etiketlerde gizleme yarıçapı (1 + (n−1)/2) × tek etiket, tek etiket baytı aynen · S2 `yiginBoyu` çıpası) = 719.
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #542 · #365 sürüş): 719 (#537) + x542_odak_guard (D P04 odak kartı: puanlanan > bekleyen (ATR en yakın) > en son sonuçlanan; bekleyen varken sonuçlanmış bölge odak olmaz) = 720.
-NOBET_TABANI=720
+# 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #544 · #365 sürüş 52): 720 + x544_kilit_baslik_guard (C P04 çizim kilidi okuma düşüşünü (`baglam.okumaHatasi`) çevrimdışı sayar: başlık «OFFLINE · NOT CONNECTED» iken grafikte örtü + sürükleme kilidi; P17 emsali) = 721.
+NOBET_TABANI=721
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

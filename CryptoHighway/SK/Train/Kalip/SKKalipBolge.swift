@@ -368,13 +368,14 @@ struct SKKalipBolge: SKKalipGorunumu {
     private var canliFiyat: Double? { gorunur?.canli?.fiyat }
 
     /// Pilot `canDraw` / `gOrtu`: canlı veri yokken çizim kilitli — süren turda sunucunun taze fiyatı yoksa ya da
-    /// canlı akış bağlı değilse. Sefer açık değilse kilit örtüsü yok (çizim zaten kapalı, satır şeritte).
+    /// canlı akış bağlı değilse ya da Train okuması düştüyse (#544: başlık şeridi «OFFLINE · NOT CONNECTED» derken
+    /// kilitsiz çizim sunucuya ulaşamazdı; P17 emsali `SKKalipKabulRet.cevrimdisi`). Sefer açık değilse kilit örtüsü yok (çizim zaten kapalı, satır şeritte).
     private var kilitli: Bool {
         guard baglam.sefer.durum == .acik else { return false }
         #if DEBUG
         if SKBolgeOnizleme.kilitZorla { return true }
         #endif
-        return SKBolgeSunum.cizimKilitli(canliVar: surenTur == nil || canliFiyat != nil, grafikCevrimdisi: soket != .connected)
+        return SKBolgeSunum.cizimKilitli(canliVar: surenTur == nil || canliFiyat != nil, grafikCevrimdisi: soket != .connected || baglam.okumaHatasi != nil)
     }
 
     static var kilitMetni: String {
