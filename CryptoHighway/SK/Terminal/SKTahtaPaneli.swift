@@ -122,7 +122,7 @@ struct SKTahtaPaneli: View {
                 Spacer(minLength: 0)
             }
             if takipHenuz {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.tahta.takipHenuz", value: "Follow opens with the social lane · not yet"))
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.tahta.takipHenuz", value: "Follow is closed right now"))
             }
         }
         .padding(normalize(8))

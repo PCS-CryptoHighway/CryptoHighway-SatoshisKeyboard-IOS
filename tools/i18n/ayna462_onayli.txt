@@ -2,11 +2,12 @@
 # Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). Değer sabittir: canlı bayt sapar ya da satır onaysız
 # deftere dönerse 🔴 (ayna_462_guard D1). Bölüm başlıkları onaysız defterden aynen taşındı.
 # (2) KARAR 121 b + KARAR 123 S2 — iOS yerel royale → Royale (maçı) · strike → vuruş (Server ikizi yok).
+# 2026-11-27 · Reader «bende bekleyen her şeyi onaylıyorum.» (ONAY-PAKETI-3 A3): uyanis.strike.kapali «First Strike şu an kapalı.» (sha/bayt yenilendi).
 CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.history.royales.empty	tr	ba4d59572a8e	25
 CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.nextStarts	tr	e3c2496d1cfe	32
 CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.yoursStarts	tr	dee62c8c3d25	31
 CryptoHighway/Localization/tr.lproj/SKArena.strings	arena.royale.cancelled.line	tr	8aecd93db692	66
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.kapali	tr	534b693257f7	33
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.kapali	tr	d1c0329d92cb	28
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.hata.acik	tr	319bb1dbce55	53
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.strike.canli.yok	tr	2483dcc0b0ef	51
 CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.sonuc.alan.bos	tr	bc5dd0cefabf	60

@@ -43,7 +43,7 @@
 "uyanis.strike.short" = "Short";
 "uyanis.strike.short.alt" = "fiyat düşer";
 "uyanis.strike.bekler" = "Tuşlar canlı fiyatı bekliyor.";
-"uyanis.strike.kapali" = "İlk vuruş henüz açık değil.";
+"uyanis.strike.kapali" = "First Strike şu an kapalı.";
 "uyanis.strike.hata.fiyat" = "Şu an canlı fiyat yok — tuşlar bekliyor.";
 "uyanis.strike.hata.acik" = "Bir vuruş hâlâ açık; 15 saniye içinde kapanır.";
 "uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı.";
@@ -84,7 +84,7 @@
 "uyanis.baglanti.gold" = "%@ gold bekliyor";
 "uyanis.baglanti.bagla" = "Hesabı bağla";
 "uyanis.baglanti.sonra" = "Şimdi değil";
-"uyanis.cuzdan.kapali" = "Hesap bağlama henüz açık değil.";
+"uyanis.cuzdan.kapali" = "Hesap bağlama şu an kapalı.";
 "uyanis.cuzdan.baslik" = "Hesabını bağla";
 "uyanis.cuzdan.alt" = "Gold'un, klavyen ve sonuçların bu hesapta kalır — her cihazda.";
 "uyanis.cuzdan.apple" = "Apple ile giriş yap";

@@ -139,7 +139,7 @@
 "arena.error.over" = "The match is over";
 "arena.error.matchBusy" = "The server is closing the match · try again";
 "arena.error.market" = "This match trades another market";
-"arena.error.ranked" = "Ranked is not open yet";
+"arena.error.ranked" = "Ranked is closed right now.";
 "arena.error.open" = "A position is already open in this match";
 "arena.error.changed" = "The watcher closed this position first";
 "arena.error.account" = "Create the account before playing";

@@ -4345,7 +4345,7 @@
 "sk.terminal.tahta.pozisyonYok" = "No open position right now.";
 "sk.terminal.tahta.takip" = "FOLLOW";
 "sk.terminal.tahta.kopyala" = "COPY";
-"sk.terminal.tahta.takipHenuz" = "Follow opens with the social lane · not yet";
+"sk.terminal.tahta.takipHenuz" = "Follow is closed right now";
 "sk.terminal.tahta.flat" = "flat";
 "sk.terminal.kulvar.baslik" = "RANKED · KEYS LANES";
 "sk.terminal.kulvar.kesim" = "cutoff in";
@@ -4353,10 +4353,10 @@
 "sk.terminal.kulvar.hesap" = "ACCOUNT %";
 "sk.terminal.kulvar.islemYok" = "no Ranked trade yet";
 "sk.terminal.kulvar.takim" = "TEAM";
-"sk.terminal.kulvar.takimHenuz" = "Team lanes open later · not yet";
+"sk.terminal.kulvar.takimHenuz" = "Team lanes are closed right now";
 "sk.terminal.kulvar.canliGizle" = "Hide live positions";
 "sk.terminal.kulvar.kopyaEngelle" = "Block copying";
-"sk.terminal.kulvar.gizlilikHenuz" = "Privacy switches open with the social lane · not yet";
+"sk.terminal.kulvar.gizlilikHenuz" = "Privacy switches are closed right now";
 "sk.terminal.kulvar.tahtalar" = "Leaderboards";
 "sk.terminal.kulvar.bekliyor" = "Loading the lanes…";
 "sk.terminal.sohbet.baslik" = "FUN CHAT · GLOBAL";
@@ -4492,7 +4492,7 @@
 "sk.ajan.varsayilan" = "I turn commands into orders, read markets and run the game. Try \"brief sol\", \"long sol 250\", \"quests\" or \"help\".";
 "sk.ajan.oneri.streak" = "Open Daily Streak";
 "sk.ajan.gorevlerKapali" = "Daily Quests aren't open right now.";
-"sk.terminal.hata.rankedKapali" = "Ranked isn't open yet · KEYS lanes pay once it opens";
+"sk.terminal.hata.rankedKapali" = "Ranked is closed right now.";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "OPEN POSITIONS";

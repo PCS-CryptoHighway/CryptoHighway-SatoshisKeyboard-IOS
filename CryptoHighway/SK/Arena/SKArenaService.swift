@@ -310,7 +310,7 @@ enum SKArenaHatasi: Error, Equatable {
     case macMesgul         // 409 MATCH_BUSY — bitiş yarışı; "yeniden dene"
     case yanlisPiyasa      // 409 MATCH_MARKET
     case pozisyonAcik      // 409 POSITION_OPEN
-    case rankedKapali      // 409 RANKED_NOT_OPEN (terminal: Ranked henüz açık değil)
+    case rankedKapali      // 409 RANKED_NOT_OPEN (terminal: Ranked şu an kapalı)
     case durumDegisti      // 409 POSITION_STATE_CHANGED (gözcü önce kapattı)
     case hesapGerekli      // 409 ACCOUNT_REQUIRED · 401
     case duelloSuruyor     // 409 DUEL_LIVE (rövanş: düello hâlâ sürüyor)

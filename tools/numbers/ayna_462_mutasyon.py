@@ -31,7 +31,7 @@ ONAYSIZ = "tools/i18n/ayna462_onaysiz_tr.txt"
 MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
     ("M1 SKArena royale eksiz geri", AR_TR, '"Henüz Royale maçı yok."', '"Henüz royale yok."', "D1", NOBET),
     ("M2 SKArena «royale'in» değil eksiz royale", AR_TR, "· %@ Royale maçı, %@ UTC", "· %@ royale, %@ UTC", "Y1", NOBET),
-    ("M3 SKUyanis strike eksiz geri", UY_TR, '"İlk vuruş henüz açık değil."', '"İlk strike henüz açık değil."', "Y1", NOBET),
+    ("M3 SKUyanis strike eksiz geri", UY_TR, '"First Strike şu an kapalı."', '"İlk strike şu an kapalı."', "Y1", NOBET),
     ("M4 ⓘ aynası 438 öncesi bayta döner", BI_TR, "Royale maçı", "royale", "Y1", NOBET),
     ("M5 133 L-5 maliyet geri", LZ_TR, '"forge.fullPathCost" = "Tüm yol bedeli";', '"forge.fullPathCost" = "Tüm yol maliyeti";', "K3", NOBET),
     ("M6 133 L-10 başlık yanar geri", LZ_TR, '"Feda tüketilir, Boost Scroll harcanır";', '"Feda ve Boost Scroll yanar";', "K3", NOBET),

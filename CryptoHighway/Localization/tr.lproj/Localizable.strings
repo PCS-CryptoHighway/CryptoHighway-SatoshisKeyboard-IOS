@@ -4179,7 +4179,7 @@
 "sk.terminal.tahta.pozisyonYok" = "Şu an açık pozisyonu yok.";
 "sk.terminal.tahta.takip" = "TAKİP ET";
 "sk.terminal.tahta.kopyala" = "KOPYALA";
-"sk.terminal.tahta.takipHenuz" = "Takip sosyal hatla açılır · henüz değil";
+"sk.terminal.tahta.takipHenuz" = "Takip şu an kapalı";
 "sk.terminal.tahta.flat" = "boşta";
 "sk.terminal.kulvar.baslik" = "RANKED · KEYS KULVARLARI";
 "sk.terminal.kulvar.kesim" = "kesime";
@@ -4187,10 +4187,10 @@
 "sk.terminal.kulvar.hesap" = "HESAP %";
 "sk.terminal.kulvar.islemYok" = "henüz Ranked işlemi yok";
 "sk.terminal.kulvar.takim" = "TAKIM";
-"sk.terminal.kulvar.takimHenuz" = "Takım kulvarları sonra açılır · henüz değil";
+"sk.terminal.kulvar.takimHenuz" = "Takım kulvarları şu an kapalı";
 "sk.terminal.kulvar.canliGizle" = "Canlı pozisyonları gizle";
 "sk.terminal.kulvar.kopyaEngelle" = "Kopyalamayı engelle";
-"sk.terminal.kulvar.gizlilikHenuz" = "Gizlilik anahtarları sosyal hatla açılır · henüz değil";
+"sk.terminal.kulvar.gizlilikHenuz" = "Gizlilik anahtarları şu an kapalı";
 "sk.terminal.kulvar.tahtalar" = "Liderlik tabloları";
 "sk.terminal.kulvar.bekliyor" = "Kulvarlar yükleniyor…";
 "sk.terminal.sohbet.baslik" = "FUN SOHBETİ · GLOBAL";
@@ -4326,7 +4326,7 @@
 "sk.ajan.varsayilan" = "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene.";
 "sk.ajan.oneri.streak" = "Daily Streak'i aç";
 "sk.ajan.gorevlerKapali" = "Günlük Görevler şu an açık değil.";
-"sk.terminal.hata.rankedKapali" = "Ranked henüz açık değil · KEYS kulvarları açılınca öder";
+"sk.terminal.hata.rankedKapali" = "Ranked şu an kapalı.";
 
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "AÇIK POZİSYONLAR";

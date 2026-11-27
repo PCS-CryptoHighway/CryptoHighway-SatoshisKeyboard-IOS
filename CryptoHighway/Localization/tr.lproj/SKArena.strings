@@ -140,7 +140,7 @@
 "arena.error.over" = "Maç bitti";
 "arena.error.matchBusy" = "Sunucu maçı kapatıyor · yeniden dene";
 "arena.error.market" = "Bu maç başka bir piyasada";
-"arena.error.ranked" = "Ranked henüz açık değil";
+"arena.error.ranked" = "Ranked şu an kapalı.";
 "arena.error.open" = "Bu maçta zaten açık pozisyon var";
 "arena.error.changed" = "Gözcü bu pozisyonu önce kapattı";
 "arena.error.account" = "Oynamadan önce hesabı oluştur";

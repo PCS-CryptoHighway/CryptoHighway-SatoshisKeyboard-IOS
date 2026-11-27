@@ -178,7 +178,7 @@ struct SKKulvarGovdesi: View {
     private var takim: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.kulvar.takim", value: "TEAM"), bilgi: "craft.team")
-            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.takimHenuz", value: "Team lanes open later · not yet"))
+            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.takimHenuz", value: "Team lanes are closed right now"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(RDLOlcu.yogunKartIcBosluk)
@@ -207,7 +207,7 @@ struct SKKulvarGovdesi: View {
                 }
             }
             if gizlilikHenuz {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.gizlilikHenuz", value: "Privacy switches open with the social lane · not yet"))
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.kulvar.gizlilikHenuz", value: "Privacy switches are closed right now"))
             }
         }
     }

@@ -41,7 +41,7 @@
      404 (modül bayrağı kapalı) bölümde `SKM3KokDurumu.kapali.metin` «BU
      SUNUCUDA AÇIK DEĞİL» der, `uyanis.cuzdan.kapali` DEMEZ (orkestra KARARI
      onay 69 D-2; KARAR 57 + 22 d: aynı bayrak hareketleri de kapatır).
-     Sınır: sheet'in bağlama kartı kendi «Hesap bağlama henüz açık değil.»
+     Sınır: sheet'in bağlama kartı kendi «Hesap bağlama şu an kapalı.»
      sözünü korur (`SKUyanisBaglantiSahnesi` sebep satırı).
   I1 ⓘ AYNASI — iOS `wallet.icerik.json` + `.tr.json` › `wallet.activity`
      Server kökü ile bayt bayt (ayna.py kuralı). SERVER_ONCE: Server 361
@@ -597,7 +597,7 @@ def main() -> int:
         bulgu.append("S1 bölümün 404 hâli `servis.kapali ? SKM3KokDurumu.kapali.metin` değil "
                      "(onay 69 D-2 · KARAR 167: «ŞU AN KAPALI», aynı bayrak hareketleri de kapatır)")
     if '"uyanis.cuzdan.kapali"' in kod:
-        bulgu.append("S1 bölüm `uyanis.cuzdan.kapali` («Hesap bağlama henüz açık değil.») basıyor — "
+        bulgu.append("S1 bölüm `uyanis.cuzdan.kapali` («Hesap bağlama şu an kapalı.») basıyor — "
                      "o söz bağlama kartının rolü (onay 69 D-2)")
     if 'servis.kapali ? SKUyanisMetin.t("uyanis.cuzdan.kapali")' not in sahne_kod:
         bulgu.append("S1 sınır: bağlama kartı kendi `uyanis.cuzdan.kapali` sebep sözünü kaybetti (onay 69 D-2 yalnız bölümü değiştirir)")
