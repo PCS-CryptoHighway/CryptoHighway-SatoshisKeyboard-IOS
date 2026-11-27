@@ -523,7 +523,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         if z.st == .wait {
             if let u = z.uzaklik {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.uzaklik", value: "DISTANCE TO FIRST TOUCH"),
-                                 deger: SKSayi.fark(u.fiyat, referans: z.y0, dil: dil) + " · " + SKSayi.carpan(u.atr, dil: dil) + " ATR",
+                                 deger: SKSayi.fark(u.fiyat, referans: z.y0, dil: dil) + " · " + SKSayi.sayi(u.atr, hane: 2, dil: dil) + " ATR",
                                  degerRengi: .rdlVeri)
                 SKOlcekCubugu(oran: SKBolgeSunum.yakinlik(uzaklikAtr: u.atr, far: sabit("FAR")), rol: .veri, boyut: .orta)
             } else if gorunur?.canli == nil {
