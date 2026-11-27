@@ -294,7 +294,8 @@ def main() -> int:
         if "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), baslikSarar: true)" not in dk:
             yasa["C1"].append("oynatıcı kartının başlığı sarmıyor (`baslikSarar: true` yok)")
         sarar_mi(yasa, "C1", "oynatıcı vaat", zincir(dk, "Text(verbatim: ders.kart.vaat)"))
-        kural = zincir(dk, 'Text(verbatim: "› " + satir)')
+        # #541: kural satırları katlı bölüme (`SKDersNasilBolumu`) taşındı; satır zinciri aynı dosyada, rol/sarma sözleşmesi aynı.
+        kural = zincir(o, 'Text(verbatim: "› " + satir)')
         sarar_mi(yasa, "C1", "kural satırı", kural)
         if kural is not None:
             roller = re.findall(r"\.rdlYazi\(\.(\w+)\)", kural)

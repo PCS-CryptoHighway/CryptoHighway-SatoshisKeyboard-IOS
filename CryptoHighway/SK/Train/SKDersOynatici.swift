@@ -712,7 +712,7 @@ struct SKOynaticiCanliBasligi: View, Equatable {
 
 /// #541 (ders kararı A, issue yorumu 7226038094): P01–P18 ortak ders kartındaki «nasıl çalışır» listesi KATLI gelir.
 /// Başlık her zaman görünür («HOW IT WORKS / NASIL ÇALIŞIR» = `sk.bilgi.nasil`, onaylı ad), dokununca açılır; satırlar
-/// aynen durur (silinmez, kısaltılmaz; #443: cümle sarar, küçülmez). Hareket + haptik emsali: defterin «MORE ›» tuşu.
+/// aynen durur (silinmez, kısaltılmaz; #443: cümle sarar, küçülmez). Hareket `RDLMotion.akici(.panel)` (oynatıcıda çıplak withAnimation yok, #554 K) + haptik emsali: defterin «MORE ›» tuşu.
 private struct SKDersNasilBolumu: View {
     let satirlar: [String]
     @Binding var acik: Bool
@@ -722,7 +722,7 @@ private struct SKDersNasilBolumu: View {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Button {
                     hapticFeedback()
-                    withAnimation(RDLMotion.honest(RDLMotion.panel)) { acik.toggle() }
+                    RDLMotion.akici(RDLMotion.panel) { acik.toggle() }
                 } label: {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(AppLocale.t("sk.bilgi.nasil", value: "HOW IT WORKS"))
@@ -731,6 +731,7 @@ private struct SKDersNasilBolumu: View {
                         Spacer(minLength: 0)
                         Text(verbatim: "›")
                             .rdlYazi(.dugme)
+                            .skTekSatir()
                             .rotationEffect(.degrees(acik ? 90 : 0))
                     }
                     .foregroundStyle(Color.rdlVurgu)

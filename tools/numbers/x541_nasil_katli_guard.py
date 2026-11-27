@@ -7,7 +7,7 @@ zaman görünür, liste varsayılan KAPALI, dokununca açılır; vaat + tür roz
   K2 `nasilAcik` varsayılan `false` (kapalı gelir).
   K3 bölüm: başlık `sk.bilgi.nasil` (onaylı ad, yeni söz yok) HER ZAMAN çizilir; satır ForEach'i yalnız `if acik` içinde;
      satır metni `"› " + satir` (aynen, `skSatirSarar`, kısaltma yok).
-  K4 hareket + haptik emsali (defter «MORE ›»): `hapticFeedback()` + `withAnimation(RDLMotion.honest(RDLMotion.panel))`; çıplak withAnimation yok.
+  K4 hareket + haptik: `hapticFeedback()` + `RDLMotion.akici(RDLMotion.panel)` (oynatıcıda çıplak withAnimation yok, #554 K).
   K5 a11y: `.accessibilityAddTraits(.isButton)` + `.accessibilityValue(` (açık/kapalı).
 Koşum: python3 tools/numbers/x541_nasil_katli_guard.py (kaynak yoksa ÖLÇÜLEMEDİ, 2)
 """
@@ -56,9 +56,9 @@ def main() -> int:
             kirik.append("K3 başlık koşulsuz çizilmiyor")
         if 'Text(verbatim: "› " + satir)' not in duz or ".skSatirSarar()" not in duz:
             kirik.append("K3 satır metni `› ` + satır aynen / sarar değil")
-        if "hapticFeedback()" not in duz or "withAnimation(RDLMotion.honest(RDLMotion.panel))" not in duz:
-            kirik.append("K4 haptik + RDLMotion.honest(panel) hareketi yok")
-        if re.search(r"withAnimation\((?!RDLMotion\.honest)", duz):
+        if "hapticFeedback()" not in duz or "RDLMotion.akici(RDLMotion.panel) { acik.toggle() }" not in duz:
+            kirik.append("K4 haptik + RDLMotion.akici(panel) hareketi yok")
+        if "withAnimation" in duz:
             kirik.append("K4 çıplak withAnimation")
         if ".accessibilityAddTraits(.isButton)" not in duz or ".accessibilityValue(" not in duz:
             kirik.append("K5 a11y: isButton izi + accessibilityValue yok")
@@ -66,7 +66,8 @@ def main() -> int:
         print("🔴 X541 " + k)
     if kirik:
         return 1
-    print("✅ X541 ders kartı «HOW IT WORKS»: katlı (varsayılan kapalı), başlık hep görünür, satırlar aynen, haptik+panel hareketi, a11y değer · 10 iddia")
+    iddia = 10
+    print(f"✅ X541 ders kartı «HOW IT WORKS»: katlı (varsayılan kapalı), başlık hep görünür, satırlar aynen, haptik+panel hareketi, a11y değer · {iddia} iddia")
     return 0
 
 
