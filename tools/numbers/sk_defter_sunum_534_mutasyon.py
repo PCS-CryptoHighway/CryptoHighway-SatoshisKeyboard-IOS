@@ -111,8 +111,8 @@ MUTANTLAR = [
      ".sutunlar(sol: [], sag: [SKDefterParca(metin: metin, rol: .soluk)])", "olur"),
     ("A11-back-kucuk", DS, 'case .back: return soz.buyukHarf(soz.t("sk.train.p05.sebep.back", "back at start"))',
      'case .back: return soz.t("sk.train.p05.sebep.back", "back at start")', "olur"),
-    ("A13-defter-ust-takas", D, "SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,",
-     "SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: kararSuresiMs, kararSuresiMs: turSuresiMs,", "olur"),
+    ("A13-defter-ust-takas", D, "SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,",
+     "SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: kararSuresiMs, kararSuresiMs: turSuresiMs,", "olur"),
     ("A14-kacirma-mod-genis", DS, 's["mode"]?.metinDegeri == "missed" else { return [] }', 's["mode"]?.metinDegeri != "enter" else { return [] }', "olur"),
     ("A15-p01-sure-carpan", DS, '(sureS.map(SKM3Bicim.gecen) ?? "—")', '(sureS.map { SKM3Bicim.gecen($0 * 60) } ?? "—")', "olur"),
     ("A16-dir-th", DS, 'let atr = s["atr"]?.sayi, let dir = s["dir"]?.sayi else { return [] }',
@@ -142,7 +142,7 @@ MUTANTLAR = [
       "sozluk: .ingilizce)"), "olur"),
     ("V11-sabit-ek-satir", D, "{ _, satir in\n                SKDefterSatirGorunumu(satir: satir)\n            }",
      "{ _, satir in\n                SKDefterSatirGorunumu(satir: satir)\n            }\n            SKDefterSatirGorunumu(satir: .kotasyon(etiket: \"FOO\", deger: \"BAR\", rol: .amber))", "olur"),
-    ("K1-liste-kart-son-tur-duser", D, "ForEach(sirali) { tur in", "ForEach(sirali.dropLast()) { tur in", "olur"),
+    ("K1-liste-kart-son-tur-duser", D, "ForEach(gorunen) { tur in", "ForEach(gorunen.dropLast()) { tur in", "olur"),
     # ─── Blok 534-d7 F: davranışla ölsünler (d6'da C14/C15 alt dizeyle, C16 kaçtı) ───
     ("C14-target-sabit-ister", DS, 'case .target: return soz.buyukHarf(',
      'case .target: guard kararSuresiMs != nil || turSuresiMs != nil else { return nil }; return soz.buyukHarf(', "olur"),
@@ -163,11 +163,11 @@ MUTANTLAR = [
     ("N3-saf-tablo-bekliyor", DS, "        case .bekliyor: return secimYazili ? .soluk : .amber", "        case .bekliyor: return secimYazili ? .soluk : .zarar", "olur"),
     # ─── Blok 534-d8: denetçinin d7 kaçanları (`DENETIM-INIS-534-d7` §2; K1-s · Y3/Y4 · Y5/Y9) — hepsi davranış nöbetiyle ───
     # Y1 yem: KANON metni bir `"""` literalinde dosyanın başında, gerçek gövde son turu düşürür (önce gerçek gövde bozulur).
-    ("Y1-yem-dize-ilk-bulus", (D, D), ("ForEach(sirali) { tur in", "struct SKDefter: View {\n"),
-     ("ForEach(sirali.dropLast()) { tur in", 'private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n'), "olur"),
+    ("Y1-yem-dize-ilk-bulus", (D, D), ("ForEach(gorunen) { tur in", "struct SKDefter: View {\n"),
+     ("ForEach(gorunen.dropLast()) { tur in", 'private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n'), "olur"),
     # Y1c denetçi betiğinin sırası: yem önce eklenir, `dropLast` yemin kendisine düşer (gerçek gövde aynı) — ölü üst düzey dize.
-    ("Y1c-yem-dize-olu-bildirim", (D, D), ("struct SKDefter: View {\n", "ForEach(sirali) { tur in"),
-     ('private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n', "ForEach(sirali.dropLast()) { tur in"), "olur"),
+    ("Y1c-yem-dize-olu-bildirim", (D, D), ("struct SKDefter: View {\n", "ForEach(gorunen) { tur in"),
+     ('private let _kanonYedek = """\n' + KANON_SKDEFTER + '\n"""\n\nstruct SKDefter: View {\n', "ForEach(gorunen.dropLast()) { tur in"), "olur"),
     ("Y1b-ikinci-bulus-if-false", D, "struct SKDefter: View {\n",
      "#if false\n" + KANON_SKDEFTER + "\n#endif\n\nstruct SKDefter: View {\n", "olur"),
     ("Y2-yorum-dize-icinde", D, 'dilAnahtari: "sk.train.etiket.defter", bilgi:', 'dilAnahtari: "sk.train.etiket.defter/*" + "*/", bilgi:', "olur"),

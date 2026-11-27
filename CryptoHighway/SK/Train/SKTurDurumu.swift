@@ -155,8 +155,9 @@ struct SKTurDurumu: View {
     var sureDoldu: () -> Void = {}
     /// Brif 545 (544 yan bulgusu) + TF 2015 T4: şerit başlığı grafiğin hemen üstündedir ve dersin GRAFİK aralığını söyler
     /// (`SKTrainGrafikSunum.seritAraligi`: P04 IV 5m · P02 IV 15m · P08 ATR_ARALIK 1h). Turun `aralik`'ı Server'ın kayıt
-    /// aralığıdır (P04 «1m» dakika fiyatı · P02 «1m» GAP_IV boşluk dolumu · P08 «1m» MUM_ARALIK) ve defterde turun kaydı
-    /// olarak kalır. `nil` (grafiği ders sabitinden olmayan kalıp) → turun aralığı birebir.
+    /// aralığıdır (P04 «1m» dakika fiyatı · P02 «1m» GAP_IV boşluk dolumu · P08 «1m» MUM_ARALIK). #539: defterin tur etiketi
+    /// aynı rolü taşır ve oynatıcıdan AYNI değeri alır (`SKDefter.grafikAraligi`) — şerit «BTC · 15DK» iken defter «1S»
+    /// yazıyordu. `nil` (grafiği ders sabitinden olmayan kalıp) → turun aralığı birebir.
     var grafikAraligi: String? = nil
     /// Dersin coin sayısı (ders sabiti `SYMS`); yalnız turu tek coine bağlı olmayan P18 (`akis`) etiketinde okunur.
     var coinSayisi: Int? = nil

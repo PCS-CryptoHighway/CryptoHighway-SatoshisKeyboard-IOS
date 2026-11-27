@@ -10,10 +10,10 @@ yığın yüksekliğini çizilmemiş satırlardan TAHMİN eder; dolumlu turlar (
 satırlı turlardan uzun → kart zemini kısa kalır, içerik iki yana taşar. Metin uzunluğu ya da sabit
 yükseklik değil (kartta `frame(height:)` yok; TR karesinde aynı veri düzgündü = tahmin sırası).
 
-  K0 · VAKUM: `struct SKDefter: View` ve `ForEach(sirali)` var; SK ağacında kaydırma kökü
+  K0 · VAKUM: `struct SKDefter: View` ve `ForEach(gorunen)` var; SK ağacında kaydırma kökü
        `LazyVStack` sayısı ≥ 6 (desen körleşirse yeşil demez).
   K1 · `SKDefter.swift` kodunda `Lazy{V,H}{Stack,Grid}` YOK; tur yığını tam satır
-       `VStack(alignment: .leading, spacing: normalizeHeight(8)) {` ve hemen altında `ForEach(sirali)`.
+       `VStack(alignment: .leading, spacing: normalizeHeight(8)) {` ve hemen altında `ForEach(gorunen)`.
   K2 · ROL (aynı sınıf = satır listesi, SK ağacı): her `LazyVStack(` kaydırmanın doğrudan içeriğidir
        (önceki kod satırı `ScrollView … {`). Değilse İSTİSNA tablosunda gerekçeyle durur; istisna
        dosyada artık iç içe tembel yığın yoksa istisna BAYAT → 🔴 (dar, kendiliğinden kapanan).
@@ -86,8 +86,8 @@ def main() -> int:
     metin = "\n".join(defter)
 
     # K0
-    if "struct SKDefter: View" not in metin or "ForEach(sirali)" not in metin:
-        kirmizi.append("K0 `struct SKDefter: View` / `ForEach(sirali)` bulunamadı — nöbet konusuz")
+    if "struct SKDefter: View" not in metin or "ForEach(gorunen)" not in metin:
+        kirmizi.append("K0 `struct SKDefter: View` / `ForEach(gorunen)` bulunamadı — nöbet konusuz")
     toplam_kok, iceri = 0, {}
     for p in sorted(SK.rglob("*.swift")):
         k, ic = ic_ice(kod(p))
@@ -105,8 +105,8 @@ def main() -> int:
         kirmizi.append(f"K1 tur yığını tam satırı `{YIGIN}` {len(yigin)} kez (1 olmalı)")
     else:
         sonraki = next((s.strip() for s in defter[yigin[0] + 1:] if s.strip()), "")
-        if not sonraki.startswith("ForEach(sirali)"):
-            kirmizi.append(f"K1 tur yığınının ilk çocuğu `ForEach(sirali)` değil: «{sonraki[:60]}»")
+        if not sonraki.startswith("ForEach(gorunen)"):
+            kirmizi.append(f"K1 tur yığınının ilk çocuğu `ForEach(gorunen)` değil: «{sonraki[:60]}»")
 
     # K2
     for yol, ic in iceri.items():

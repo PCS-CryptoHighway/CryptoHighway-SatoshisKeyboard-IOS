@@ -185,6 +185,19 @@ enum SKDefterSunum {
         ], sag: sag)
     }
 
+    // MARK: Sayfa (#547)
+
+    /// Bir sayfadaki tur sayısı. #547 (#365 ölçümü, P05 139 tur): defter bütün turları ilk açılışta düz `VStack`te kuruyordu
+    /// (kart içinde tembel yığın yok, Blok 538); tur başına ≈ 8 erişilebilirlik düğümü → tek ağaç okuması (VoiceOver · Voice
+    /// Control · UITest) ana thread'i ≈ 0,9–1,1 sn tutuyordu (Time Profiler: süre SwiftUI'ın her renkli `Text` için renk adını
+    /// dil tablosundan okumasında, `Color.Resolved.accessibilityName` %54). Defter en yeni turdan başlar, sayfa sayfa açılır.
+    static let sayfaBoyu = 10
+
+    /// Açık sayfa sayısına göre çizilen tur sayısı: en az bir sayfa, en çok bütün turlar.
+    static func gorunenTurSayisi(toplam: Int, acikSayfa: Int) -> Int {
+        min(max(toplam, 0), max(acikSayfa, 1) * sayfaBoyu)
+    }
+
     /// Defter başlığının etiket parçası — `etiket` (şerit sayacıyla tek kaynak); boşsa boş.
     static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String {
         etiket(kalip: g.kalip, sembol: g.sembol, aralik: g.aralik, dil: dil) ?? ""

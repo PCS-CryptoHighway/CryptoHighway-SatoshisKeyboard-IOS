@@ -25,11 +25,20 @@
 //  (swiftc, Server biçimli fikstür, EN + TR) ile kanıtlanır.
 //
 //  ═══ PERF · YERLEŞİM (Blok 538) ═══════════════════════════════════════════
-//  Satırlar düz `VStack` (bir seferin turları, onlarca değil); gölge yok; saat yok (geri sayım
+//  Satırlar düz `VStack`; gölge yok; saat yok (geri sayım
 //  `SKTurDurumu`nda). `LazyVStack` KART İÇİNDE KULLANILMAZ: kaydırmanın doğrudan içeriği değilken
 //  yüksekliği çizilmemiş satırlardan TAHMİN edilir; dolumlu turlar (3 satır) tek satırlı turlardan
 //  uzun olduğundan kart zemini kısa kalıyor, içerik iki yana taşıyordu (EN P03 10-30: «LEDGER»
 //  üst kenara biniyor, «ROUND 1 … BUY» alt kenarda kesik). Nöbet `sk_defter_kirpma_538_guard`.
+//
+//  ═══ SAYFA (#547) ══════════════════════════════════════════════════════════
+//  «Onlarca değil» varsayımı tutmadı: P05 seferi 139 tura vardı (kaçırılan turlar da satır), defter
+//  hepsini ilk açılışta kuruyordu → tek erişilebilirlik ağacı okuması ≈ 0,9–1,1 sn ana thread
+//  (#365 ölçümü + #547 Time Profiler). Defter en yeni `SKDefterSunum.sayfaBoyu` turla açılır; «MORE ›»
+//  bir sayfa daha ekler (hiçbir tur düşmez). Nöbet `x547_defter_sayfa_guard`.
+//
+//  ═══ ARALIK (#539) ═════════════════════════════════════════════════════════
+//  Tur etiketinin aralığı oynatıcı şeridiyle aynı: `grafikAraligi` (`SKTrainGrafikSunum.seritAraligi`).
 //
 
 import SwiftUI
@@ -41,6 +50,12 @@ struct SKDefter: View {
     var turSuresiMs: Double? = nil
     /// P05 kaçırılan tur `expired` nedeninin süresi — ders sabiti `FLAG_MS` (ms, pilot `mmss(FLAG_MS)`); yoksa çizilmez.
     var kararSuresiMs: Double? = nil
+    /// #539: turun etiketindeki aralık = oynatıcı şeridinin aralığı (`SKTrainGrafikSunum.seritAraligi`; P04 IV 5m · P05 IV
+    /// 15m). Şerit ile defter aynı rolü (turun `sembol · aralık` etiketi) aynı kaynaktan yazar; `nil` → turun aralığı.
+    var grafikAraligi: String? = nil
+
+    /// #547: kaç sayfa açık (her sayfa `SKDefterSunum.sayfaBoyu` tur). Açılışta 1; «MORE ›» bir sayfa ekler.
+    @State private var acikSayfa = 1
 
     var body: some View {
         SKYuzeyKarti(baslik: "LEDGER", dilAnahtari: "sk.train.etiket.defter", bilgi: "train.lesson") {
@@ -48,16 +63,48 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
+                let gorunen = Array(sirali.prefix(SKDefterSunum.gorunenTurSayisi(toplam: sirali.count, acikSayfa: acikSayfa)))
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    ForEach(sirali) { tur in
-                        SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)
+                    ForEach(gorunen) { tur in
+                        SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
                         if tur.id != sirali.last?.id {
                             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         }
                     }
+                    if gorunen.count < sirali.count {
+                        SKDefterDahaTusu { acikSayfa += 1 }
+                    }
                 }
             }
         }
+    }
+}
+
+/// #547: defterin «MORE ›» tuşu — Activity sade görünümünün «MORE ›» tuşuyla aynı rol, aynı söz ve aynı görünüm
+/// (`activity.sade.more` · `.dugme` · `rdlVurgu` · dokunma tabanı · haptik + panel hareketi). Bir sayfa (`SKDefterSunum.sayfaBoyu`) daha açar; hiçbir
+/// tur düşmez (eksiltme yok), yalnız ilk açılışta çizilmez.
+private struct SKDefterDahaTusu: View {
+    let ac: () -> Void
+
+    var body: some View {
+        Button {
+            hapticFeedback()
+            withAnimation(RDLMotion.honest(RDLMotion.panel)) { ac() }
+        } label: {
+            HStack {
+                // Defter AX1 sözleşmesi (#453 · `x443_ax1_train_guard` D1): küçültme yok, sarar.
+                Text(AppLocale.t("activity.sade.more", value: "MORE"))
+                    .rdlYazi(.dugme)
+                    .skSatirSarar()
+                Text(verbatim: "›")
+                    .rdlYazi(.dugme)
+                    .skSatirSarar()
+            }
+            .foregroundStyle(Color.rdlVurgu)
+            .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -73,8 +120,9 @@ extension SKDefterSozlugu {
 
 extension SKDefterTurGirdisi {
     /// `SKTrainTurDTO`nun sunuma giren alanları — tek okuma yeri (kapı K: `sonuc`/model okuyan View yok).
-    init(_ tur: SKTrainTurDTO) {
-        self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
+    /// #539: `grafikAraligi` (oynatıcı şeridinin aralığı) varsa turun etiketi onu yazar; şeritle aynı ifade, aynı kaynak.
+    init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil) {
+        self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,
                   netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,
                   secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
     }
@@ -86,9 +134,10 @@ private struct SKDefterTuru: View {
     let tur: SKTrainTurDTO
     let turSuresiMs: Double?
     let kararSuresiMs: Double?
+    let grafikAraligi: String?
 
     var body: some View {
-        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
+        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
                                          sozluk: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in

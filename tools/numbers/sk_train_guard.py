@@ -1931,7 +1931,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("N1-s (2) süre kaynakları: etiket ↔ ders sabiti (ms ham) · geçiş adı korunur · biçim (geçen aşağı · kalan yukarı)",
             sure_param_bagi()
             and 'turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,' in oynatici_k
-            and 'kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)' in oynatici_k
+            # #539: çağrı üçüncü satırda `grafikAraligi:` ile sürer → satır sonu `,` (x547_defter_sayfa_guard A).
+            and 'kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi,' in oynatici_k
             and re.search(r"static func sure\(_ saniye: TimeInterval\) -> String \{\s*let s = max\(0, Int\(saniye\.rounded\(\.up\)\)\)", istemci_k)
             and re.search(r"static func gecen\(_ saniye: TimeInterval\) -> String \{\s*sure\(saniye\.rounded\(\.down\)\)\s*\}", istemci_k)),
         ("N1-s (5) ms→sn tablosu TAM (her süre biçimi çağrısı · birim · Server kanıtı)",

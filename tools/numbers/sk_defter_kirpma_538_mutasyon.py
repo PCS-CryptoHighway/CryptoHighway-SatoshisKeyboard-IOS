@@ -24,8 +24,8 @@ KART = SK / "Bilesen" / "SKYuzeyKarti.swift"
 OYN = SK / "Train" / "SKDersOynatici.swift"
 SINYAL = SK / "Train" / "Kalip" / "SKKalipSinyal.swift"
 
-YIGIN = "                VStack(alignment: .leading, spacing: normalizeHeight(8)) {\n                    ForEach(sirali)"
-CAGRI = "kararSuresiMs: ders.sabitler[\"FLAG_MS\"]?.deger.sayi)\n"
+YIGIN = "                VStack(alignment: .leading, spacing: normalizeHeight(8)) {\n                    ForEach(gorunen)"
+CAGRI = "grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler))\n"  # #539: çağrının son satırı
 
 # (ad, beklenen yasa öneki ya da None = yeşil kalmalı, dosya, eski, yeni)
 MUTASYONLAR = [
@@ -35,7 +35,7 @@ MUTASYONLAR = [
      YIGIN.replace("{\n                    ForEach", "{\n                    Color.clear.frame(width: 0)\n                    ForEach")),
     ("M3 defterde ScrollView+LazyVStack", "K1", DEFTER, YIGIN,
      "                ScrollView {\n                LazyVStack(alignment: .leading, spacing: normalizeHeight(8)) {\n"
-     "                    ForEach(sirali)"),
+     "                    ForEach(gorunen)"),
     ("M4 karne kartına iç içe LazyVStack", "K2", KARNE,
      "            VStack(alignment: .leading, spacing: normalizeHeight(6)) {",
      "            LazyVStack(alignment: .leading, spacing: normalizeHeight(6)) {"),
@@ -48,7 +48,7 @@ MUTASYONLAR = [
      "        .frame(maxWidth: .infinity, alignment: .leading)\n",
      "        .frame(maxWidth: .infinity, alignment: .leading)\n        .clipped()\n"),
     ("M8 çağrıya sabit yükseklik", "K3", OYN, CAGRI, CAGRI + "            .frame(height: 600)\n"),
-    ("M9 defter vakum (ForEach adı)", "K0", DEFTER, "ForEach(sirali)", "ForEach(turlar)"),
+    ("M9 defter vakum (ForEach adı)", "K0", DEFTER, "ForEach(gorunen)", "ForEach(turlar)"),
     ("M11 P02 kaçırma defteri eski hâli (538 d1)", "K2", SINYAL,
      "        VStack(alignment: .leading, spacing: normalizeHeight(6)) {\n            ForEach(kacanlar)",
      "        LazyVStack(alignment: .leading, spacing: normalizeHeight(6)) {\n            ForEach(kacanlar)"),
