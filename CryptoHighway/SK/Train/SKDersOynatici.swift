@@ -374,6 +374,8 @@ struct SKDersOynatici: View {
     /// ⚠ `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada hep `.background`
     /// döner (`SKFiyatGrafigi` notu) — bildirim okunur.
     @State private var gorunur = false
+    /// #540: kalıpların satır kaydırması için `ScrollViewProxy` köprüsü (sabit kimlik).
+    @State private var kaydirKoprusu = SKKaydirKoprusu()
     @State private var onde = UIApplication.shared.applicationState == .active
     /// Oturum değişimi (Blok 527, web/RN denetimi): başka hesabın seferi kalmaz.
     @State private var uid = Auth.auth().currentUser?.uid
@@ -392,6 +394,19 @@ struct SKDersOynatici: View {
     }
 
     private var kaydirma: some View {
+        ScrollViewReader { vekil in
+            kaydirmaIcerigi
+                .onAppear {
+                    // #540: kalıplar (P04) olay anında değen satırı görünür kaydırır.
+                    kaydirKoprusu.eylem = { kimlik in
+                        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { vekil.scrollTo(kimlik, anchor: .center) }
+                    }
+                }
+        }
+        .environment(\.skKaydir, kaydirKoprusu)
+    }
+
+    private var kaydirmaIcerigi: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 canliBaslik

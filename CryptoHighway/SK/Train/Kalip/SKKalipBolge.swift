@@ -74,6 +74,8 @@ struct SKKalipBolge: SKKalipGorunumu {
     @State private var canliY: CGFloat?
     @State private var soket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
     @Environment(\.accessibilityReduceMotion) private var hareketiAzalt
+    /// #540: oynatıcının kaydırma köprüsü — olay anında değen satır görünür kaydırılır (tost satırın başında).
+    @Environment(\.skKaydir) private var skKaydirKopru
     #if DEBUG
     /// Fikstür önizlemesi (yalnız DEBUG · `-sk_545_onizleme`): taban fiyat + adım.
     @State private var onizleme: (taban: Double, adim: Int)?
@@ -89,7 +91,8 @@ struct SKKalipBolge: SKKalipGorunumu {
                 SKTrainGrafigi(sembol: s, aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler,
                                bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)
                     .overlay { cizimKatmani }
-                    .overlay(alignment: .top) { SKTrainToast(icerik: $toast).padding(.top, normalizeHeight(12)) }
+                    // #540: tost değen bölgenin satırında görünür (satırı yoksa grafikte kalır) — satır vuruşuyla aynı anda.
+                    .overlay(alignment: .top) { if toastSatiriYok { SKTrainToast(icerik: $toast).padding(.top, normalizeHeight(12)) } }
             }
             if let z = SKBolgeSunum.odak(acikBolgeler) {
                 odakKarti(z)
@@ -106,10 +109,14 @@ struct SKKalipBolge: SKKalipGorunumu {
                         bosListe
                     }
                     ForEach(acikBolgeler) { z in
-                        bolgeSatirlari(z)
-                            .padding(.vertical, normalizeHeight(6))
-                            .padding(.horizontal, RDLOlcu.yogunKartIcBosluk)
-                            .overlay(vurusKenari(z.id))
+                        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                            if toastSatiri == z.id { SKTrainToast(icerik: $toast) }
+                            bolgeSatirlari(z)
+                                .padding(.vertical, normalizeHeight(6))
+                                .padding(.horizontal, RDLOlcu.yogunKartIcBosluk)
+                                .overlay(vurusKenari(z.id))
+                        }
+                        .id(Self.satirKimligi(z.id))
                     }
                     bekleyenKarakter
                     ipucuSatirlari
@@ -254,6 +261,15 @@ struct SKKalipBolge: SKKalipGorunumu {
         }
     }
 
+    /// Tostun yerleştiği satırın bölge kimliği (`SKBolgeSunum.toastSatiri`); yoksa tost grafikte.
+    private var toastSatiri: String? {
+        SKBolgeSunum.toastSatiri(toastKimligi: toast?.id, satirlar: acikBolgeler.map(\.id))
+    }
+
+    private var toastSatiriYok: Bool { toastSatiri == nil }
+
+    static func satirKimligi(_ bolgeId: String) -> String { "sk.train.p04.satir." + bolgeId }
+
     private func olaylariSoyle(_ yeni: [SKBolgeSunum.Iz]) {
         let olaylar = SKBolgeSunum.yeniOlaylar(eski: oncekiIz, yeni: yeni)
         oncekiIz = yeni
@@ -262,6 +278,8 @@ struct SKKalipBolge: SKKalipGorunumu {
            let metin = z.olay?.metin(baglam.ders.sonucCumleleri) {
             RDLMotion.akici(RDLMotion.reveal) { toast = SKTrainToastIcerigi(id: z.id + "·" + son.olay.rawValue, metin: metin) }
         }
+        // #540: değen satır alt çubuğun arkasında kalmasın — tost + vuruş aynı anda görünür (oynatıcı köprüsü).
+        if acikBolgeler.contains(where: { $0.id == son.bolgeId }) { skKaydirKopru?.kaydir(Self.satirKimligi(son.bolgeId)) }
         vurus = (son.bolgeId, Date())
         if let o = SKBolgeSunum.calinacak(olaylar) { Self.cal(o) }
     }

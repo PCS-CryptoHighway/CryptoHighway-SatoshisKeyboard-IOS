@@ -60,3 +60,24 @@ struct SKTrainToast: View {
         .allowsHitTesting(false)
     }
 }
+
+// MARK: - #540 · oynatıcı kaydırma köprüsü
+
+/// Kalıbın (P04) olay anında değen satırı görünür kaydırması için oynatıcının `ScrollViewProxy`sine uzanan tek referans.
+/// Sınıf: ortam değeri kimlik olarak sabit kalır, oynatıcı gövdesi yeniden kurulunca okuyanlar boşuna yeniden çizilmez.
+@MainActor
+final class SKKaydirKoprusu {
+    var eylem: ((String) -> Void)?
+    func kaydir(_ kimlik: String) { eylem?(kimlik) }
+}
+
+private struct SKKaydirAnahtari: EnvironmentKey {
+    static let defaultValue: SKKaydirKoprusu? = nil
+}
+
+extension EnvironmentValues {
+    var skKaydir: SKKaydirKoprusu? {
+        get { self[SKKaydirAnahtari.self] }
+        set { self[SKKaydirAnahtari.self] = newValue }
+    }
+}

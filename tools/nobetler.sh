@@ -847,7 +847,8 @@ fi
 # 2026-11-27 · iOS fix/537-eksen-tasma (sk-orkestra #537 · #365 sürüş 1): 718 (#547) + x537_eksen_tasma_guard (S1 yığılmış etiketlerde gizleme yarıçapı (1 + (n−1)/2) × tek etiket, tek etiket baytı aynen · S2 `yiginBoyu` çıpası) = 719.
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #542 · #365 sürüş): 719 (#537) + x542_odak_guard (D P04 odak kartı: puanlanan > bekleyen (ATR en yakın) > en son sonuçlanan; bekleyen varken sonuçlanmış bölge odak olmaz) = 720.
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #544 · #365 sürüş 52): 720 + x544_kilit_baslik_guard (C P04 çizim kilidi okuma düşüşünü (`baglam.okumaHatasi`) çevrimdışı sayar: başlık «OFFLINE · NOT CONNECTED» iken grafikte örtü + sürükleme kilidi; P17 emsali) = 721.
-NOBET_TABANI=721
+# 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #540 · #365 sürüş p04-en-olay1): 721 + x540_toast_satir_guard (D `SKBolgeSunum.toastSatiri` tost→değen bölge satırı eşlemesi, satırsız bölgede nil · C P04 tostu satırda + satırsızken grafikte, olay anında `skKaydir`, oynatıcı `ScrollViewReader` köprüsü) = 722.
+NOBET_TABANI=722
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

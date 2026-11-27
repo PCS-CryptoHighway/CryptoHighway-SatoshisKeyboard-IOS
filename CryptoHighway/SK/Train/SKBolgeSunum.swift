@@ -116,6 +116,15 @@ enum SKBolgeSunum {
         olaylar.last
     }
 
+    /// #540: tost kimliği `<bölge>·<olay>` (`SKKalipBolge.olaylariSoyle`). Tost, değen bölgenin SATIRINA yerleşir
+    /// (satır vuruşuyla aynı yerde, aynı anda görünür); o bölgenin satırı yoksa (önceki tur, ekrandan düşmüş) `nil` → tost
+    /// grafikte kalır, sessizce yutulmaz.
+    static func toastSatiri(toastKimligi: String?, satirlar: [String]) -> String? {
+        guard let kimlik = toastKimligi, let ayrac = kimlik.lastIndex(of: "·") else { return nil }
+        let bolge = String(kimlik[kimlik.startIndex..<ayrac])
+        return satirlar.contains(bolge) ? bolge : nil
+    }
+
     /// Pilot `.toast` 4500 ms (P04-T013:565) · `.zr.vurus` 1,2 s × 2 (P04-T013:30).
     static let toastSuresi: Double = 4.5
     static let vurusSuresi: Double = 1.2
