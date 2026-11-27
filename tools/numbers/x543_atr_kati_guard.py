@@ -40,7 +40,8 @@ def main() -> int:
         print("🔴 X543 " + k)
     if kirik:
         return 1
-    print("✅ X543 ATR katı aynı kartta tek biçim: P05 satırlar = iz (1 hane) · P04 satır = odak (2 hane) · 4 iddia")
+    iddia = 4
+    print(f"✅ X543 ATR katı aynı kartta tek biçim: P05 satırlar = iz (1 hane) · P04 satır = odak (2 hane) · {iddia} iddia")
     return 0
 
 
