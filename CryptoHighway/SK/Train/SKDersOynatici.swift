@@ -387,26 +387,26 @@ struct SKDersOynatici: View {
 
     var body: some View {
         if kabukIcinde {
-            kaydirma
+            kaydirmaKabi
         } else {
-            kaydirma.pageTitle(AppLocale.t(Self.dilAnahtari, value: Self.baslik))
+            kaydirmaKabi.pageTitle(AppLocale.t(Self.dilAnahtari, value: Self.baslik))
         }
     }
 
-    private var kaydirma: some View {
+    private var kaydirmaKabi: some View {
         ScrollViewReader { vekil in
-            kaydirmaIcerigi
+            kaydirma
                 .onAppear {
                     // #540: kalıplar (P04) olay anında değen satırı görünür kaydırır.
                     kaydirKoprusu.eylem = { kimlik in
-                        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { vekil.scrollTo(kimlik, anchor: .center) }
+                        RDLMotion.akici(RDLMotion.reveal) { vekil.scrollTo(kimlik, anchor: .center) }
                     }
                 }
         }
         .environment(\.skKaydir, kaydirKoprusu)
     }
 
-    private var kaydirmaIcerigi: some View {
+    private var kaydirma: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 canliBaslik

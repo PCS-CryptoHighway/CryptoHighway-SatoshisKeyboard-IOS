@@ -36,7 +36,8 @@ def main() -> int:
         print("🔴 X544 " + k)
     if kirik:
         return 1
-    print("✅ X544 P04 çizim kilidi: okuma düşüşü = çevrimdışı (P17 emsali) · örtü + sürükleme + istek tek kapı")
+    iddia = 3
+    print(f"✅ X544 P04 çizim kilidi: okuma düşüşü = çevrimdışı · {iddia} iddia (C1 okuma düşüşü · C2 örtü · C2 sürükleme), tek kapı")
     return 0
 
 
