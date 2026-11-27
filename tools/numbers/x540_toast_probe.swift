@@ -40,6 +40,13 @@ struct Probe {
         bak(s("e2", ["e2"]) == "nil", "D5 E3 ayraçsız kimlikten bölge uyduruldu")
         // E4 · bölge kimliğinin kendisi ayraç içerse son parça olaydır.
         bak(s("a·b·degdi", ["a·b"]) == "a·b", "D5 E4 ayraçlı bölge kimliği çözülmedi: \(s("a·b·degdi", ["a·b"]))")
+        // D6 · kaydırma kapısı: yalnız oyuncu çizmiyor + elle kaydırmıyor + satır zaten görünür değilken kaydır.
+        func k(_ c: Bool, _ e: Bool, _ g: Bool) -> Bool { SKBolgeSunum.kaydirilsin(cizimde: c, elleKaydiriyor: e, satirGorunur: g) }
+        bak(k(false, false, false) == true, "D6 serbest + satır görünmez → kaydırmalı")
+        bak(k(true, false, false) == false, "D6 oyuncu çizerken kaydırıldı (taslak elden kayar)")
+        bak(k(false, true, false) == false, "D6 oyuncu elle kaydırırken kaydırıldı (parmakla savaş)")
+        bak(k(false, false, true) == false, "D6 satır zaten görünürken kaydırıldı")
+        bak(k(true, true, true) == false, "D6 üç engel birden → kaydırıldı")
         print(hata == 0 ? "PROBE ✅ x540 tost-satır \(vaka) vaka" : "PROBE 🔴 x540")
         exit(hata == 0 ? 0 : 1)
     }

@@ -37,8 +37,12 @@ def main() -> int:
             yasa["C"].append("tost-satır eşlemesi saf katmandan (`SKBolgeSunum.toastSatiri`) değil")
         if not re.search(r"\.overlay\(alignment: \.top\) \{ if toastSatiriYok \{ SKTrainToast\(icerik: \$toast\)", k):
             yasa["C"].append("satırı olmayan bölgenin tostu grafikte kalmıyor (sessiz yutma)")
-        if "skKaydir" not in G.D534.blok(G.D534.yorumsuz(kal), "    private func olaylariSoyle("):
+        if "kaydirIstegi = son.bolgeId" not in G.D534.blok(G.D534.yorumsuz(kal), "    private func olaylariSoyle(") or "skKaydirKopru?.kaydir(" not in k:
             yasa["C"].append("olay anında değen satır görünür kaydırılmıyor (`skKaydir`)")
+        if "SKBolgeSunum.kaydirilsin(" not in k or not all(x in k for x in ("taslak", "gonderilen", "mesgul", "elleKaydiriyor", "satirGorunur")):
+            yasa["C"].append("kaydırma kapısı yok: çizim (`taslak`/`gonderilen`/`mesgul`) + elle kaydırma + satır görünürlüğü `SKBolgeSunum.kaydirilsin` ile denetlenmiyor")
+        if "DragGesture" not in o or "elleSon" not in o:
+            yasa["C"].append("oynatıcı elle kaydırmayı (`DragGesture` → `elleSon`) izlemiyor")
         if "ScrollViewReader" not in o or "scrollTo(" not in o or ".skKaydir" not in o:
             yasa["C"].append("oynatıcı satır kaydırma köprüsünü (`ScrollViewReader` → `skKaydir`) kurmuyor")
     if yasa["V1"]:
@@ -52,7 +56,7 @@ def main() -> int:
             for b in yasa[y]:
                 print(f"  {y} {b}")
         return 1
-    print(f"✅ x540 tost-satır nöbeti: {hukum} · çağıran 5 çıpa")
+    print(f"✅ x540 tost-satır nöbeti: {hukum} · çağıran 7 çıpa")
     return 0
 
 

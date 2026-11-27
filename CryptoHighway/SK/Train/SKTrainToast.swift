@@ -68,6 +68,9 @@ struct SKTrainToast: View {
 @MainActor
 final class SKKaydirKoprusu {
     var eylem: ((String) -> Void)?
+    /// Oyuncunun parmağıyla kaydırdığı son an (oynatıcının `DragGesture`i yazar) — hız kesme payıyla «elle kaydırıyor».
+    var elleSon: Date = .distantPast
+    var elleKaydiriyor: Bool { Date().timeIntervalSince(elleSon) < 1.2 }
     func kaydir(_ kimlik: String) { eylem?(kimlik) }
 }
 

@@ -436,6 +436,9 @@ struct SKDersOynatici: View {
             // d2 B4: kalıbın canlı kaynağı (P07 defter önizlemesi) varsa üst rozet onu okur.
             .onPreferenceChange(SKKalipCanliDurumu.self) { kalipCanli = $0 }
         }
+        .simultaneousGesture(DragGesture(minimumDistance: 8)
+            .onChanged { _ in kaydirKoprusu.elleSon = Date() }
+            .onEnded { _ in kaydirKoprusu.elleSon = Date() })
         .skM3KokZemini()
         .task(id: uid) { await durum.yukle() }
         // Denetim notu 1: açılış anında ders bir kez yeniden okunur (gece yarısı START açılır).

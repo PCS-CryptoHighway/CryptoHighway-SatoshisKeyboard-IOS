@@ -117,6 +117,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                                 .overlay(vurusKenari(z.id))
                         }
                         .id(Self.satirKimligi(z.id))
+                        .background { satirKaydirmaKapisi(z.id) }
                     }
                     bekleyenKarakter
                     ipucuSatirlari
@@ -266,6 +267,27 @@ struct SKKalipBolge: SKKalipGorunumu {
         SKBolgeSunum.toastSatiri(toastKimligi: toast?.id, satirlar: acikBolgeler.map(\.id))
     }
 
+    /// Olayın bölgesi için bekleyen kaydırma isteği (kapı satırın geometrisiyle karar verir).
+    @State private var kaydirIstegi: String?
+
+    /// Satır grubunun ekrandaki yeri → `SKBolgeSunum.kaydirilsin` (çizim · elle kaydırma · zaten görünür).
+    private func satirKaydirmaKapisi(_ id: String) -> some View {
+        GeometryReader { g in
+            Color.clear.task(id: kaydirIstegi) {
+                guard kaydirIstegi == id else { return }
+                kaydirIstegi = nil
+                let kare = g.frame(in: .global)
+                let ekran = UIScreen.main.bounds
+                let ust = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow?.safeAreaInsets.top }.first ?? 0
+                let gorunur = kare.minY >= ust && kare.maxY <= ekran.height - AltSeritAcikligi.pay
+                let cizimde = taslak != nil || gonderilen != nil || mesgul
+                if SKBolgeSunum.kaydirilsin(cizimde: cizimde, elleKaydiriyor: skKaydirKopru?.elleKaydiriyor ?? false, satirGorunur: gorunur) {
+                    skKaydirKopru?.kaydir(Self.satirKimligi(id))
+                }
+            }
+        }
+    }
+
     private var toastSatiriYok: Bool { toastSatiri == nil }
 
     static func satirKimligi(_ bolgeId: String) -> String { "sk.train.p04.satir." + bolgeId }
@@ -279,7 +301,9 @@ struct SKKalipBolge: SKKalipGorunumu {
             RDLMotion.akici(RDLMotion.reveal) { toast = SKTrainToastIcerigi(id: z.id + "·" + son.olay.rawValue, metin: metin) }
         }
         // #540: değen satır alt çubuğun arkasında kalmasın — tost + vuruş aynı anda görünür (oynatıcı köprüsü).
-        if acikBolgeler.contains(where: { $0.id == son.bolgeId }) { skKaydirKopru?.kaydir(Self.satirKimligi(son.bolgeId)) }
+        // Kapı: çizimde / elle kaydırırken / satır zaten görünürken kaydırma yok (`SKBolgeSunum.kaydirilsin`) — görünürlük
+        // satırın kendi geometrisinden (`satirKaydirmaKapisi`) okunur.
+        if acikBolgeler.contains(where: { $0.id == son.bolgeId }) { kaydirIstegi = son.bolgeId }
         vurus = (son.bolgeId, Date())
         if let o = SKBolgeSunum.calinacak(olaylar) { Self.cal(o) }
     }

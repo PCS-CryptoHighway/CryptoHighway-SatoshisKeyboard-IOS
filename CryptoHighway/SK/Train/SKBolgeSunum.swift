@@ -125,6 +125,12 @@ enum SKBolgeSunum {
         return satirlar.contains(bolge) ? bolge : nil
     }
 
+    /// #540 kaydırma kapısı: değen satır yalnız oyuncu çizim yapmıyorken (taslak/istek yok), elle kaydırmıyorken ve satır
+    /// zaten görünür değilken merkeze kaydırılır — çizimi ya da parmağı bölmez, görünen satırı oynatmaz.
+    static func kaydirilsin(cizimde: Bool, elleKaydiriyor: Bool, satirGorunur: Bool) -> Bool {
+        !cizimde && !elleKaydiriyor && !satirGorunur
+    }
+
     /// Pilot `.toast` 4500 ms (P04-T013:565) · `.zr.vurus` 1,2 s × 2 (P04-T013:30).
     static let toastSuresi: Double = 4.5
     static let vurusSuresi: Double = 1.2
