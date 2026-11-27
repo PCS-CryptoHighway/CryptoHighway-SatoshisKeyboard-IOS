@@ -52,7 +52,7 @@ struct TermsOfUseSheet: View {
     }
 
     private var lastUpdatedLabel: String {
-        isTurkish ? "Son Güncelleme: 2026-10-26" : "Last Updated: 2026-10-26"   // Server /terms lastUpdatedLabel + LAST_UPDATED (Blok 480 nöbeti)
+        isTurkish ? "Son Güncelleme: 2026-11-27" : "Last Updated: 2026-11-27"   // Server /terms lastUpdatedLabel + LAST_UPDATED (Blok 480 nöbeti)
     }
 
     private struct TermSection {
