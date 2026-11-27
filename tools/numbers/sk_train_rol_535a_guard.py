@@ -55,7 +55,7 @@ PROBE = Path(__file__).resolve().parent / "sk_train_rol_535a_probe.swift"
 INTER = UYG / "Fonts/inter/Inter_18pt-Bold.ttf"
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-YASALAR = ("D", "S", "G", "V", "B", "A", "H", "T", "V1")
+YASALAR = ("D", "S", "G", "V", "B", "A", "H", "T", "K", "V1")
 
 # ── D: beklenen tablo (ELLE; orkestra kararları 1–4, ölçüm bulgu 9/10) ─────────────────────────
 GERI_SAYIM = [None, -5.0, 0.0, 0.5, 59.9, 60.0, 60.01, 61.0, 3600.0]
@@ -79,7 +79,7 @@ CIZGI_BEKLENEN = [
     [{"id": "train.birak", "fiyat": 100.0, "rol": "soluk", "stil": "noktali", "baslik": "birak"}],
     [],
     [GIR, TP, SL],
-    [{"id": "train.flag", "fiyat": 99.0, "rol": "amber", "stil": "kesik", "baslik": "isaretKapanisi"},
+    [{"id": "train.flag", "fiyat": 99.0, "rol": "amber", "stil": "kesik", "baslik": "isaret"},
      {"id": "train.baslangic", "fiyat": 95.0, "rol": "zarar", "stil": "noktali", "baslik": "sl"}],
     [GIR, TP, SL],
 ]
@@ -478,6 +478,21 @@ def tus_sigmasi(yasa: dict[str, list[str]], olculer: list[float] | None, satirla
         rapor.append(f"{ad:14} {metin:20} {aile:6} tam {tam:6.1f} · taban {taban:6.1f} · yer {yer:6.1f}")
 
 
+def isaret_adi(yasa: dict[str, list[str]]) -> None:
+    """K (545): P05 işaret çizgisi + işaret kartı satırı tek ad: `sk.train.p05.iz.isaret` (FLAG · İŞARET);
+    P02'nin «SIGNAL CLOSE» (`sk.train.p02.kural.kapanis`) P05 yüzeyinde görünmez."""
+    g = yorumsuz(oku(GORUNUM, yasa))
+    if "case .isaret: return AppLocale.t(\"sk.train.p05.iz.isaret\"" not in g:
+        yasa["K"].append("çizgi başlığı .isaret → sk.train.p05.iz.isaret değil")
+    if "p02.kural.kapanis" in g:
+        yasa["K"].append("SKTrainRolGorunumu P02 «SIGNAL CLOSE» anahtarını taşıyor")
+    t = yorumsuz(oku(KALIP / "SKKalipTpSlTur.swift", yasa))
+    if "p02.kural.kapanis" in t:
+        yasa["K"].append("P05 işaret kartı satırı P02 «SIGNAL CLOSE» anahtarında")
+    if "sk.train.p05.iz.isaret" not in t:
+        yasa["K"].append("P05 işaret kartı satırı sk.train.p05.iz.isaret değil")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     olcu, satirlar = olcu_girdisi(yasa)
@@ -490,6 +505,7 @@ def main() -> int:
     ses(yasa)
     hata(yasa)
     tus_yerlesimi(yasa)
+    isaret_adi(yasa)
     rapor: list[str] = []
     tus_sigmasi(yasa, olculer, satirlar, rapor)
     if "-v" in sys.argv:

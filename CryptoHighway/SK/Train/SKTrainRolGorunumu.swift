@@ -63,7 +63,7 @@ extension SKTrainRolSunum {
         case .tp: return "TP"
         case .sl: return "SL"
         case .birak: return AppLocale.t("sk.train.p05.birak", value: "PASS")
-        case .isaretKapanisi: return AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE")
+        case .isaret: return AppLocale.t("sk.train.p05.iz.isaret", value: "FLAG")
         }
     }
 

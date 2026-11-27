@@ -1156,7 +1156,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 }
             }
             if let f = i["flagP"].sayi {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.kapanis", value: "SIGNAL CLOSE"),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.iz.isaret", value: "FLAG"),
                                  deger: SKSanalDolar.fiyat(f, dil: dil))
             }
             if let olcu = i["atr"].sayi, let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {

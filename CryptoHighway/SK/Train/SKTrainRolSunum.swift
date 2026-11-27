@@ -122,7 +122,7 @@ enum SKTrainRolSunum {
     // MARK: 6 · tp-sl-tur çizgileri
 
     enum CizgiStili: String { case duz, kesik, noktali }
-    enum CizgiBasligi: String { case giris, tp, sl, birak, isaretKapanisi }
+    enum CizgiBasligi: String { case giris, tp, sl, birak, isaret }
 
     struct Cizgi: Equatable {
         let id: String
@@ -146,7 +146,7 @@ enum SKTrainRolSunum {
         if let sl { c.append(seviyeCizgisi(.sl, sl)) }
         if faz == "isaret" {
             if let isaret {
-                c.append(Cizgi(id: "train.flag", fiyat: isaret, rol: .amber, stil: .kesik, baslik: .isaretKapanisi))
+                c.append(Cizgi(id: "train.flag", fiyat: isaret, rol: .amber, stil: .kesik, baslik: .isaret))
             }
             if let baslangic {
                 c.append(Cizgi(id: "train.baslangic", fiyat: baslangic, rol: seviyeRolu(.sl), stil: .noktali, baslik: .sl))
