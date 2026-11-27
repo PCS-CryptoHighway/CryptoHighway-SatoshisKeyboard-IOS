@@ -955,7 +955,23 @@ enum SKEksenJS {
         let r = abs(p2 - c) / c
         guard r > 0, r.isFinite else { return .bos }
         let k = pow(10, floor(log10(r)) - 3)
-        return Gizle(merkezler: merkezler.sorted(), oran: (r / k).rounded(.up) * k)
+        let sirali = merkezler.sorted()
+        let yigin = yiginBoyu(sirali, birim: r * c)
+        let rr = r * (1 + Double(yigin - 1) / 2)
+        return Gizle(merkezler: sirali, oran: (rr / k).rounded(.up) * k)
+    }
+
+    /// X537: LWC üst üste binen eksen etiketlerini yerinden iter; n etiketli yığın gerçek çizgilerinden (n−1)/2 etiket payı
+    /// daha geniş durur → gizleme yarıçapı (1 + (n−1)/2) × tek etiket. `birim` = bir etiket payının fiyat karşılığı;
+    /// ardışık aralığı `birim`den kısa merkezler aynı yığındır. En büyük yığının boyu (≥ 1) döner.
+    static func yiginBoyu(_ sirali: [Double], birim: Double) -> Int {
+        guard birim > 0, birim.isFinite, !sirali.isEmpty else { return 1 }
+        var en = 1, simdi = 1
+        for i in 1..<max(sirali.count, 1) where i < sirali.count {
+            simdi = sirali[i] - sirali[i - 1] < birim ? simdi + 1 : 1
+            en = max(en, simdi)
+        }
+        return en
     }
 
     /// Zaman ekseni ve tarih etiketi yereli — uygulama dilinden, cihazdan değil.
