@@ -211,13 +211,14 @@ enum SKBolgeSunum {
 
     // ── K3 odak (pilot `focusZone` :583-587) ─────────────────────────────
 
-    /// Puanlanan (en son değen) → en son sonuçlanan (sınanmış: tuttu/kırıldı/tepkisiz) → bekleyende sunucunun
-    /// ATR uzaklığı en küçük olan. VOID ve SINANMADI sınanmış sayılmaz (Server `sinandiMi`).
+    /// Puanlanan (en son değen) → bekleyende sunucunun ATR uzaklığı en küçük olan → (bekleyen yoksa) en son sonuçlanan
+    /// (sınanmış: tuttu/kırıldı/tepkisiz). VOID ve SINANMADI sınanmış sayılmaz (Server `sinandiMi`). #542: bekleyen bölge
+    /// varken kart bitmiş bölgede kalmaz — oyuncu henüz sonuçlanmamış olanı izler.
     static func odak(_ bolgeler: [SKTrainBolgeGorunurDurumu.Bolge]) -> SKTrainBolgeGorunurDurumu.Bolge? {
         if let e = bolgeler.filter({ $0.st == .eval }).max(by: { ($0.touchT ?? 0) < ($1.touchT ?? 0) }) { return e }
-        if let d = bolgeler.filter({ [.held, .broken, .flat].contains($0.st) }).max(by: { ($0.resT ?? 0) < ($1.resT ?? 0) }) { return d }
-        return bolgeler.filter { $0.st == .wait && $0.uzaklik != nil }
-            .min { ($0.uzaklik?.atr ?? .infinity) < ($1.uzaklik?.atr ?? .infinity) }
+        if let w = bolgeler.filter({ $0.st == .wait && $0.uzaklik != nil })
+            .min(by: { ($0.uzaklik?.atr ?? .infinity) < ($1.uzaklik?.atr ?? .infinity) }) { return w }
+        return bolgeler.filter { [.held, .broken, .flat].contains($0.st) }.max(by: { ($0.resT ?? 0) < ($1.resT ?? 0) })
     }
 
     // ── OFFLINE çizim kilidi (pilot `gOrtu` :528-531) ────────────────────

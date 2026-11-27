@@ -140,7 +140,9 @@ struct Probe {
         // D8 · K3 odak (pilot `focusZone` :583-587).
         bak(SKBolgeSunum.odak(z)?.id == "e2", "D8 odak en son değen puanlanan değil: \(SKBolgeSunum.odak(z)?.id ?? "nil")")
         let degmesiz = z.filter { $0.st != .eval }
-        bak(SKBolgeSunum.odak(degmesiz)?.id == "h1", "D8 puanlanan yokken en son sınanan değil: \(SKBolgeSunum.odak(degmesiz)?.id ?? "nil")")
+        bak(SKBolgeSunum.odak(degmesiz)?.id == "w2", "D8 puanlanan yokken bekleyen varsa en yakın bekleyen değil (#542): \(SKBolgeSunum.odak(degmesiz)?.id ?? "nil")")
+        let sonuclu = z.filter { [.held, .broken, .flat, .void, .expired].contains($0.st) }
+        bak(SKBolgeSunum.odak(sonuclu)?.id == "h1", "D8 bekleyen yokken en son sınanan değil: \(SKBolgeSunum.odak(sonuclu)?.id ?? "nil")")
         let bekleyen = z.filter { $0.st == .wait || $0.st == .void || $0.st == .expired }
         bak(SKBolgeSunum.odak(bekleyen)?.id == "w2", "D8 bekleyende en yakın (ATR) değil — VOID/SINANMADI sınanmış sayıldı: \(SKBolgeSunum.odak(bekleyen)?.id ?? "nil")")
         bak(SKBolgeSunum.odak([]) == nil, "D8 bölgesizken odak uyduruldu")
