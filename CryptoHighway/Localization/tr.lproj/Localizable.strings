@@ -5034,6 +5034,7 @@
 "sk.train.etiket.ucret" = "ÜCRET · %@";
 "sk.train.etiket.brut" = "BRÜT SONUÇ";
 "sk.train.etiket.net" = "NET SONUÇ";
+"sk.train.etiket.sonTurNet" = "SON TUR · NET SONUÇ";
 "sk.train.etiket.seri" = "DAILY STREAK";
 "sk.train.eylem.basla" = "BAŞLAT";
 "sk.train.eylem.yeniSefer" = "YENİ SEFER BAŞLAT";

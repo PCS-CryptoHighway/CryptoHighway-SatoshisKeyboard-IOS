@@ -272,7 +272,8 @@ struct SKTurSonucu: View {
             if let funding = tur.sonuc?["funding"]?.nesneDegeri, let fNet = funding.p1x("netP1x") {
                 SKKarneSatiri(etiket: SKFundingSatiri.etiket, deger: SKTrainPara.pnl(fNet), renk: SKTrainPara.renk(fNet))
             }
-            SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"),
+            // #548: üst blok SON TURUN netidir; altındaki sefer satırı girişler toplamıdır (NET RESULT) — ikisi ayrık etiketli.
+            SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.sonTurNet", value: "LAST ROUND · NET RESULT"),
                           deger: SKTrainPara.pnl(net), renk: SKTrainPara.renk(net), buyuk: true)
         }
     }

@@ -5200,6 +5200,7 @@
 "sk.train.etiket.ucret" = "FEE · %@";
 "sk.train.etiket.brut" = "GROSS RESULT";
 "sk.train.etiket.net" = "NET RESULT";
+"sk.train.etiket.sonTurNet" = "LAST ROUND · NET RESULT";
 "sk.train.etiket.seri" = "Daily Streak";
 "sk.train.eylem.basla" = "START";
 "sk.train.eylem.yeniSefer" = "START A NEW CAMPAIGN";
