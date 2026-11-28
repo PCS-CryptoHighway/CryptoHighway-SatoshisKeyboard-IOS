@@ -122,6 +122,7 @@ struct SKDefter: View {
     var turSuresiMs: Double? = nil
     var kararSuresiMs: Double? = nil
     var grafikAraligi: String? = nil
+    var sayacli: Bool = false
     @State private var acikSayfa = 1
     var body: some View {
         SKYuzeyKarti(baslik: "LEDGER", dilAnahtari: "sk.train.etiket.defter", bilgi: "train.lesson") {
@@ -129,7 +130,7 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
-                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) })
+                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) }, sayacli: sayacli)
                 let gorunen = Array(ogeler.prefix(SKDefterSunum.gorunenTurSayisi(toplam: ogeler.count, acikSayfa: acikSayfa)))
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(Array(gorunen.enumerated()), id: \.offset) { yer, oge in
@@ -350,7 +351,8 @@ struct SKFundingSatiri: View {
 OYNATICI = TRAIN / "SKDersOynatici.swift"
 CAGRI_SATIRLARI = ('SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,',
                    'kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi,',
-                   'grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler))')
+                   'grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler),',
+                   'sayacli: SKDefterSunum.sayacliMi(ders.kart.kalip))')
 # K (b) DTO alanı okuma: izinli satırlar (tablo). Alan listesi `SKTrainTurDTO`dan türer; burada olmayan alan HİÇ okunamaz.
 IZINLI_SATIR = {
     "id": {"if tur.id != sirali.last?.id {"},

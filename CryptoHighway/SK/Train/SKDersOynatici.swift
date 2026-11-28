@@ -622,10 +622,12 @@ struct SKDersOynatici: View {
         // I-P16b (P16-PLAN §3 «SKDefterSunum P16 dalı»): P16 parasız ama olay listesi («Last impulses») defterin kendisidir
         // (P15 emsali) — defter kartı çizilir, başlıkta net yok (`SKDefterSunum.baslik`).
         if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {
+            // #546: `sayacli` = başlık `turSirasi` ile çizilen kalıplar; P03 (`cagri`, sunucunun `turYeri`si) ve `ikili` kendi sayacında.
             // #539: defterin tur etiketi şeritle aynı aralığı yazar (P04 «5DK» · P05 «15DK»; turun kayıt aralığı 1m / 1s değil).
             SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,
                      kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi,
-                     grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler))
+                     grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler),
+                     sayacli: SKDefterSunum.sayacliMi(ders.kart.kalip))
         }
     }
 

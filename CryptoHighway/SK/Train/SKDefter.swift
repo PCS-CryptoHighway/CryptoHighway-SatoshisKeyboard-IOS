@@ -53,6 +53,8 @@ struct SKDefter: View {
     /// #539: turun etiketindeki aralık = oynatıcı şeridinin aralığı (`SKTrainGrafikSunum.seritAraligi`; P04 IV 5m · P05 IV
     /// 15m). Şerit ile defter aynı rolü (turun `sembol · aralık` etiketi) aynı kaynaktan yazar; `nil` → turun aralığı.
     var grafikAraligi: String? = nil
+    /// #546: başlığı `turSirasi` ile çizen kalıplarda (`SKDersOynatici`) defter başlıkla aynı sayacı yazar + kaçırılan-geçerli gruplanır.
+    var sayacli: Bool = false
 
     /// #547: kaç sayfa açık (her sayfa `SKDefterSunum.sayfaBoyu` tur). Açılışta 1; «MORE ›» bir sayfa ekler.
     @State private var acikSayfa = 1
@@ -64,7 +66,7 @@ struct SKDefter: View {
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
                 // #546: başlıkla aynı sayaç + ardışık «kaçırıldı · geçerli» turlar TEK grup satırı (sayfa birimi öğedir).
-                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) })
+                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) }, sayacli: sayacli)
                 let gorunen = Array(ogeler.prefix(SKDefterSunum.gorunenTurSayisi(toplam: ogeler.count, acikSayfa: acikSayfa)))
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     ForEach(Array(gorunen.enumerated()), id: \.offset) { yer, oge in

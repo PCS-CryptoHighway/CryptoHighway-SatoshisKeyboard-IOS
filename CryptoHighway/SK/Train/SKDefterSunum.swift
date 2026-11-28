@@ -200,24 +200,23 @@ enum SKDefterSunum {
         case kacirilan(indeksler: [Int])
     }
 
-    /// #546 (KARAR: karar ajanı 11-27 · Reader 2026-11-28 «Hepsi olur»): defter başlıkla AYNI sayacı yazar. Başlık «TUR 4 / 5»
-    /// yalnız SAYILAN turları sayar (`SKTrainRolSunum.turSirasi`: sunucunun `bitenTur`u = KAPANDI + süren tur; kaçırılan /
-    /// VOID sayılmaz) → defterde numara = o tura kadar (dahil) KAPANDI sayısı (`karneTurNo` kuralı), KAPANDI olmayan satır
-    /// (süren · hata · VOID) bir sonraki sayılan tur olarak `+1`. Ardışık «kaçırıldı · geçerli» (uyku/iş/çevrimdışı, hata
-    /// DEĞİL; KARAR 9b · 14a) tek gruba toplanır; «kaçırıldı · hata» GRUPLANMAZ, kendi satırıdır.
-    /// Kaçırılan-geçerli turu hiç olmayan seferde numara `sira`dır (birebir; P03 · P15 gibi öteki derslerin defteri değişmez).
+    /// #546 (KARAR: karar ajanı 11-27 · Reader 2026-11-28 «Hepsi olur»): `sayacli` = başlığı `SKTrainRolSunum.turSirasi` ile çizen
+    /// kalıplar (çağıran bilir: `SKDersOynatici`; P03 `cagri` sunucunun `turYeri`sini, `ikili` kendi sayacını kullanır → `false`).
+    /// `sayacli` iken defter başlıkla AYNI sayacı yazar: numara = o tura kadar (dahil) KAPANDI sayısı (`karneTurNo` kuralı;
+    /// süren · hata · VOID satırı bir sonraki sayılan tur, `+1`) ve ardışık «kaçırıldı · geçerli» (uyku/iş/çevrimdışı, hata
+    /// DEĞİL; KARAR 9b · 14a) tek gruba toplanır; «kaçırıldı · hata» GRUPLANMAZ. Anahtar VERİ değil ÇAĞIRAN'dır: seferde
+    /// kaçış olup olmaması numarayı değiştirmez. `false` iken numara `sira`, gruplama yok (vitrinler · P03 · P15 birebir).
     /// `siralar`: turların girdileri, en yeni üstte (`sira` azalan); öğeler de aynı sırada.
-    static func ogeler(_ siralar: [SKDefterTurGirdisi]) -> [Oge] {
-        let gruplu = siralar.contains { $0.durum == .kacirildiGecerli }
+    static func ogeler(_ siralar: [SKDefterTurGirdisi], sayacli: Bool = false) -> [Oge] {
         var oge: [Oge] = []
         var grup: [Int] = []
         func grubuKapat() {
             if !grup.isEmpty { oge.append(.kacirilan(indeksler: grup)); grup = [] }
         }
         for (i, t) in siralar.enumerated() {
-            if t.durum == .kacirildiGecerli { grup.append(i); continue }
+            if sayacli, t.durum == .kacirildiGecerli { grup.append(i); continue }
             grubuKapat()
-            let numara = gruplu
+            let numara = sayacli
                 ? siralar.filter { $0.durum == .kapandi && $0.sira <= t.sira }.count + (t.durum == .kapandi ? 0 : 1)
                 : t.sira
             oge.append(.tur(indeks: i, numara: numara))
@@ -225,6 +224,10 @@ enum SKDefterSunum {
         grubuKapat()
         return oge
     }
+
+    /// Başlığı `SKTrainRolSunum.turSirasi` ile çizilen kalıplar (defter aynı sayacı yazar). P03 `cagri` sunucunun `turYeri`sini,
+    /// `ikili` kendi sayacını kullanır → `false`. Vitrinler ve P15 `SKDefter`i varsayılan `sayacli: false` ile çizer.
+    static func sayacliMi(_ kalip: SKTrainKalip) -> Bool { kalip != .cagri && kalip != .ikili }
 
     /// Grup satırının sözü — `%@` biçimli sayı (`SKSayi`, uygulama dili): EN «134 missed · valid» · TR «134 kaçırıldı · geçerli».
     static func kacirilanGrupMetni(adet: Int, sozluk soz: SKDefterSozlugu) -> String {
