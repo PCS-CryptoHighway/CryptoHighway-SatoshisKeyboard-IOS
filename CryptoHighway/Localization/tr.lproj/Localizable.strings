@@ -5029,6 +5029,8 @@
 "sk.train.etiket.tur" = "TUR";
 "sk.train.etiket.sefer" = "SEFER";
 "sk.train.etiket.defter" = "DEFTER";
+"sk.train.defter.kacirilanGrup" = "%@ kaçırıldı · geçerli";
+"sk.train.defter.kacirilanGrupBaslik" = "Uzaktayken ya da çevrimdışıyken kaçanlar — hata sayılmaz";
 "sk.train.etiket.karne" = "KARNE";
 "sk.train.etiket.karneOrtalama" = "KARNE ORT.";
 "sk.train.etiket.ucret" = "ÜCRET · %@";

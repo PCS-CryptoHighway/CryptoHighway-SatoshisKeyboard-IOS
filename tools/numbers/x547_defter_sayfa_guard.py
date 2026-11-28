@@ -112,18 +112,19 @@ def main() -> int:
     if "@State private var acikSayfa = 1" not in sd:
         y["D"].append("`@State private var acikSayfa = 1` yok")
     atamalar = re.findall(r"\bacikSayfa\s*(\+=|-=|=)(?!=)", dk)
-    if atamalar.count("+=") != 1 or len(atamalar) != 2:   # bildirim (=) + tek artış (+=)
+    # #546: iki sayfalı yapı — `SKDefter` (öğeler) ve `SKDefterKacirilanGrup` (grup içi turlar): her biri bildirim (=) + tek artış (+=)
+    if atamalar.count("+=") != 2 or len(atamalar) != 4:
         y["D"].append(f"`acikSayfa` ataması tek `+= 1` değil ({atamalar})")
     if "SKDefterDahaTusu { acikSayfa += 1 }" not in sd:
         y["D"].append("«MORE ›» tuşu bir sayfa eklemiyor (`SKDefterDahaTusu { acikSayfa += 1 }`)")
     if "ForEach(sirali)" in dk:
         y["D"].append("defter yine bütün turları kuruyor (`ForEach(sirali)`)")
-    if "ForEach(gorunen) { tur in" not in sd:
-        y["D"].append("`ForEach(gorunen) { tur in` yok")
-    if "let gorunen = Array(sirali.prefix(SKDefterSunum.gorunenTurSayisi(toplam: sirali.count, acikSayfa: acikSayfa)))" not in sd:
+    if "ForEach(Array(gorunen.enumerated()), id: \\.offset) { yer, oge in" not in sd:
+        y["D"].append("`ForEach(Array(gorunen.enumerated())…` yok (#546: öğe = tur ya da kaçırılan grup)")
+    if "let gorunen = Array(ogeler.prefix(SKDefterSunum.gorunenTurSayisi(toplam: ogeler.count, acikSayfa: acikSayfa)))" not in sd:
         y["D"].append("`gorunen` sayfa kuralından değil")
-    if not re.search(r"if gorunen\.count < sirali\.count \{\s*SKDefterDahaTusu", sd):
-        y["D"].append("tuş koşulu `gorunen.count < sirali.count` değil")
+    if not re.search(r"if gorunen\.count < ogeler\.count \{\s*SKDefterDahaTusu", sd):
+        y["D"].append("tuş koşulu `gorunen.count < ogeler.count` değil")
     if "LazyVStack" in dk or "LazyVGrid" in dk:
         y["D"].append("kart içinde tembel yığın (Blok 538)")
 
@@ -150,10 +151,10 @@ def main() -> int:
         y["A"].append("oynatıcının `SKDefter(` çağrısı `grafikAraligi` geçirmiyor")
     if "aralik: grafikAraligi ?? tur.aralik" not in st:
         y["A"].append("şerit `aralik: grafikAraligi ?? tur.aralik` değil")
-    gi = govde(dk, "init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil)")
+    gi = govde(dk, "init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil, numara: Int? = nil)")
     if gi is None or "aralik: grafikAraligi ?? tur.aralik," not in gi:
         y["A"].append("`SKDefterTurGirdisi.init` `aralik: grafikAraligi ?? tur.aralik` değil")
-    if "SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi)" not in dk:
+    if "SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi, numara: numara)" not in dk:
         y["A"].append("`SKDefterTuru` girdiyi şerit aralığıyla kurmuyor")
     if "grafikAraligi: grafikAraligi)" not in sd:
         y["A"].append("`SKDefter` aralığı `SKDefterTuru`ye aktarmıyor")

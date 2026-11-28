@@ -328,7 +328,7 @@ def rol_kapisi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("(l) tek rol tablosu seçimi yazılmış BEKLIYOR'u soluk yapmıyor / varsayılan false değil")
     if "durumRolu(g.durum, secimYazili: g.secimYazili)" not in s or "    var secimYazili: Bool = false" not in s:
         yasa["K"].append("(l) defter başlık rozeti seçim bilgisini tabloya vermiyor")
-    if "secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))" not in d:
+    if "secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum)," not in d:
         yasa["K"].append("(l) defter girdisi sunucunun `gorunurDurum.secim`ini okumuyor")
     if "tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk }" not in t:
         yasa["K"].append("(l) oynatıcı tur şeridi seçimi yazılmış BEKLIYOR'u tablodan boyamıyor")

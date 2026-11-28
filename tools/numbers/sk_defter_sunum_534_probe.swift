@@ -138,6 +138,37 @@ struct Probe {
                 }
             }
         }
+        // #546: defter öğeleri — başlıkla aynı sayaç + ardışık «kaçırıldı · geçerli» tek grup; hata gruplanmaz; kayıt düşmez.
+        func ogeKanon(_ o: SKDefterSunum.Oge) -> String {
+            switch o {
+            case .tur(let i, let n): return "T\(i)#\(n)"
+            case .kacirilan(let ix): return "G" + ix.map(String.init).joined(separator: ",")
+            }
+        }
+        let ogeVakalari: [(ad: String, girdi: [(sira: Int, durum: SKTrainTurDurumu)], bek: String)] = [
+            ("gruplanacak yok → numara sira", [(5, .kapandi), (4, .void), (3, .kapandi)], "T0#5 T1#4 T2#3"),
+            ("P05 sefer: grup + hata ayrı + sayaç",
+             [(140, .acik), (139, .kacirildiGecerli), (138, .kacirildiGecerli), (137, .kacirildiHata), (136, .kacirildiGecerli),
+              (135, .kapandi), (134, .kapandi)], "T0#3 G1,2 T3#3 G4 T5#2 T6#1"),
+            ("yalnız geçerli kaçışlar tek grup", [(3, .kacirildiGecerli), (2, .kacirildiGecerli), (1, .kacirildiGecerli)], "G0,1,2"),
+            ("boş", [], ""),
+        ]
+        let o0kalip = f.turlar[0].tur.kalip
+        for v in ogeVakalari {
+            sayac += 1
+            let girdiler = v.girdi.map { SKDefterTurGirdisi(sira: $0.sira, sembol: "BTCUSDT", aralik: "15m", durum: $0.durum,
+                                                            kalip: SKTrainKalip(rawValue: o0kalip)!, netP1x: nil, karar: [:], sonuc: nil) }
+            let cikan = SKDefterSunum.ogeler(girdiler).map(ogeKanon).joined(separator: " ")
+            if cikan != v.bek { dusen += 1; print("D2 ogeler \(v.ad): çıkan «\(cikan)» beklenen «\(v.bek)»") }
+        }
+        let grupVakalari: [(dil: SKParaDili, n: Int, bek: String)] = [
+            (.en, 134, "134 missed · valid"), (.tr, 134, "134 kaçırıldı · geçerli"), (.en, 1, "1 missed · valid"), (.tr, 1, "1 kaçırıldı · geçerli"),
+        ]
+        for v in grupVakalari {
+            sayac += 1
+            let cikan = SKDefterSunum.kacirilanGrupMetni(adet: v.n, sozluk: s[v.dil]!)
+            if cikan != v.bek { dusen += 1; print("D2 grup metni \(v.dil) \(v.n): çıkan «\(cikan)» beklenen «\(v.bek)»") }
+        }
         if dusen == 0 { print("PROBE ✅ \(sayac) tur birebir") } else { print("PROBE 🔴 \(dusen)/\(sayac) tur düştü"); exit(1) }
     }
 }

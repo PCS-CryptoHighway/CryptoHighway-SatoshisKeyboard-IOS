@@ -101,6 +101,7 @@ KAPSAM = {
 DEFTER_YAPILAR = {
     "struct SKDefter": "kart + VStack (Blok 538: kart içinde LazyVStack yok), turları `SKDefterTuru`ye verir",
     "private struct SKDefterDahaTusu": "#547 «MORE ›» — bir sayfa daha (Activity emsali; `x547_defter_sayfa_guard` E)",
+    "private struct SKDefterKacirilanGrup": "#546 ardışık «kaçırıldı · geçerli» turların tek satırı (dokununca açılır; `x546_defter_sayac_guard`)",
     "extension SKDefterSozlugu": "uygulama sözlüğü (AppLocale + buyukHarf(.dil))",
     "extension SKDefterTurGirdisi": "DTO → girdi (tek okuma yeri)",
     "private struct SKDefterTuru": "saf satırları + dolum + funding çizer",
@@ -128,15 +129,23 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
-                let gorunen = Array(sirali.prefix(SKDefterSunum.gorunenTurSayisi(toplam: sirali.count, acikSayfa: acikSayfa)))
+                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) })
+                let gorunen = Array(ogeler.prefix(SKDefterSunum.gorunenTurSayisi(toplam: ogeler.count, acikSayfa: acikSayfa)))
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    ForEach(gorunen) { tur in
-                        SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
-                        if tur.id != sirali.last?.id {
+                    ForEach(Array(gorunen.enumerated()), id: \.offset) { yer, oge in
+                        switch oge {
+                        case .tur(let i, let numara):
+                            SKDefterTuru(tur: sirali[i], turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi,
+                                         numara: numara)
+                        case .kacirilan(let indeksler):
+                            SKDefterKacirilanGrup(turlar: indeksler.map { sirali[$0] }, turSuresiMs: turSuresiMs,
+                                                  kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
+                        }
+                        if yer < ogeler.count - 1 {
                             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         }
                     }
-                    if gorunen.count < sirali.count {
+                    if gorunen.count < ogeler.count {
                         SKDefterDahaTusu { acikSayfa += 1 }
                     }
                 }
@@ -155,10 +164,10 @@ extension SKDefterSozlugu {
 }""",
     "extension SKDefterTurGirdisi": r"""
 extension SKDefterTurGirdisi {
-    init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil) {
+    init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil, numara: Int? = nil) {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,
                   netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,
-                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
+                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum), numara: numara, numaraGizli: numara == nil)
     }
 }""",
     "private struct SKDefterTuru": r"""
@@ -167,8 +176,9 @@ private struct SKDefterTuru: View {
     let turSuresiMs: Double?
     let kararSuresiMs: Double?
     let grafikAraligi: String?
+    var numara: Int? = nil
     var body: some View {
-        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
+        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi, numara: numara), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
                                          sozluk: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in
@@ -349,7 +359,7 @@ IZINLI_SATIR = {
     "karar": {'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,'},
     "netP1x": {'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,'},
     # Brif 549: seçim yazıldı mı — sunucunun `gorunurDurum.secim`i, tek okuma yeri girdi kurucusu.
-    "gorunurDurum": {'secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))'},
+    "gorunurDurum": {'secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum), numara: numara, numaraGizli: numara == nil)'},
     "durum": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
     "kalip": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
     "sembol": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
@@ -709,7 +719,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         for yasak in ("SKSayi.", "SKSanalDolar.", "SKM3Bicim.", "AppLocale.", "Color.rdl", "String(format:", ' ? Color', 'buyukHarf', "SKTrainPara."):
             if yasak in k:
                 yasa["K"].append(f"`{ad}` kendi hesabını yapıyor: `{yasak}`")
-    if "SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs," not in tur_k:
+    if "SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi, numara: numara), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs," not in tur_k:
         yasa["K"].append("`SKDefterTuru` saf katmanı (`SKDefterSunum.tur`) çağırmıyor")
     if not re.search(r"ForEach\(Array\(satirlar\.enumerated\(\)\), id: \\\.offset\) \{ _, satir in\s*SKDefterSatirGorunumu\(satir: satir\)", tur_k):
         yasa["K"].append("`SKDefterTuru` saf satırları `SKDefterSatirGorunumu` ile çizmiyor")

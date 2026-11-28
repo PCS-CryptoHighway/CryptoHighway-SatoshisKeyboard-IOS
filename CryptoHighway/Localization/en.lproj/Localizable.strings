@@ -5195,6 +5195,8 @@
 "sk.train.etiket.tur" = "ROUND";
 "sk.train.etiket.sefer" = "CAMPAIGN";
 "sk.train.etiket.defter" = "LEDGER";
+"sk.train.defter.kacirilanGrup" = "%@ missed · valid";
+"sk.train.defter.kacirilanGrupBaslik" = "Missed while away or offline — not counted as errors";
 "sk.train.etiket.karne" = "SCORECARD";
 "sk.train.etiket.karneOrtalama" = "SCORECARD AVG";
 "sk.train.etiket.ucret" = "FEE · %@";
