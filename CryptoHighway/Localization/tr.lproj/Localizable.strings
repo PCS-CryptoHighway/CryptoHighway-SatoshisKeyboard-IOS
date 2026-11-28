@@ -5029,11 +5029,14 @@
 "sk.train.etiket.tur" = "TUR";
 "sk.train.etiket.sefer" = "SEFER";
 "sk.train.etiket.defter" = "DEFTER";
+"sk.train.defter.kacirilanGrup" = "%@ kaçırıldı · geçerli";
+"sk.train.defter.kacirilanGrupBaslik" = "Uzaktayken ya da çevrimdışıyken kaçanlar — hata sayılmaz";
 "sk.train.etiket.karne" = "KARNE";
 "sk.train.etiket.karneOrtalama" = "KARNE ORT.";
 "sk.train.etiket.ucret" = "ÜCRET · %@";
 "sk.train.etiket.brut" = "BRÜT SONUÇ";
 "sk.train.etiket.net" = "NET SONUÇ";
+"sk.train.etiket.sonTurNet" = "SON TUR · NET SONUÇ";
 "sk.train.etiket.seri" = "DAILY STREAK";
 "sk.train.eylem.basla" = "BAŞLAT";
 "sk.train.eylem.yeniSefer" = "YENİ SEFER BAŞLAT";

@@ -53,6 +53,8 @@ struct SKDefter: View {
     /// #539: turun etiketindeki aralık = oynatıcı şeridinin aralığı (`SKTrainGrafikSunum.seritAraligi`; P04 IV 5m · P05 IV
     /// 15m). Şerit ile defter aynı rolü (turun `sembol · aralık` etiketi) aynı kaynaktan yazar; `nil` → turun aralığı.
     var grafikAraligi: String? = nil
+    /// #546: başlığı `turSirasi` ile çizen kalıplarda (`SKDersOynatici`) defter başlıkla aynı sayacı yazar + kaçırılan-geçerli gruplanır.
+    var sayacli: Bool = false
 
     /// #547: kaç sayfa açık (her sayfa `SKDefterSunum.sayfaBoyu` tur). Açılışta 1; «MORE ›» bir sayfa ekler.
     @State private var acikSayfa = 1
@@ -63,15 +65,24 @@ struct SKDefter: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.bos.metin)
             } else {
                 let sirali = turlar.sorted { $0.sira > $1.sira }
-                let gorunen = Array(sirali.prefix(SKDefterSunum.gorunenTurSayisi(toplam: sirali.count, acikSayfa: acikSayfa)))
+                // #546: başlıkla aynı sayaç + ardışık «kaçırıldı · geçerli» turlar TEK grup satırı (sayfa birimi öğedir).
+                let ogeler = SKDefterSunum.ogeler(sirali.map { SKDefterTurGirdisi($0) }, sayacli: sayacli)
+                let gorunen = Array(ogeler.prefix(SKDefterSunum.gorunenTurSayisi(toplam: ogeler.count, acikSayfa: acikSayfa)))
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    ForEach(gorunen) { tur in
-                        SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
-                        if tur.id != sirali.last?.id {
+                    ForEach(Array(gorunen.enumerated()), id: \.offset) { yer, oge in
+                        switch oge {
+                        case .tur(let i, let numara):
+                            SKDefterTuru(tur: sirali[i], turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi,
+                                         numara: numara)
+                        case .kacirilan(let indeksler):
+                            SKDefterKacirilanGrup(turlar: indeksler.map { sirali[$0] }, turSuresiMs: turSuresiMs,
+                                                  kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
+                        }
+                        if yer < ogeler.count - 1 {
                             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                         }
                     }
-                    if gorunen.count < sirali.count {
+                    if gorunen.count < ogeler.count {
                         SKDefterDahaTusu { acikSayfa += 1 }
                     }
                 }
@@ -108,6 +119,58 @@ private struct SKDefterDahaTusu: View {
     }
 }
 
+/// #546: ardışık «kaçırıldı · geçerli» turların tek satırı — EN «134 missed · valid» · TR «134 kaçırıldı · geçerli». Dokununca
+/// açılır: üstte açıklama başlığı («Missed while away or offline — not counted as errors»), altında her tur kendi satırıyla
+/// (hiçbir kayıt silinmez; sayfa #547 gibi onar onar). Kaçırıldı · hata bu gruba GİRMEZ.
+private struct SKDefterKacirilanGrup: View {
+    let turlar: [SKTrainTurDTO]
+    let turSuresiMs: Double?
+    let kararSuresiMs: Double?
+    let grafikAraligi: String?
+
+    @State private var acik = false
+    @State private var acikSayfa = 1
+
+    var body: some View {
+        let metin = SKDefterSunum.kacirilanGrupMetni(adet: turlar.count, sozluk: .uygulama)
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Button {
+                hapticFeedback()
+                withAnimation(RDLMotion.honest(RDLMotion.panel)) { acik.toggle() }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                    Text(verbatim: metin)
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skSatirSarar()
+                    Spacer(minLength: 0)
+                    Text(verbatim: acik ? "⌃" : "⌄")
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                }
+                .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(acik ? AppLocale.t("sk.train.nasil.a11y.acik", value: "Expanded") : AppLocale.t("sk.train.nasil.a11y.kapali", value: "Collapsed"))
+            if acik {
+                Text(verbatim: AppLocale.t("sk.train.defter.kacirilanGrupBaslik", value: "Missed while away or offline — not counted as errors"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skSatirSarar()
+                let gorunen = Array(turlar.prefix(SKDefterSunum.gorunenTurSayisi(toplam: turlar.count, acikSayfa: acikSayfa)))
+                ForEach(gorunen) { tur in
+                    SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs, grafikAraligi: grafikAraligi)
+                }
+                if gorunen.count < turlar.count {
+                    SKDefterDahaTusu { acikSayfa += 1 }
+                }
+            }
+        }
+    }
+}
+
 /// Uygulamanın sözlüğü — `AppLocale` + `.buyukHarf(.dil)` (saf katman `SKDefterSozlugu`yu parametre alır; Blok 534-d6 S).
 extension SKDefterSozlugu {
     static var uygulama: SKDefterSozlugu {
@@ -121,10 +184,11 @@ extension SKDefterSozlugu {
 extension SKDefterTurGirdisi {
     /// `SKTrainTurDTO`nun sunuma giren alanları — tek okuma yeri (kapı K: `sonuc`/model okuyan View yok).
     /// #539: `grafikAraligi` (oynatıcı şeridinin aralığı) varsa turun etiketi onu yazar; şeritle aynı ifade, aynı kaynak.
-    init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil) {
+    /// #546: `numara` defterin yazdığı tur numarası (`SKDefterSunum.ogeler`); `nil` → grup içi satır, küresel `sira` yazılmaz.
+    init(_ tur: SKTrainTurDTO, grafikAraligi: String? = nil, numara: Int? = nil) {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, durum: tur.durum, kalip: tur.kalip,
                   netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,
-                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
+                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum), numara: numara, numaraGizli: numara == nil)
     }
 }
 
@@ -135,9 +199,11 @@ private struct SKDefterTuru: View {
     let turSuresiMs: Double?
     let kararSuresiMs: Double?
     let grafikAraligi: String?
+    /// #546: başlıkla aynı sayaçtan numara; `nil` → grup içi satır (küresel `sira` yazılmaz).
+    var numara: Int? = nil
 
     var body: some View {
-        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
+        let satirlar = SKDefterSunum.tur(SKDefterTurGirdisi(tur, grafikAraligi: grafikAraligi, numara: numara), turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs,
                                          sozluk: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in

@@ -138,6 +138,51 @@ struct Probe {
                 }
             }
         }
+        // #546: defter öğeleri — başlıkla aynı sayaç + ardışık «kaçırıldı · geçerli» tek grup; hata gruplanmaz; kayıt düşmez.
+        func ogeKanon(_ o: SKDefterSunum.Oge) -> String {
+            switch o {
+            case .tur(let i, let n): return "T\(i)#\(n)"
+            case .kacirilan(let ix): return "G" + ix.map(String.init).joined(separator: ",")
+            }
+        }
+        let ogeVakalari: [(ad: String, girdi: [(sira: Int, durum: SKTrainTurDurumu)], bek: String, sayacli: Bool)] = [
+            ("sayacsız (vitrin · P03 · P15) → numara sira, gruplama yok", [(5, .kapandi), (4, .void), (3, .kapandi), (2, .kacirildiGecerli)], "T0#5 T1#4 T2#3 T3#2", false),
+            ("VOID var, kaçış yok → «2, 2, 1» (başlıkla aynı sayaç)", [(5, .kapandi), (4, .void), (3, .kapandi)], "T0#2 T1#2 T2#1", true),
+            ("ilk kaçış eski numarayı DEĞİŞTİRMEZ", [(6, .kacirildiGecerli), (5, .kapandi), (4, .void), (3, .kapandi)], "G0 T1#2 T2#2 T3#1", true),
+            ("P05 sefer: grup + hata ayrı + sayaç",
+             [(140, .acik), (139, .kacirildiGecerli), (138, .kacirildiGecerli), (137, .kacirildiHata), (136, .kacirildiGecerli),
+              (135, .kapandi), (134, .kapandi)], "T0#3 G1,2 T3#3 G4 T5#2 T6#1", true),
+            ("yalnız geçerli kaçışlar tek grup", [(3, .kacirildiGecerli), (2, .kacirildiGecerli), (1, .kacirildiGecerli)], "G0,1,2", true),
+            ("boş", [], "", true),
+        ]
+        for (k, bek) in [("cagri", false), ("ikili", false), ("tp-sl-tur", true)] {
+            // kalıp adları Server sözleşmesinden değil, çözülebilen değerlerden: çözülmeyen atlanır
+            if let kalip = SKTrainKalip(rawValue: k) { sayac += 1; if SKDefterSunum.sayacliMi(kalip) != bek { dusen += 1; print("D2 sayacliMi(\(k)) ≠ \(bek)") } }
+        }
+        let o0kalip = f.turlar[0].tur.kalip
+        for v in ogeVakalari {
+            sayac += 1
+            let girdiler = v.girdi.map { SKDefterTurGirdisi(sira: $0.sira, sembol: "BTCUSDT", aralik: "15m", durum: $0.durum,
+                                                            kalip: SKTrainKalip(rawValue: o0kalip)!, netP1x: nil, karar: [:], sonuc: nil) }
+            let cikan = SKDefterSunum.ogeler(girdiler, sayacli: v.sayacli).map(ogeKanon).joined(separator: " ")
+            // Değişmez: sayaçlı defterde en büyük numara = başlığın sayısı (`turSirasi`: KAPANDI + süren tur). Koşan tur hata/VOID
+            // iken (en yeni sayılan satır) iki satır aynı «sonraki sayılan tur» numarasını taşır — kapsam notu, burada sınanmaz.
+            if v.sayacli, let yeni = v.girdi.first(where: { $0.durum != .kacirildiGecerli }), yeni.durum == .acik || yeni.durum == .kapandi {
+                let enBuyuk = SKDefterSunum.ogeler(girdiler, sayacli: true).compactMap { o -> Int? in if case .tur(_, let n) = o { return n } else { return nil } }.max() ?? 0
+                let baslik = v.girdi.filter { $0.durum == .kapandi }.count + (v.girdi.contains { $0.durum == .acik || $0.durum == .bekliyor } ? 1 : 0)
+                sayac += 1
+                if enBuyuk != baslik { dusen += 1; print("D2 ogeler \(v.ad): başlık \(baslik) ≠ defterde en büyük numara \(enBuyuk)") }
+            }
+            if cikan != v.bek { dusen += 1; print("D2 ogeler \(v.ad): çıkan «\(cikan)» beklenen «\(v.bek)»") }
+        }
+        let grupVakalari: [(dil: SKParaDili, n: Int, bek: String)] = [
+            (.en, 134, "134 missed · valid"), (.tr, 134, "134 kaçırıldı · geçerli"), (.en, 1, "1 missed · valid"), (.tr, 1, "1 kaçırıldı · geçerli"),
+        ]
+        for v in grupVakalari {
+            sayac += 1
+            let cikan = SKDefterSunum.kacirilanGrupMetni(adet: v.n, sozluk: s[v.dil]!)
+            if cikan != v.bek { dusen += 1; print("D2 grup metni \(v.dil) \(v.n): çıkan «\(cikan)» beklenen «\(v.bek)»") }
+        }
         if dusen == 0 { print("PROBE ✅ \(sayac) tur birebir") } else { print("PROBE 🔴 \(dusen)/\(sayac) tur düştü"); exit(1) }
     }
 }
