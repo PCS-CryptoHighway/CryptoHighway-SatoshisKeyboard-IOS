@@ -105,9 +105,9 @@ struct SKTrainGirisGecikmesiSatirlari: View {
             if let s = simdi {
                 let dil = AppLocale.paraDili
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.stopIsarette", value: "STOP AT FLAG"),
-                                 deger: SKSayi.carpan(s.stopIsaretteAtr, dil: dil) + " ATR")
+                                 deger: SKSayi.carpan(s.stopIsaretteAtr, dil: dil, hane: 1...1) + " ATR")
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.stopSimdi", value: "STOP NOW"),
-                                 deger: SKSayi.carpan(s.stopATR, dil: dil) + " ATR",
+                                 deger: SKSayi.carpan(s.stopATR, dil: dil, hane: 1...1) + " ATR",
                                  degerRengi: s.chase ? .rdlAmber : .rdlMetin)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.riskSimdi", value: "AT RISK NOW"),
                                  deger: SKTrainPara.metin(s.riskP1x))

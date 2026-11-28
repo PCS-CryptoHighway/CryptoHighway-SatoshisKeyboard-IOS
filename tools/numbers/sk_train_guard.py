@@ -1783,7 +1783,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and ".foregroundStyle(s.chase ? Color.rdlAmber : Color.rdlMetin)" in gecikme
             and "degerRengi: s.chase ? .rdlAmber : .rdlMetin" in gecikme),
         ("P04 canlı etiket↔alan + birim", eslesir(bol_canli, {
-            "sk.train.p04.uzaklik": ("SKSayi.fark(u.fiyat, referans: z.y0,", "SKSayi.carpan(u.atr,"), "sk.train.p04.degdi": ("z.touchP",),
+            "sk.train.p04.uzaklik": ("SKSayi.fark(u.fiyat, referans: z.y0,", "SKSayi.sayi(u.atr, hane: 2,"), "sk.train.p04.degdi": ("z.touchP",),
             "sk.train.p04.uzaklasma": ("z.bestAtr",), "sk.train.p04.tutmaEsigi": ("z.tutmaEsigi",),
             "sk.train.p04.kirilmaKapanisi": ("z.kirilmaKapanisi",)})),
         ("P02 açık işlem stop↔hedef↔risk", eslesir(sinyal_k, {

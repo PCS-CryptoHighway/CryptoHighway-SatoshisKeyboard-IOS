@@ -6367,3 +6367,5 @@
 "tpsl.hint.below" = "Below %@";
 "tpsl.hint.above" = "Above %@";
 "tpsl.fillNote" = "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse.";
+"sk.train.nasil.a11y.acik" = "Expanded";
+"sk.train.nasil.a11y.kapali" = "Collapsed";

@@ -848,7 +848,9 @@ fi
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #542 · #365 sürüş): 719 (#537) + x542_odak_guard (D P04 odak kartı: puanlanan > bekleyen (ATR en yakın) > en son sonuçlanan; bekleyen varken sonuçlanmış bölge odak olmaz) = 720.
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #544 · #365 sürüş 52): 720 + x544_kilit_baslik_guard (C P04 çizim kilidi okuma düşüşünü (`baglam.okumaHatasi`) çevrimdışı sayar: başlık «OFFLINE · NOT CONNECTED» iken grafikte örtü + sürükleme kilidi; P17 emsali) = 721.
 # 2026-11-27 · iOS fix/p04-surus-540-544 (sk-orkestra #540 · #365 sürüş p04-en-olay1): 721 + x540_toast_satir_guard (D `SKBolgeSunum.toastSatiri` + `kaydirilsin` kapısı (çizimde/elle kaydırırken/satır görünürken kaydırma yok) tost→değen bölge satırı eşlemesi, satırsız bölgede nil · C P04 tostu satırda + satırsızken grafikte, olay anında `skKaydir`, oynatıcı `ScrollViewReader` köprüsü) = 722.
-NOBET_TABANI=722
+# 2026-11-27 · iOS fix/541-543 (sk-orkestra #541 · #365 sürüş): 722 + x541_nasil_katli_guard (K P01–P18 ders kartında «HOW IT WORKS» listesi katlı: başlık hep görünür, varsayılan kapalı, satırlar aynen, haptik + panel hareketi, a11y değer) = 723.
+# 2026-11-27 · iOS fix/541-543 (sk-orkestra #543 · #365 sürüş): 723 + x543_atr_kati_guard (P05 «STOP AT FLAG/NOW» satırı = iz etiketi `hane: 1...1` · P04 uzaklık satırı = odak `sayi(hane: 2)` + ATR) = 724.
+NOBET_TABANI=724
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

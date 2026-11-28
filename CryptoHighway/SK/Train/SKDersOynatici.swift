@@ -366,6 +366,8 @@ struct SKDersOynatici: View {
     @State private var durum: SKDersOynaticiDurumu
     /// Öne gelişte artar → tazeleme görevi baştan kurulur.
     @State private var ritim = 0
+    /// #541: «HOW IT WORKS» listesi katlı gelir; açık/kapalı oturum içinde (oynatıcı yaşadıkça) hatırlanır.
+    @State private var nasilAcik = false
     /// d2 B4: kalıbın bildirdiği canlı durum (`SKKalipCanliDurumu`); `nil` = besleme.
     @State private var kalipCanli: SKBeslemeDurumu?
     /// Ritim YALNIZ ekran görünür + uygulama öndeyken döner (Blok 527): P05
@@ -534,12 +536,7 @@ struct SKDersOynatici: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .skSatirSarar()   // #446 meta satırı sarar
                 }
-                ForEach(Array(ders.nasilCalisir.enumerated()), id: \.offset) { _, satir in
-                    Text(verbatim: "› " + satir)
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skSatirSarar()
-                }
+                SKDersNasilBolumu(satirlar: ders.nasilCalisir, acik: $nasilAcik)
             }
         }
     }
@@ -708,6 +705,51 @@ struct SKOynaticiCanliBasligi: View, Equatable {
                 SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
                 SKSanalDolarRozeti()
                 Spacer(minLength: 0)
+            }
+        }
+    }
+}
+
+/// #541 (ders kararı A, issue yorumu 7226038094): P01–P18 ortak ders kartındaki «nasıl çalışır» listesi KATLI gelir.
+/// Başlık her zaman görünür («HOW IT WORKS / NASIL ÇALIŞIR» = `sk.bilgi.nasil`, onaylı ad), dokununca açılır; satırlar
+/// aynen durur (silinmez, kısaltılmaz; #443: cümle sarar, küçülmez). Hareket `RDLMotion.akici(.panel)` (oynatıcıda çıplak withAnimation yok, #554 K) + haptik emsali: defterin «MORE ›» tuşu.
+private struct SKDersNasilBolumu: View {
+    let satirlar: [String]
+    @Binding var acik: Bool
+
+    var body: some View {
+        if !satirlar.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                Button {
+                    hapticFeedback()
+                    RDLMotion.akici(RDLMotion.panel) { acik.toggle() }
+                } label: {
+                    HStack(spacing: normalizeWidth(8)) {
+                        Text(AppLocale.t("sk.bilgi.nasil", value: "HOW IT WORKS"))
+                            .rdlYazi(.dugme)
+                            .skSatirSarar()
+                        Spacer(minLength: 0)
+                        Text(verbatim: "›")
+                            .rdlYazi(.dugme)
+                            .skTekSatir()
+                            .rotationEffect(.degrees(acik ? 90 : 0))
+                    }
+                    .foregroundStyle(Color.rdlVurgu)
+                    .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityValue(acik ? AppLocale.t("sk.train.nasil.a11y.acik", value: "Expanded")
+                                         : AppLocale.t("sk.train.nasil.a11y.kapali", value: "Collapsed"))
+                if acik {
+                    ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in
+                        Text(verbatim: "› " + satir)
+                            .rdlYazi(.satirMetni)
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skSatirSarar()
+                    }
+                }
             }
         }
     }
